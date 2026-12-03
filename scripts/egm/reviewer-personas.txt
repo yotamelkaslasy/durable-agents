@@ -1,0 +1,8 @@
+egm-codebase-details
+egm-comprehension
+egm-design
+egm-implementation-readiness
+egm-inventive-catalyst
+egm-structural
+egm-style
+egm-zoom-out

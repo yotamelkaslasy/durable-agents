@@ -1,0 +1,22 @@
+/* UI-34's per-Turn action cluster on the --da-* sheet: one durable row, never a hover
+   reveal. Dark is the single html[data-da-dark-theme] selector, so no sheet writes a
+   dark: branch. The fork control's own sheet is `chat-branch-button.module.css`, shared
+   with the user message's action row; this sheet only lays out the row it joins. */
+
+.turnActions {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--da-space-4);
+  margin-top: var(--da-space-6);
+  min-height: 1.75rem;
+}
+
+.turnClock {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}

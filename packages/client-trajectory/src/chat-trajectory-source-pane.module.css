@@ -1,0 +1,29 @@
+.pane {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-sm);
+}
+
+.fields {
+  margin: 0;
+  padding: var(--da-space-8) var(--da-space-12);
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--da-space-12);
+  padding-block: var(--da-space-4);
+}
+
+.term {
+  color: var(--da-muted-foreground);
+}
+
+.value {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}

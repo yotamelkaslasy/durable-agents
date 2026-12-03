@@ -1,0 +1,24 @@
+/* The shared fork control: the same 1.1rem hit target and hover wash as Copy, with the
+   branch glyph. A caller that cannot fork renders no control, so a read-only transcript
+   keeps its clock-and-Copy row exactly. */
+
+.branchButton {
+  color: var(--da-muted-foreground);
+  display: flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-md);
+  margin-right: var(--da-space-8);
+  margin: 0 5px;
+}
+.branchButton:hover {
+  background-color: var(--da-muted);
+  cursor: pointer;
+}
+
+.branchIcon {
+  width: 100%;
+  height: 100%;
+}

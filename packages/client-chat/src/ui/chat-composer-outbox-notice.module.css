@@ -1,0 +1,59 @@
+/* The "Not sent" strip: the composer stack's own surface, one line above the input card. It
+   states a fact about a send the page journaled and never confirmed, so it reads as a quiet
+   notice rather than an error — the error line above the stack still owns refusals. */
+
+.notice {
+  box-sizing: border-box;
+  /* Positioned so it paints over the queue dock's 8px tuck: the dock's square bottom edge is
+     shifted down past the stack's 6px gap and assumes the surface below it is the input card. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-10);
+  width: 100%;
+  min-height: 2rem;
+  padding: var(--da-space-4) var(--da-space-8) var(--da-space-4) var(--da-space-12);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* The sentence wraps rather than truncating: "it never reached the host" and the attachment
+     clause are the half that says what was lost, and an ellipsis would cut exactly those. */
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--da-space-4);
+}
+
+.action {
+  height: 1.5rem;
+  padding: 0 var(--da-space-8);
+  border: none;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: transparent;
+  color: var(--da-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  cursor: pointer;
+}
+
+.action:hover {
+  background: var(--da-button-toolbar-hover);
+}
+
+.action:focus-visible {
+  outline: var(--da-focus-ring-width) solid var(--da-focus-ring-color);
+  outline-offset: -2px;
+}

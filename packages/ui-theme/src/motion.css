@@ -1,0 +1,33 @@
+/**
+ * Motion tokens and the one reduced-motion block.
+ *
+ * Components consume `--da-transition-duration*`, `--da-animation-duration*`
+ * and `--da-ease-in-out` instead of writing their own timings, and they do NOT
+ * repeat a `prefers-reduced-motion` query for either. Zeroing both families here
+ * is the whole consolidation.
+ *
+ * The one exception is a component that owns a LOOPING animation, where
+ * "reduced" is a design decision rather than a duration: the spinner slows so it
+ * does not look broken, and the OTP caret and skeleton stop. Any file that owns
+ * such an animation may keep a local block for it;
+ * `apps/web/src/lib/design-system-contract.test.ts` fails on a block with no
+ * looping animation behind it.
+ */
+
+:root {
+  --da-transition-duration-fast: 0.1s;
+  --da-transition-duration: 0.2s;
+  --da-transition-duration-slow: 0.3s;
+  --da-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --da-transition-duration-fast: 0s;
+    --da-transition-duration: 0s;
+    --da-transition-duration-slow: 0s;
+    --da-animation-duration-fast: 0s;
+    --da-animation-duration: 0s;
+    --da-animation-duration-slow: 0s;
+  }
+}

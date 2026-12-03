@@ -1,0 +1,205 @@
+/* The context reading beside usage. Colours come from the --da-* token sheet.
+   Dark is `html[data-da-dark-theme]`. This sheet writes no dark branch. The panel
+   material is upstream's stat-dialog surface; this sheet owns layout, that fill and the
+   ring's elevation step. */
+
+.ringIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Upstream's ContextMeter panel takes the same material as its stat dialogs
+   (`ContextMeter.module.css:60-61`: `background: var(--dsw-specific-menu)` plus
+   `backdrop-filter: var(--dsw-menu-backdrop-filter)`), and its glass layer only rebinds
+   that fill on the translucent MenuSurface primitive. On 2026-10-26 the user asked for
+   the reading popovers to keep that background, so this panel reads the base menu
+   surface the local glass layer leaves alone instead of the rebound
+   `--da-menu-surface`, with upstream's fixed 40px menu filter. Doubling the class outranks
+   the primitive's single-class `.content` fill without depending on sheet order. */
+.popover.popover {
+  width: 18rem;
+  gap: 0;
+  border-radius: var(--da-radius-xl);
+  padding: var(--da-space-12);
+  font-size: var(--da-text-xs);
+  line-height: 1.65;
+  background-color: var(--da-menu-surface-base);
+  backdrop-filter: blur(40px) saturate(150%);
+  /* The ring's popover rides the elevation ladder (06 §2.2). */
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--da-foreground) 10%, transparent),
+    var(--da-shadow-sm);
+}
+
+.ringTrack {
+  stroke: var(--da-border);
+}
+
+/* Twice the class: the primitive's `.header` sets column direction at the same
+   specificity, and the cascade order otherwise decides which one wins. */
+.popoverHeader.popoverHeader {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--da-space-6);
+  font-size: var(--da-text-xs);
+}
+
+.popoverTitle {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--da-space-6);
+  font-weight: 400;
+}
+
+.percent {
+  color: var(--da-foreground);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  font-size: var(--da-text-2xs);
+  line-height: 1;
+}
+
+.note {
+  color: var(--da-muted-foreground);
+  font-weight: 400;
+}
+
+.tokenCount {
+  color: var(--da-foreground);
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.usageBar {
+  background-color: var(--da-muted);
+  margin-top: var(--da-space-10);
+  margin-bottom: var(--da-space-12);
+  display: flex;
+  height: 0.25rem;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  padding: 1px var(--da-space-8);
+  border: none;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  line-height: 1.7;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* Same active material as the dock's statistics and usage pills: the frosted
+   surface the popovers use, not a flat wash, so the reading stays legible over
+   the transcript the sticky composer stack scrolls over (2026-10-30). */
+.trigger:hover,
+.trigger:focus-visible,
+.trigger[aria-expanded="true"] {
+  background-color: var(--da-background);
+  backdrop-filter: var(--da-menu-blur);
+  color: var(--da-foreground-soft);
+}
+
+.ringReading {
+  min-width: 0;
+}
+
+.ringElevated {
+  --da-ring-color: color-mix(in oklch, var(--da-primary) 30%, transparent);
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-ring));
+}
+
+.usageSegment {
+  height: 100%;
+  min-width: 0.125rem;
+  border-radius: var(--da-radius-sm);
+  background-color: var(--da-muted-foreground);
+}
+
+/* The legend swatch's base skin, beside the bar's base segment because both consume the
+   tint block below. They share single-class specificity, so the base rules must precede
+   the tints; declared after, the swatch background would beat its tint. */
+.swatch {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--da-space-6);
+  border-radius: var(--da-radius-sm);
+  background-color: var(--da-muted-foreground);
+}
+
+/* Upstream ContextMeter's three categories, in bar order: system prompt is the neutral
+   label tone, tool definitions take the palette's violet, conversation is the blue
+   alias. All three are existing --da-* tokens, so the sheet adds no colour. Upstream
+   states its tools tint as a violet literal because its platform ships no purple
+   static (ContextMeter.module.css:131-134); this sheet takes the palette's existing
+   violet alias instead of adding a token. */
+.partSystem {
+  background-color: var(--da-muted-foreground);
+}
+
+.partTools {
+  background-color: var(--da-file-image);
+}
+
+.partMessages {
+  background-color: var(--da-link);
+}
+
+/* The breakdown legend under the bar: one row per part, swatch then label left,
+   compact token count right (upstream ContextMeter.module.css .rows/.row). */
+.breakdownRows {
+  margin: var(--da-space-6) 0;
+}
+
+.breakdownRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--da-space-12);
+  padding: var(--da-space-2) 0;
+}
+
+.breakdownTerm {
+  display: inline-flex;
+  align-items: center;
+  color: var(--da-muted-foreground);
+}
+
+.breakdownValue {
+  margin: 0;
+  color: var(--da-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.ringCritical {
+  stroke: var(--da-destructive);
+}
+
+.ringWarning {
+  stroke: var(--da-primary);
+}
+
+.ringNormal {
+  stroke: var(--da-muted-foreground);
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@durable-agents/host-system-prompt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vpx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@earendil-works/pi-durable": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

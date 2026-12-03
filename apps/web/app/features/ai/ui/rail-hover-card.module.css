@@ -1,0 +1,57 @@
+/* The rail's hover/focus preview-card surface, shared by the session-row card and the
+   workspace-header card. Ported from the reference's hover-card material onto the
+   --da-* token sheet. The animation uses the component-local keyframes below, so no
+   global app class is needed; reduced motion zeroes the token durations elsewhere. */
+
+.positioner {
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+}
+
+.card {
+  --hoverCardSlideX: 0;
+  --hoverCardSlideY: 0;
+  z-index: var(--da-z-popover);
+  display: flex;
+  width: auto;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  padding: var(--da-space-12);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-hovercard-bg);
+  color: var(--da-popover-foreground);
+  font-size: var(--da-text-sm);
+  transform-origin: var(--transform-origin);
+  outline: none;
+  box-shadow: var(--da-elevation-panel);
+}
+.card[data-side="top"] {
+  --hoverCardSlideY: 0.5rem;
+}
+.card[data-side="bottom"] {
+  --hoverCardSlideY: -0.5rem;
+}
+.card[data-side="left"] {
+  --hoverCardSlideX: 0.5rem;
+}
+.card[data-side="right"] {
+  --hoverCardSlideX: -0.5rem;
+}
+.card[data-open] {
+  animation: railHoverCardIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+.card[data-closed] {
+  animation: railHoverCardOut var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+@keyframes railHoverCardIn {
+  from {
+    opacity: 0;
+    transform: translate(var(--hoverCardSlideX), var(--hoverCardSlideY)) scale(0.95);
+  }
+}
+@keyframes railHoverCardOut {
+  to {
+    opacity: 0;
+    transform: translate(var(--hoverCardSlideX), var(--hoverCardSlideY)) scale(0.95);
+  }
+}

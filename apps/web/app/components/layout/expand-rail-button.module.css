@@ -1,0 +1,34 @@
+/* The header's reopen control mirrors the left sidebar's panel glyph: the
+   sidebar's own toggle already owns that shape, so the rail's is flipped.
+   Ported from the reference's `expand-rail-button.module.css:3-25`; the ring
+   offset is this repo's focus rule (the ported sheet left focus to the theme). */
+.expandButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: var(--da-space-2);
+  color: var(--da-foreground-soft);
+  background: none;
+  border: none;
+  border-radius: var(--da-radius-sm);
+  cursor: pointer;
+}
+
+.expandButton:hover {
+  color: var(--da-foreground);
+  background: var(--da-accent);
+}
+
+.expandButton:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 2px;
+}
+
+.expandGlyph {
+  width: 16px;
+  height: 16px;
+  transform: scaleX(-1);
+}

@@ -1,0 +1,26 @@
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+  animation: spinnerRotate 1s linear infinite;
+}
+
+@keyframes spinnerRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    /* The shared 2.4s rate, not a second literal: a frozen spinner reads as
+       broken, so it slows instead of stopping (tokens.css). */
+    animation-duration: var(--da-spin-duration-reduced);
+  }
+}
+
+/* The status region wraps the rotating glyph, so it lays out as one box. */
+.wrapper {
+  display: inline-flex;
+}

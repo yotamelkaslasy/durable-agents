@@ -1,0 +1,228 @@
+/* A file comparison. The code face is declared here rather than inherited from a
+   `pre`: the side-by-side rows are plain spans, and a `font: inherit` frame put the
+   whole block back in the UI face. Every colour is a --da-* role, and the add/del
+   wash is the --da-file-diff-* triple the token sheet already carries. */
+.block {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--da-border);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-code-bg);
+  color: var(--da-code-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: var(--da-text-xs);
+}
+
+/* A surface that IS the diff (the rail's review tab) grows into its pane and drops
+   the card chrome, so the comparison is not a box inside a box. */
+.block[data-diff-fill] {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-width: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+/* One scroll box for every hunk: a diff is read as a whole. The 24rem bound is the
+   tool row's card; a filling block hands the height back to the pane. */
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 24rem;
+  overflow: auto;
+  overscroll-behavior: none;
+  padding: var(--da-space-8) 0 var(--da-space-16);
+}
+.block[data-diff-fill] .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* Unified clips rather than wraps, so its rows get one intrinsic-width track: a
+   long line then scrolls under a wash that still covers it. */
+.block[data-diff-view='unified']:not([data-diff-wrap]) .body {
+  display: grid;
+  grid-template-columns: minmax(max-content, 100%);
+  align-content: start;
+}
+
+.hunk {
+  margin-bottom: var(--da-space-8);
+}
+
+.hunkHeader {
+  margin: 0;
+  padding: var(--da-space-4) var(--da-space-16);
+  color: var(--da-muted-foreground);
+  white-space: pre;
+}
+
+/* Side by side: two equal tracks that scroll together on both axes. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.columns[data-diff-sided='old'],
+.columns[data-diff-sided='new'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.block[data-diff-fill] .columns {
+  flex: 1 1 auto;
+}
+.column {
+  display: grid;
+  grid-template-columns: minmax(max-content, 100%);
+  align-content: start;
+  min-width: 0;
+  max-height: 24rem;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+.block[data-diff-fill] .column {
+  max-height: none;
+}
+.column + .column {
+  border-left: 1px solid var(--da-border-l3);
+}
+
+/* The unified row: old number, new number, the marker as its own column, the line. */
+.line {
+  display: grid;
+  grid-template-columns: 3.5em 3.5em 1.2em minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: var(--da-space-20);
+  line-height: var(--da-leading-normal);
+  white-space: pre;
+}
+
+/* A wrapping pair is one row of two cells: two columns that wrap cannot scroll
+   together, which is why wrap leaves the paired scrollers behind. */
+.splitLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: var(--da-space-20);
+  line-height: var(--da-leading-normal);
+  white-space: pre;
+}
+.splitLine[data-diff-sided] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cell {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.cell + .cell {
+  border-left: 1px solid var(--da-border-l3);
+}
+
+/* A paired line inside its own scrolling column: intrinsic width, so the wash
+   reaches as far right as the text does. */
+.sideLine {
+  display: grid;
+  grid-template-columns: 3.5em max-content;
+  box-sizing: border-box;
+  min-width: 100%;
+  width: max-content;
+  min-height: var(--da-space-20);
+  line-height: var(--da-leading-normal);
+  white-space: pre;
+}
+
+.number {
+  padding-right: var(--da-space-8);
+  color: var(--da-muted-foreground);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.sign {
+  text-align: center;
+  user-select: none;
+}
+.text {
+  padding-right: var(--da-space-16);
+}
+[data-tone='context'] .text {
+  color: var(--da-foreground-soft);
+}
+.line[data-tone='marker'] .text {
+  color: var(--da-muted-foreground);
+}
+
+.line[data-tone='add'],
+.cell[data-tone='add'],
+.sideLine[data-tone='add'] {
+  background-color: var(--da-file-diff-added-bg);
+}
+.line[data-tone='add'] .number,
+.cell[data-tone='add'] .number,
+.sideLine[data-tone='add'] .number {
+  background-color: var(--da-file-diff-added-gutter);
+  color: var(--da-file-diff-added-marker);
+}
+.line[data-tone='add'] .number:first-child,
+.cell[data-tone='add'] .number:first-child,
+.sideLine[data-tone='add'] .number:first-child {
+  box-shadow: inset 3px 0 0 var(--da-file-diff-added-marker);
+}
+.line[data-tone='add'] .sign {
+  color: var(--da-file-diff-added-marker);
+}
+
+.line[data-tone='del'],
+.cell[data-tone='del'],
+.sideLine[data-tone='del'] {
+  background-color: var(--da-file-diff-deleted-bg);
+}
+.line[data-tone='del'] .number,
+.cell[data-tone='del'] .number,
+.sideLine[data-tone='del'] .number {
+  background-color: var(--da-file-diff-deleted-gutter);
+  color: var(--da-file-diff-deleted-marker);
+}
+.line[data-tone='del'] .number:first-child,
+.cell[data-tone='del'] .number:first-child,
+.sideLine[data-tone='del'] .number:first-child {
+  box-shadow: inset 3px 0 0 var(--da-file-diff-deleted-marker);
+}
+.line[data-tone='del'] .sign {
+  color: var(--da-file-diff-deleted-marker);
+}
+
+/* The unpaired half of a split row: the wash keeps the two sides aligned. */
+.cell[data-tone='empty'],
+.sideLine[data-tone='empty'] {
+  background-color: color-mix(in oklch, var(--da-muted) 50%, transparent);
+}
+
+.block[data-diff-wrap] .line,
+.block[data-diff-wrap] .splitLine,
+.block[data-diff-wrap] .cell {
+  white-space: pre-wrap;
+}
+.block[data-diff-wrap] .text {
+  overflow-wrap: anywhere;
+}
+
+/* The caller-written empty case; the block renders no copy of its own. */
+.empty {
+  padding: var(--da-space-6) var(--da-space-8);
+  color: var(--da-muted-foreground);
+}
+
+.truncated {
+  margin: 0;
+  padding: var(--da-space-6) var(--da-space-16);
+  border-top: 1px solid var(--da-border-l3);
+  color: var(--da-muted-foreground);
+}

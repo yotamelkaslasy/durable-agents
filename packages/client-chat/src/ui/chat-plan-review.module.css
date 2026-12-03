@@ -1,0 +1,64 @@
+/* The composer-seat plan review, ported from the reference
+   `chat-plan-review.module.css`: a warning strip, the plan's first line and
+   paragraph, the optional feedback field and the decisions. The seat shell owns the
+   outer box, so this sheet paints the strip and the text, not a second card. Only
+   --da-* tokens; dark is the single `html[data-da-dark-theme]` selector, so this
+   sheet writes no dark branch. */
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.strip {
+  margin: 0;
+  padding: var(--da-space-6) var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-state-warn-tertiary);
+  color: var(--da-warning);
+  font-size: var(--da-text-xs);
+}
+
+.title {
+  margin: 0;
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+}
+
+.feedbackLabel {
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-2xs);
+}
+
+.feedbackHint {
+  color: var(--da-muted-foreground);
+}
+
+.feedbackInput {
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--da-space-8);
+}

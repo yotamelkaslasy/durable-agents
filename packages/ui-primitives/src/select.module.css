@@ -1,0 +1,245 @@
+.trigger {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--da-space-6);
+  height: 2rem;
+  padding: var(--da-space-8) var(--da-space-8) var(--da-space-8) var(--da-space-10);
+  border: 1px solid var(--da-input);
+  border-radius: var(--da-radius-lg);
+  background-color: transparent;
+  color: var(--da-foreground);
+  font: inherit;
+  font-size: var(--da-text-sm);
+  white-space: nowrap;
+  outline: none;
+  user-select: none;
+  transition:
+    border-color var(--da-transition-duration) var(--da-ease-in-out),
+    background-color var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+/* A small select joins the small button's type step (button.module.css:120-125):
+   upstream renders every control in the composer row at one size — its select is
+   13px/20px (InputBar.module.css:339-358) beside 12px small buttons — so a 14px
+   select inside a 28px row was the one control that read as a different bar. */
+.trigger[data-size='sm'] {
+  height: 1.75rem;
+  border-radius: var(--da-radius-md);
+  font-size: var(--da-text-xs);
+}
+
+.trigger:hover {
+  background-color: color-mix(in oklch, var(--da-input) 30%, transparent);
+}
+
+.trigger:focus-visible {
+  border-color: var(--da-ring);
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.trigger[aria-invalid='true'] {
+  border-color: var(--da-destructive);
+}
+
+.trigger[data-placeholder] .value {
+  color: var(--da-muted-foreground);
+}
+
+.chevron {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+  pointer-events: none;
+}
+
+.value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--da-space-6);
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.positioner {
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+}
+
+.content {
+  --selectSlideX: 0;
+  --selectSlideY: 0;
+  position: relative;
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+  min-width: 9rem;
+  max-height: var(--available-height);
+  width: var(--anchor-width);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  color: var(--da-popover-foreground);
+  transform-origin: var(--transform-origin);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--da-foreground) 10%, transparent),
+    var(--da-shadow-sm);
+}
+
+.content[data-side='top'] {
+  --selectSlideY: 0.5rem;
+}
+
+.content[data-side='bottom'] {
+  --selectSlideY: -0.5rem;
+}
+
+.content[data-side='left'] {
+  --selectSlideX: 0.5rem;
+}
+
+.content[data-side='right'] {
+  --selectSlideX: -0.5rem;
+}
+
+.content[data-open] {
+  animation: selectIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.content[data-closed] {
+  animation: selectOut var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+/* Aligned to the trigger, the list is already where it belongs. */
+.content[data-align-trigger='true'] {
+  animation: none;
+}
+
+.group {
+  padding: var(--da-space-4);
+}
+
+.label {
+  padding: var(--da-space-4) var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  cursor: default;
+  align-items: center;
+  gap: var(--da-space-6);
+  padding: var(--da-space-4) var(--da-space-32) var(--da-space-4) var(--da-space-6);
+  font-size: var(--da-text-sm);
+  outline: none;
+  user-select: none;
+}
+
+.item:focus {
+  background-color: var(--da-accent);
+  color: var(--da-accent-foreground);
+}
+
+.item > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.item[data-disabled] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--da-space-8);
+  white-space: nowrap;
+}
+
+.itemIndicator {
+  position: absolute;
+  right: 0.5rem;
+  display: flex;
+  width: 1rem;
+  height: 1rem;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.check {
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.separator {
+  height: 1px;
+  margin: var(--da-space-4) calc(-1 * var(--da-space-4));
+  background-color: var(--da-border);
+  pointer-events: none;
+}
+
+.scrollButton {
+  position: sticky;
+  z-index: var(--da-z-surface);
+  display: flex;
+  width: 100%;
+  cursor: default;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--da-space-4);
+  background-color: var(--da-popover);
+}
+
+.scrollUp {
+  top: 0;
+}
+
+.scrollDown {
+  bottom: 0;
+}
+
+.scrollIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes selectIn {
+  from {
+    opacity: 0;
+    transform: translate(var(--selectSlideX), var(--selectSlideY)) scale(0.95);
+  }
+}
+
+@keyframes selectOut {
+  to {
+    opacity: 0;
+    transform: translate(var(--selectSlideX), var(--selectSlideY)) scale(0.95);
+  }
+}

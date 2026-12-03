@@ -1,0 +1,56 @@
+/* Capsule geometry is fixed: a tag reads as one size everywhere, and only its
+ * palette varies. Tone colours ride background/border/color so a render site can
+ * still position the tag with its own class without touching the palette. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  padding: 1px var(--da-space-8);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tag[data-tone='outline'] {
+  border: var(--da-hairline) solid var(--da-input);
+  color: var(--da-muted-foreground);
+}
+
+.tag[data-tone='solid'] {
+  background: var(--da-foreground);
+  color: var(--da-secondary-foreground);
+}
+
+.tag[data-tone='neutral'] {
+  background: var(--da-secondary);
+  color: var(--da-foreground-soft);
+}
+
+.tag[data-tone='quiet'] {
+  color: var(--da-muted-foreground);
+}
+
+/* Status tones tint their own colour for the fill, so a palette change moves
+ * fill and text together and neither needs a second token. The tint is 10%,
+ * except warning, which keeps the 12% upstream inventory shipped with. */
+.tag[data-tone='success'] {
+  background: color-mix(in oklch, var(--da-success) 10%, transparent);
+  color: var(--da-success);
+}
+
+.tag[data-tone='info'] {
+  background: color-mix(in oklch, var(--da-primary) 10%, transparent);
+  color: var(--da-primary);
+}
+
+.tag[data-tone='warning'] {
+  background: color-mix(in oklch, var(--da-warning) 12%, transparent);
+  color: var(--da-warning);
+}
+
+.tag[data-tone='danger'] {
+  background: color-mix(in oklch, var(--da-destructive) 10%, transparent);
+  color: var(--da-destructive);
+}

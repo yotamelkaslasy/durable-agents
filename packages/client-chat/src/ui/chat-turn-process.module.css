@@ -1,0 +1,107 @@
+/* The whole-Turn fold header: one quiet row, the same flow-row grammar as every
+   other transcript row. Only --da-* tokens. */
+.fold {
+  min-width: 0;
+  width: 100%;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  min-width: 0;
+  min-height: 28px;
+}
+.accordion {
+  min-width: 0;
+}
+.trigger {
+  gap: var(--da-space-6);
+  margin-bottom: 10px;
+}
+.title {
+  min-width: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sep {
+  flex-shrink: 0;
+  width: 0.125rem;
+  height: 0.125rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+.meta {
+  min-width: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duration {
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* The failed statement rides the meta it belongs to, toned rather than repeated
+   beside it — the same re-cut as the group header's own meta. */
+.metaFailed {
+  color: var(--da-destructive);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  padding-top: var(--da-space-4);
+}
+/* A body kept mounted for browser find must not leave its padding behind: the
+   hidden box has to be zero-height. */
+.body[hidden="until-found"] {
+  padding: 0;
+}
+
+/* "All replies": the body stays in flow while the fold is closed so every reply keeps
+   its seat, and only the process runs inside it hide individually. A hidden flex item
+   still takes a gap slot, so spacing moves to a top margin between VISIBLE rows and a
+   hidden run adds none. The extra class keeps this ahead of the accordion body's gap
+   rule whatever order the two sheets land in. */
+.body.replyBody {
+  gap: 0;
+}
+.replyBody > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--da-space-6);
+}
+
+/* Closed, that body is only a bucket for the replies: it must not draw the process
+   rows' rule or indent around them. The accordion body's own `data-body-indent` rule
+   keeps its specificity, so this selector outranks it. */
+.accordion:not([data-open]) .replyBody {
+  border-left: 0;
+  margin-left: 0;
+  padding-right: 0;
+}
+/* When every run is hidden and the range holds no reply, the visible body has nothing
+   left to separate: it must add no space of its own. */
+.accordion:not([data-open]) .replyBody:not(:has(> :not([hidden]))) {
+  padding-block: 0;
+}
+
+/* One process run inside a reply-preserving body: the fold's full width, and a hidden
+   box with no margin or padding left behind. */
+.process {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.process[hidden="until-found"] {
+  margin: 0;
+  padding: 0;
+}

@@ -1,0 +1,136 @@
+/* One slot; the core paints at 60% inside it so the dot keeps its optical weight
+   beside a line of text. The edge is the caller's `size`, or 10px for a solid
+   state and 14px for the loader (StateDot.tsx:50). Colour is currentColor,
+   chosen per state. */
+.dot {
+      width: 0.225rem;
+  height: 0.225rem;
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: currentColor;
+  width: 0.325rem;
+  height: 0.325rem;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dot[data-state='done'] {
+  color: var(--da-success);
+}
+
+.dot[data-state='warning'] {
+  color: var(--da-warning);
+}
+
+.dot[data-state='error'] {
+  color: var(--da-destructive);
+}
+
+.dot[data-state='idle'] {
+  color: var(--da-static-button-info-fill);
+}
+
+/* The one animated state: a quiet track behind a breathing arc. Both animations
+   share one period, so the ring never fights the arc it carries. */
+.spinner {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+.spinnerMotion {
+  transform-origin: center;
+  animation: stateDotSpin 1.5s linear infinite;
+}
+
+.spinnerTrack,
+.spinnerArc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.spinnerTrack {
+  opacity: 0.25;
+}
+
+.spinnerArc {
+  stroke-dasharray: 12 150;
+  animation: stateDotDash 1.5s ease-in-out infinite;
+}
+
+@keyframes stateDotSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stateDotDash {
+  0% {
+    stroke-dasharray: 12 150;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 24 150;
+    stroke-dashoffset: -6;
+  }
+
+  100% {
+    stroke-dasharray: 12 150;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Reduced motion keeps an `ongoing` ring legible without the loop; a token
+   cannot express "slow this loop down". */
+@media (prefers-reduced-motion: reduce) {
+  .spinnerMotion,
+  .spinnerArc {
+    animation: none;
+  }
+
+  .spinnerArc {
+    stroke-dasharray: 18 150;
+    stroke-dashoffset: -3;
+  }
+}
+
+/* The `step` appearance: a process ring whose state rides its stroke, filled when
+   done. The check takes the primary foreground ink so it reads on the fill
+   (StateDot.module.css:97-100). */
+.step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1.5px solid var(--da-muted-foreground);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  color: var(--da-primary-foreground);
+}
+
+.step[data-state='done'] {
+  border-color: var(--da-success);
+  background: var(--da-success);
+}
+
+.step[data-state='warning'] {
+  border-color: var(--da-warning);
+}
+
+.step[data-state='error'] {
+  border-color: var(--da-destructive);
+  background: var(--da-destructive);
+}

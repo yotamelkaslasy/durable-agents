@@ -1,0 +1,140 @@
+/* The dedicated Skill tool row: upstream ui-skill SkillRow's summary line and bounded
+   instructions card on the --da-* token sheet. The expandable row's disclosure chrome is
+   the shared ChatAccordion (its geometry is already the ported upstream disclosure row); this
+   sheet carries the summary line's own pieces, the non-expandable row's plain line and the
+   Instructions card. Ported from
+   packages/client/ui-skill/src/client/SkillRow.module.css:1-215; the upstream content-font-size
+   axis has no local twin, so the 24px line is literal and the type reads the row family's
+   --da-text-row. Dark is the
+   single html[data-da-dark-theme] selector, so no sheet writes a dark: branch. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Non-expandable rows (preparing, running, and a failure with no recorded body): one 24px
+   line box mirroring chat-accordion's trigger and leading geometry, so the skill row sits
+   on the same line as every other tool row without borrowing the accordion's caret. */
+.row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 1.5rem;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-row);
+  line-height: var(--da-leading-normal);
+  transition: color var(--da-animation-duration-fast) ease;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    color: var(--da-foreground-soft);
+  }
+}
+
+.leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--da-space-6);
+  color: inherit;
+}
+
+.leading svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  min-width: 0;
+  gap: var(--da-space-6);
+}
+
+/* The kind label and its trailing sentence, on one ellipsized line. */
+.title {
+  flex: none;
+}
+
+/* The 2x2 dot between the kind and the name: decorative, aria-hidden at the call site. */
+.separator {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+
+.summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.errorSummary {
+  color: var(--da-destructive);
+}
+
+.stoppedSummary {
+  color: var(--da-state-warn-label);
+}
+
+/* The expanded body: the recorded <skill_content> text, bounded at 260px like upstream's
+   instructions card so a long skill body scrolls inside its own window instead of
+   stretching the transcript row. */
+.instructionsCard {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  margin: var(--da-space-4) 0 var(--da-space-4) var(--da-space-4);
+  overflow: hidden;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-code-bg);
+}
+
+.instructionsHeader {
+  flex: none;
+  padding: var(--da-space-8) var(--da-space-12);
+  border-bottom: 1px solid var(--da-border);
+  background-color: var(--da-markdown-code-block-banner);
+  color: var(--da-label-caption);
+  font-size: var(--da-text-2xs);
+  font-weight: 500;
+  line-height: var(--da-leading-normal);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.instructions {
+  min-height: 0;
+  margin: 0;
+  padding: var(--da-space-10) var(--da-space-12) var(--da-space-12);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--da-foreground-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+}
+
+.instructions[data-error] {
+  color: var(--da-destructive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

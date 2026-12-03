@@ -1,0 +1,148 @@
+.avatar {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  user-select: none;
+}
+
+/* The hairline that keeps a light avatar readable on a light surface. The old
+   Tailwind used mix-blend-mode, which needs an `html[data-da-dark-theme]`
+   descendant selector inside a Module; the border alone is enough and keeps the
+   sheets free of global escapes. */
+.avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+
+.avatar[data-size='sm'] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.avatar[data-size='lg'] {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.image {
+  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  object-fit: cover;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-muted);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  line-height: 1;
+}
+
+.avatar[data-size='sm'] .fallback {
+  font-size: var(--da-text-xs);
+}
+
+.badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: var(--da-z-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-primary);
+  color: var(--da-primary-foreground);
+  /* Kept (06 §2.2): the avatar ring separates the image from the surround — background separation, not elevation. */
+  box-shadow: 0 0 0 2px var(--da-background);
+  user-select: none;
+}
+
+.badge > svg {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.avatar[data-size='sm'] .badge {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.avatar[data-size='sm'] .badge > svg {
+  display: none;
+}
+
+.avatar[data-size='lg'] .badge {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.group {
+  display: flex;
+}
+
+.group > :where([data-slot='avatar'], [data-slot='avatar-group-count']) {
+  margin-inline-start: calc(-1 * var(--da-space-8));
+  /* Kept (06 §2.2): background separation, not elevation. */
+  box-shadow: 0 0 0 2px var(--da-background);
+}
+
+.group > :where([data-slot='avatar'], [data-slot='avatar-group-count']):first-child {
+  margin-inline-start: 0;
+}
+
+.groupCount {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-muted);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.groupCount > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.group:has([data-size='lg']) .groupCount {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.group:has([data-size='sm']) .groupCount {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.groupCount:has(+ *) {
+  margin-inline-start: calc(-1 * var(--da-space-8));
+}

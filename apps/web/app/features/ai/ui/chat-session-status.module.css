@@ -1,0 +1,167 @@
+/* The session rail's state mark and the row's hover card, ported from the
+   reference's `chat-session-status.module.css` (the feature's sheet plus the
+   primitive's marks). Colours, radii and spacing come from the --da-* token sheet;
+   dark is the single `html[data-da-dark-theme]` selector, so no sheet writes a
+   `dark:` branch.
+
+   Only the running ring animates here: completed/interrupted/failed now reuse the
+   primitives' StateDot, whose plain states carry no motion (plan §3 phase 4). The
+   looping ring is the one local motion exception the token sheet names: reduced
+   motion stops it (the reference's own rule — animations off, the static arc
+   kept). The local aborted mark stays a still muted dot. */
+
+/* ── the status mark ───────────────────────────────────────────────────── */
+/* The running state is the 14px ring, not a dot: a 25%-opacity track under a
+   rotating 12/150 arc. `dcSpin` is declared here because CSS Modules scope the
+   animation name (the global copy in `app/styles/app-classes.css` reaches only
+   non-module sheets); the circle's 7px origin keeps the rotation on the viewBox
+   centre. */
+@keyframes dcSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ongoingRing {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+}
+.ongoingRing circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-origin: 7px 7px;
+}
+.ongoingTrack {
+  opacity: 0.25;
+}
+.ongoingArc {
+  stroke-dasharray: 12 150;
+  animation: dcSpin 1.5s linear infinite;
+}
+.ongoingRingSubagents {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: var(--da-state-business-primary);
+}
+.ongoingRingSubagents circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  transform-origin: 7px 7px;
+}
+.ongoingTrackSubagents {
+  opacity: 0.25;
+}
+/* Subagent activity: the running ring held still. The session's own turn is at rest
+   while a direct subagent works, so the arc keeps the ring's geometry and drops the
+   motion that would claim a live turn. It deliberately needs no reduced-motion branch. */
+.subagentsArc {
+  stroke-dasharray: 12 150;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ongoingArc {
+    animation: none;
+  }
+  .ongoingArcSubagents {
+    animation: none;
+  }
+}
+/* A reader's Stop is not a failure: the muted 55% mark says "settled", not
+   "broken" (the reference's own tone). StateDot has no stopped semantic, so this
+   mark stays local — the named six-state deviation. */
+.dotAborted {
+  background-color: color-mix(in oklch, var(--da-muted-foreground) 55%, transparent);
+  width: 0.225rem;
+  height: 0.225rem;
+  flex-shrink: 0;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+
+/* The row's leading slot: a fixed 16x20 cell that centres the 10px mark (14px for
+   the running ring), so every title starts on the same x whether or not a mark is
+   drawn. */
+.statusBadge {
+  display: inline-flex;
+  flex: none;
+  width: var(--da-space-16);
+  height: var(--da-space-20);
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── the hover card's lines ───────────────────────────────────────────── */
+.title {
+  font-size: var(--da-text-sm);
+  line-height: 1.43;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+.meta {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+.statusRow {
+  color: var(--da-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  font-size: var(--da-text-xs);
+}
+
+/* The schedule facts: the card is the full per-task surface, so the block owns the
+   reference's 14rem reading width and lets a long title or next-run label wrap
+   instead of widening the card. Ended tasks keep a row here after the row marker
+   stops counting them. */
+.factSection {
+  display: flex;
+  width: 14rem;
+  flex-direction: column;
+  gap: var(--da-space-4);
+}
+.factHeading {
+  color: var(--da-label-caption);
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+  line-height: var(--da-leading-tight);
+}
+.factList {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  list-style: none;
+}
+.factItem {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--da-space-2);
+}
+.factName {
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-tight);
+  overflow-wrap: anywhere;
+}
+.factState {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  line-height: var(--da-leading-tight);
+  overflow-wrap: anywhere;
+}
+.factMore {
+  color: var(--da-label-caption);
+  font-size: var(--da-text-3xs);
+}
+
+/* The card's surface and placement live in `rail-hover-card.module.css`, shared with
+   the workspace-header card; this sheet owns only the status marks and the card's
+   body lines. */

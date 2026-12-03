@@ -1,0 +1,82 @@
+/* One transient provider retry, recorded by the host before Pi's backoff wait. A quiet
+   row on the transcript's shared disclosure grammar, never a bubble: the state label,
+   `attempt N of M` and the live countdown on one 24px line, the recorded delay and the
+   failure's own words behind the chevron. Only --da-* tokens; dark is the single
+   html[data-da-dark-theme] selector, so this sheet writes no dark branch. */
+.row {
+  min-width: 0;
+  width: 100%;
+}
+.accordion {
+  min-width: 0;
+}
+.triggerRow {
+  gap: var(--da-space-6);
+}
+.trigger {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--da-space-6);
+}
+.title {
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-row);
+  font-weight: 500;
+}
+/* The reference's aria-hidden dot, with air on both sides of the flex gap. */
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+.attempt {
+  flex-shrink: 0;
+  color: var(--da-label-caption);
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.countdown {
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.body {
+  padding-top: var(--da-space-8);
+}
+/* The reference's two-row detail: the recorded delay and the failure's own words. */
+.facts {
+  display: grid;
+  gap: var(--da-space-6);
+  margin: 0;
+  padding: var(--da-space-10) var(--da-space-16) var(--da-space-12);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-code-bg);
+}
+.fact {
+  display: flex;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+.factLabel {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+.factValue {
+  min-width: 0;
+  margin: 0;
+  color: var(--da-code-fg);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

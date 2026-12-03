@@ -1,0 +1,17 @@
+/* The workspace rename dialog's inline validation lines. Both are sentences the reader
+   must see without closing the dialog, so they sit under the name field: the duplicate
+   conflict is a local pre-check in warning tone, and a host refusal is destructive. */
+
+.conflict {
+  color: var(--da-warning);
+  margin: 0;
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-normal);
+}
+
+.error {
+  color: var(--da-destructive);
+  margin: 0;
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-normal);
+}

@@ -1,0 +1,179 @@
+/* The one parameter popup, ported from upstream PopupSelectView.module.css onto the
+   --da-* ladder. Like the trigger menu, upstream positions the card itself against the
+   composer overlay; here the base-ui Positioner owns placement, so the sheet is
+   the card only and its height clamp reads the positioner's own measurement. */
+
+/* The popup is anchored to a control *inside* the composer and grows upward
+   across the composer card, so its portal has to outrank the composer's own layers
+   (`--da-z-surface` … `--da-z-panel`). It takes the app's popover rung, the same one
+   ui-primitives' Popover rides, rather than opening a second stack. */
+.positioner {
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: min(100vw - 2rem, 24rem);
+  /* 320 + the ~24px the model list's single-provider group heading occupied. */
+  max-height: min(344px, var(--available-height, 344px));
+  padding: var(--da-space-2);
+  overflow: hidden;
+  border: 0;
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow: var(--da-elevation-prominent);
+}
+
+/* Caller accessories (a provider switch, a sort row, a provenance note). The
+   caller's own node carries its look; the shell only lays it out — the header
+   shares one row, so a caller's `margin-left: auto` accessory reaches the card's
+   right edge, and the footer stacks full-width strips (the catalog status line). */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--da-space-8);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+}
+
+.search {
+  margin: var(--da-space-2);
+  padding: var(--da-space-6) var(--da-space-8);
+  border: var(--da-hairline) solid transparent;
+  border-radius: var(--da-radius-md);
+  background: transparent;
+  color: var(--da-foreground);
+  font-family: inherit;
+  font-size: var(--da-text-sm);
+  outline: none;
+}
+
+.search::placeholder {
+  color: var(--da-muted-foreground);
+}
+
+.search:focus-visible {
+  border-color: var(--da-border);
+}
+
+.viewport {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The popup opens scrolled to the selected row, so the first sticky group heading can
+   cross a half-scrolled row. The menu group's stuck fill is a 94% tint meant for a menu
+   scrolled by hand; the remaining six per cent leaves the row's text legible through the
+   heading. Add the glass layer behind that fill here — bounded to this viewport, not the
+   shared menu surface — so the row under the heading reads as a blurred wash, never as
+   text. */
+.viewport [data-menu-group-heading][data-stuck] {
+  backdrop-filter: var(--da-menu-blur);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  padding: var(--da-space-6) var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  cursor: pointer;
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.rowActive {
+  background: var(--da-accent);
+  color: var(--da-accent-foreground);
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-4);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.labelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex: none;
+  align-self: flex-start;
+  margin-top: calc(-1 * var(--da-space-2));
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* The row's second column: right-aligned so every detail ends at the same edge. */
+.detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--da-muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-2xs);
+}
+
+.check {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  color: var(--da-foreground);
+}
+
+.status {
+  padding: var(--da-space-6) var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  padding: var(--da-space-6) var(--da-space-8);
+  color: var(--da-destructive);
+  font-size: var(--da-text-xs);
+}
+
+.errorText {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.retry {
+  padding: var(--da-space-2) var(--da-space-6);
+  border: var(--da-hairline) solid var(--da-border-inverted);
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-foreground);
+  font-family: inherit;
+  font-size: var(--da-text-xs);
+  cursor: pointer;
+}

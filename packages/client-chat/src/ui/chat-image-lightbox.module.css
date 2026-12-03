@@ -1,0 +1,117 @@
+/* Converted from Tailwind utilities: one class per former className string or
+   cn() argument, declarations merged. Class names are generated from the
+   utilities, so rename them for meaning when you next touch this component.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+.expandHint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-4);
+  background-color: color-mix(in oklch, var(--da-foreground) 40%, transparent);
+  padding-inline: var(--da-space-8);
+  padding-block: var(--da-space-4);
+  font-size: var(--da-text-3xs);
+  color: var(--da-card);
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: var(--da-transition-duration);
+  transition-timing-function: var(--da-ease-in-out);
+}
+.groupImageRelative:hover .expandHint {
+  opacity: 1;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--da-z-float);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in oklch, var(--da-foreground) 80%, transparent);
+  padding: var(--da-space-16);
+  outline: none;
+}
+.closeButton {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: color-mix(in oklch, var(--da-card) 10%, transparent);
+  color: var(--da-card);
+}
+.closeButton:hover {
+  background-color: color-mix(in oklch, var(--da-card) 20%, transparent);
+}
+.closeIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.downloadButton {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  border-radius: var(--da-radius-lg);
+  background-color: color-mix(in oklch, var(--da-card) 10%, transparent);
+  padding-inline: var(--da-space-12);
+  padding-block: var(--da-space-6);
+  font-size: var(--da-text-xs);
+  color: var(--da-card);
+}
+.downloadButton:hover {
+  background-color: color-mix(in oklch, var(--da-card) 20%, transparent);
+}
+.downloadButton:disabled {
+  opacity: 0.5;
+}
+.downloadIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.lightboxImage {
+  max-height: 90vh;
+  max-width: 90vw;
+  border-radius: var(--da-radius-lg);
+  object-fit: contain;
+}
+.groupImageRelative {
+  position: relative;
+  display: inline-block;
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: var(--da-radius-lg);
+  border-width: 1px;
+  border-style: solid;
+}
+.thumbnail {
+  max-height: 12rem;
+  max-width: 16rem;
+}
+.expandedFrame {
+  max-height: 24rem;
+  max-width: 100%;
+}
+.objectCover {
+  display: block;
+  max-height: 12rem;
+  max-width: 16rem;
+  object-fit: cover;
+}
+.expandedImage {
+  display: block;
+  max-height: 24rem;
+  max-width: 100%;
+  object-fit: contain;
+}

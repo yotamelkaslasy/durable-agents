@@ -1,0 +1,86 @@
+/* The tool-call approval card in the composer seat, ported from the reference
+   `chat-tool-approval.module.css` for the single-request wire: reference-style warning
+   chrome — the tinted stroke and the panel shadow — so a human gate is
+   unmistakable, and a stacked body because this card always carries its detail.
+   The seat shell owns the outer box; this sheet paints the card only.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is the
+   single `html[data-da-dark-theme]` selector, so this sheet writes no dark branch. */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--da-space-8);
+  padding-inline: var(--da-space-14);
+  padding-block: var(--da-space-8);
+  border: 1px solid var(--da-warning-border);
+  border-radius: var(--da-radius-2xl);
+  background-color: var(--da-card);
+  box-shadow: var(--da-shadow-panel);
+}
+
+/* The card answers keys only while it owns the interaction, so its focus state has
+   to be unmistakable. */
+.card:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 2px;
+}
+
+.cardCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+}
+
+.cardHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  min-width: 0;
+}
+
+.heading {
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+}
+
+/* The shortcut hint is also the card's accessible description; it renders only
+   while the keys it names can actually answer (never while locked or in flight). */
+.shortcutHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+/* The host's own one-line reason, beside the tool it names. The page never
+   re-derives it from the call's arguments. */
+.detail {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  min-width: 0;
+  margin: 0;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+}
+
+.toolName {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-2xs);
+}
+
+.summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: var(--da-space-6);
+}

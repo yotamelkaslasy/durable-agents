@@ -1,0 +1,141 @@
+/* The fence card. Highlight colours stay on the shiki `--shiki-*` sheet; this
+   sheet owns geometry and chrome only. The two local custom properties are
+   component-computed (a gutter width from JS, a wrapping mode from a data
+   attribute), not tokens. */
+
+.block {
+  position: relative;
+  margin: var(--da-space-16) 0;
+  color: var(--da-foreground);
+  background: var(--da-code-bg);
+  border-radius: var(--da-radius-xl);
+}
+
+.block:not(:last-child) {
+  margin-bottom: var(--da-space-12);
+}
+
+.bannerWrap {
+  position: sticky;
+  top: 0;
+  z-index: var(--da-z-sticky);
+  background-color: var(--da-background);
+  border-top-left-radius: var(--da-radius-xl);
+  border-top-right-radius: var(--da-radius-xl);
+}
+
+.banner {
+  /* 04 §4.3: the banner paints the markdown code-block-banner fill. */
+  background: var(--da-markdown-code-block-banner);
+  padding: var(--da-space-10) var(--da-space-14);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--da-space-12);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  border-top-left-radius: var(--da-radius-xl);
+  border-top-right-radius: var(--da-radius-xl);
+}
+
+.infostring {
+  color: var(--da-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.copyButton {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Consumers may turn the stable content node into a viewport without changing
+   the default layout. */
+.content {
+  display: contents;
+}
+
+.block :where(pre) {
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  padding: var(--da-space-16);
+  margin: 0 !important;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--da-code-bg);
+  /* Bottom radii live on <pre>: overflow:hidden on .block would kill the
+     sticky banner, and this opaque fill otherwise squares off the wrapper. */
+  border-bottom-left-radius: var(--da-radius-xl);
+  border-bottom-right-radius: var(--da-radius-xl);
+}
+
+/* Shiki inlines its theme background var; route it to the repo token. */
+.block :where(pre.shiki) {
+  background: var(--da-code-bg) !important;
+}
+
+.block :where(pre) code {
+  font: inherit;
+  background: none;
+  padding: 0;
+}
+
+.plain {
+  color: var(--da-foreground);
+}
+
+.card :where(pre) {
+  padding: var(--da-space-6) var(--da-space-24) var(--da-space-20);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.card[data-code-wrap='false'] {
+  --md-line-wrapping: pre;
+}
+
+.card[data-code-wrap='false'] :where(pre) {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.numbered :where(pre) code {
+  display: block;
+  counter-reset: source-line;
+  white-space: normal;
+}
+
+.numbered :where(pre) code > .line {
+  position: relative;
+  display: block;
+  min-height: 1lh;
+  padding-inline-start: calc(var(--md-line-number-width) + var(--da-space-12));
+  counter-increment: source-line;
+  white-space: var(--md-line-wrapping, pre-wrap);
+}
+
+.numbered :where(pre) code > .line::before {
+  position: absolute;
+  inset-inline-start: 0;
+  width: var(--md-line-number-width);
+  color: var(--da-muted-foreground);
+  text-align: end;
+  content: counter(source-line);
+  user-select: none;
+}

@@ -1,0 +1,19 @@
+/* Converted from Tailwind utilities. Colours come from the --da-* token sheet
+   (see @durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.toggleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-16);
+  border-radius: var(--da-radius-lg);
+  padding: var(--da-space-4);
+}
+.modeToggle {
+  cursor: pointer;
+  border-width: 0;
+}
+.themeIcon {
+  width: 1rem;
+  height: 1rem;
+}

@@ -1,0 +1,32 @@
+/* Sticky heading, its occluding fill once the sentinel leaves the viewport, and the
+   1px sentinel the observer reads. No platform selector, so the heading radius is unconditional. */
+.group {
+  position: relative;
+}
+.start {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.group + .group {
+  margin-top: var(--da-space-4);
+}
+.heading {
+  position: sticky;
+  top: 0;
+  z-index: var(--da-z-local-raised);
+  padding: var(--da-space-4) var(--da-space-6) var(--da-space-2);
+  border-radius: var(--da-radius-md);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  font-weight: 500;
+}
+.heading[data-stuck] {
+  background: var(--da-menu-group-header-fill);
+}

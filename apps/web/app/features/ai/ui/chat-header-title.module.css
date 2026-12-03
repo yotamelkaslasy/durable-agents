@@ -1,0 +1,116 @@
+/* The open session's name in the site header, with the word that marks a worker
+   session. The title is the only flexible member: it ellipsises while the badge
+   keeps its box. Colours come from the --da-* token sheet
+   (@durable-agents/ui-theme); dark is the single `html[data-da-dark-theme]`
+   selector, so no sheet writes a `dark:` branch. */
+
+.header {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--da-space-8);
+}
+.titleRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--da-space-6);
+}
+.titleStack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--da-text-sm);
+  max-width: 400px;
+  font-weight: 500;
+}
+
+.workerBadge {
+  background-color: var(--da-muted);
+  color: var(--da-muted-foreground);
+  flex-shrink: 0;
+  border-radius: var(--da-radius-sm);
+  padding-inline: var(--da-space-6);
+  padding-block: var(--da-space-2);
+  font-size: var(--da-text-3xs);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+/* The session's own facts, beside the title. The row never wraps and never clips:
+   the title gives up characters first, then the git chip's branch name, so the
+   counts keep their place. It flexes so the seats anchor the header's trailing edge
+   instead of trailing the title text. The global schedule follows the jobs seat. */
+.metaRow {
+  display: flex;
+  justify-content: end;
+  flex: 1;
+  align-items: center;
+  gap: var(--da-space-8);
+}
+
+/* The jobs popover's inline padding is the one thing
+   that can give without changing what it says (the reference's own header override). */
+.jobsTrigger {
+  padding-inline: var(--da-space-6);
+}
+
+/* The subagent catalog trigger's own inline give, the jobs trigger's counterpart. */
+.subagentsTrigger {
+  padding-inline: var(--da-space-6);
+}
+
+/* A subagent child's title is the trailing crumb of upstream's lineage breadcrumb
+   (`conversation.session.header.lineage`): each ancestor is a link to that conversation
+   plus its sibling menu (`chat-subagent-switcher.tsx`), the separators are decoration,
+   and the chain gives up characters before the current title does. */
+.lineage {
+  display: flex;
+  flex-shrink: 1;
+  align-items: baseline;
+  gap: var(--da-space-4);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lineageItem {
+  display: inline-flex;
+  flex-shrink: 1;
+  align-items: baseline;
+  gap: var(--da-space-4);
+  min-width: 0;
+}
+
+/* Each crumb is capped in the text's own measure (the reference caps its switcher at
+   244px): a long model-written title stops dominating the header, while a short one still
+   shrinks naturally when the meta row needs the room. */
+.lineageLink {
+  min-width: 0;
+  max-width: 24ch;
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineageLink:hover,
+.lineageLink:focus-visible {
+  color: var(--da-foreground);
+}
+
+.lineageSeparator {
+  flex: none;
+  color: var(--da-foreground-faint);
+  font-size: var(--da-text-sm);
+}

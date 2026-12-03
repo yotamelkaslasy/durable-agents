@@ -1,0 +1,242 @@
+/* Element defaults.
+   Tailwind's preflight used to supply these, and the app relied on them for its
+   font stack, box-sizing and control resets. Deleting the Tailwind entry without
+   a replacement is what made the app render with browser defaults — this file is
+   that replacement, written against the --da-* token sheet.
+
+   It is deliberately the same shape as Tailwind v4's preflight: resets that every
+   component assumes, none of the utility layer. The font stacks are literals
+   because a font family is not a colour token; keep them in sync with any
+   typography work rather than inventing a per-component stack. */
+
+*,
+::after,
+::before,
+::backdrop,
+::file-selector-button {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+/* The app's border and focus-ring tones come from the token sheet. */
+*,
+::before,
+::after {
+  border-color: var(--da-border);
+  outline-color: color-mix(in oklch, var(--da-ring) 50%, transparent);
+}
+
+html,
+:host {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  font-family:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  line-height: inherit;
+  background-color: var(--da-background);
+  color: var(--da-foreground);
+}
+
+hr {
+  height: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  -webkit-text-decoration: inherit;
+  text-decoration: inherit;
+}
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  font-size: 1em;
+}
+
+small {
+  font-size: 80%;
+}
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+
+summary {
+  display: list-item;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+}
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+optgroup,
+textarea,
+::file-selector-button {
+  font: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 0;
+  background-color: transparent;
+  opacity: 1;
+}
+
+::placeholder {
+  opacity: 1;
+  color: color-mix(in oklch, currentColor 50%, transparent);
+}
+
+textarea {
+  resize: vertical;
+}
+
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
+}
+
+/* The house scrollbar, on every scroll container in the app. It used to be an
+   opt-in class applied one surface at a time, which is exactly why the popovers
+   kept the OS bar: a portal renders outside the surface that opted in, and the
+   primitive scroll boxes inside it (a tool's output, a diff body) were never
+   reachable from there. One default, no per-component copies.
+
+   The two paths are mutually exclusive and the gate is load-bearing. A
+   non-`auto` `scrollbar-width` or `scrollbar-color` makes Chromium and Safari
+   drop every `::-webkit-scrollbar*` rule for that element — measured here: an
+   `::-webkit-scrollbar { width: 40px }` takes effect on its own and is ignored
+   the moment `scrollbar-color` joins it, which is how the app's 8px transparent
+   bar ended up rendering as the OS bar, arrow buttons and all, in every
+   Chromium browser. `@supports not selector(::-webkit-scrollbar)` is true only
+   where the pseudo-element is unimplemented, so Firefox takes the standard path
+   and WebKit-based engines take the pseudo-element path. An engine too old for
+   `selector()` makes the condition invalid, which evaluates false — the
+   pseudo-element path, the right side for pre-16.4 Safari.
+
+   A sheet that wants no scrollbar at all still wins on specificity: the command
+   list, the combobox and the turn rail keep their own `scrollbar-width: none` +
+   `display: none`. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    /* 03 §3.2: the sidebar (and every other surface) rebinds its scrollbar to
+       upstream's l2 pair through these tokens — one source, no per-surface copies. */
+    scrollbar-color: var(--da-scrollbar-bg-l2) transparent;
+  }
+}
+
+/* The WebKit bar's layout width, mirrored by the pseudo-element rule below. It is
+   a variable (not a literal repeated per surface) because a surface that aligns
+   itself beside a space-consuming bar reads it: the composer seat's overlay branch
+   gives back exactly this width on its right edge, and the sidebar's non-scrolling
+   seats compensate with it. This is upstream's 5px WebKit skin (ui-theme
+   scrollbar.css declares the same pair); the standard `thin` path above stays
+   UA-defined in both products. Not a theme token: it lives on :root in app CSS. */
+:root {
+  --da-scrollbar-width: 5px;
+}
+
+/* Not gated in turn: an engine without these pseudo-elements drops the rules as
+   unknown selectors, so a second gate would only restate what selector matching
+   already does. This path carries no arrow buttons — a styled WebKit bar has
+   none — which is the difference the standard pair cannot express. */
+*::-webkit-scrollbar {
+  width: var(--da-scrollbar-width);
+  height: var(--da-scrollbar-width);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--da-scrollbar-bg-l2);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--da-scrollbar-hover-l2);
+}
+
+/* Both bars meeting in a corner: no token of its own, so the corner stays
+   transparent rather than painting the UA's opaque square. */
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

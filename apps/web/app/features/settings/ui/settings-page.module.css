@@ -1,0 +1,113 @@
+/* The shared body of a settings section: the header, then the rows, then the
+   form's footer. Every page renders inside the route's centered column, so this
+   sheet owns only the stack, never the page width. */
+.page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--da-space-24);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A read-only value at a row's end, such as the store-wide usage total. */
+.usage {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A numeric preference's field: label above the input, the input at a stable
+   width so two numbers in one section share a column. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  width: calc(var(--da-space-96) + var(--da-space-32));
+}
+
+.fieldLabel {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--da-destructive);
+  font-size: var(--da-text-xs);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  padding-top: var(--da-space-16);
+  border-top: var(--da-hairline) solid var(--da-input);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.footerLine {
+  margin: 0;
+}
+
+/* A labelled group of rows that share one apply rule, stated in its note. */
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupNote {
+  margin: 0;
+  padding-top: var(--da-space-16);
+  color: var(--da-label-dimmed);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+}
+
+/* A list preference: the entries, then the input that adds one. */
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--da-space-8);
+  max-width: 24rem;
+}
+
+.entries {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--da-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  padding-left: var(--da-space-8);
+  border: var(--da-hairline) solid var(--da-input);
+  border-radius: var(--da-radius-sm);
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.listAdd {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+}

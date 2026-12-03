@@ -1,0 +1,202 @@
+/* The committed lsp call's card: upstream's search-card title with the location/hover body
+   the model-facing formatter would print (packages/lsp/tool-lsp/src/render.ts:85-120).
+   Chrome mirrors the recorded-entity card so the search-family rows read as one surface;
+   colours come from the --da-* token sheet, and dark is the single
+   html[data-da-dark-theme] selector, so this sheet writes no dark: branch. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-code-bg);
+  padding: var(--da-space-8);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+/* The title is the query itself, so it wraps rather than truncating: an ellipsis here
+   would hide the line:character the caller asked about. */
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* One scroll window over every group: a reference list can be long, but the row stays
+   inside the transcript's reading width. */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  min-width: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+}
+
+.groupPath {
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* The one-based line:character under its file's path; tabular digits keep the columns
+   aligned across rows. */
+.location {
+  color: var(--da-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  overflow-wrap: break-word;
+}
+
+/* Hover text is a language server's own rendering (often markdown/code); it keeps its
+   line breaks and wraps rather than scrolling sideways. */
+.hoverBody {
+  margin: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* A diagnostics answer lists one row per entry: severity, path:line:character, message and
+   the server's code. The list scrolls inside the same reading width as a location list. */
+.diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.diagnostic {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.severity {
+  flex: 0 0 auto;
+  font-size: var(--da-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.diagnostic[data-severity="error"] .severity {
+  color: var(--da-destructive);
+}
+
+.diagnostic[data-severity="warning"] .severity {
+  color: var(--da-state-warn-label);
+}
+
+.diagnostic[data-severity="hint"] .severity {
+  color: var(--da-muted-foreground);
+}
+
+.diagnosticLocation {
+  flex: 0 0 auto;
+  color: var(--da-muted-foreground);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.diagnosticMessage {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+.diagnosticCode {
+  flex: 0 0 auto;
+  color: var(--da-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A document outline lists one symbol per row, indented by its depth (the normaliser clamps at
+   8). The kind and the one-based location stay muted; the name carries the content. */
+.symbols {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.symbol {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.symbol[data-depth="1"] {
+  padding-inline-start: var(--da-space-8);
+}
+
+.symbol[data-depth="2"] {
+  padding-inline-start: calc(var(--da-space-8) * 2);
+}
+
+.symbol[data-depth="3"] {
+  padding-inline-start: calc(var(--da-space-8) * 3);
+}
+
+.symbol[data-depth="4"] {
+  padding-inline-start: calc(var(--da-space-8) * 4);
+}
+
+.symbol[data-depth="5"] {
+  padding-inline-start: calc(var(--da-space-8) * 5);
+}
+
+.symbol[data-depth="6"] {
+  padding-inline-start: calc(var(--da-space-8) * 6);
+}
+
+.symbol[data-depth="7"] {
+  padding-inline-start: calc(var(--da-space-8) * 7);
+}
+
+.symbol[data-depth="8"] {
+  padding-inline-start: calc(var(--da-space-8) * 8);
+}
+
+.symbolKind {
+  flex: 0 0 auto;
+  color: var(--da-muted-foreground);
+}
+
+.symbolName {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+.symbolLocation {
+  flex: 0 0 auto;
+  color: var(--da-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,28 @@
+/* The catch-all page, outside the dashboard shell. */
+
+.notFound {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-8);
+  color: var(--da-foreground);
+}
+
+.heading {
+  font-size: var(--da-text-2xl);
+  line-height: var(--da-leading-tight);
+  font-weight: 500;
+}
+
+.details {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.link {
+  color: var(--da-primary);
+  font-size: var(--da-text-sm);
+  text-decoration: underline;
+}

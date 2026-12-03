@@ -1,0 +1,33 @@
+# @durable-agents/host-sandbox
+
+## Overview
+Shell confinement: the mode/policy vocabulary, the local provider, the escalation ladder and the denial/runner-failure facts every confined tool family shares. It owns the seam and the platform profiles (bubblewrap on Linux, Seatbelt on macOS) but not the tools that apply them: the tool-facing fences live in `host-tools` and the workspace jail in `host-workspace`. It depends only on `@durable-agents/contracts` and Node builtins.
+
+## Interface
+- The sandbox types (`src/types.ts`): `SandboxProvider` (`confine(argv, policy, signal?)`, `probe()`), `SandboxPolicy`, `SandboxExecutionPolicy`, `ConfinedSandboxMode`, `ConfinedArgv`, `SandboxEnforcement`, `SandboxProbe`, `SandboxRunnerName`, `RunnerFailureRule`, `SANDBOX_UNAVAILABLE`/`SandboxUnavailableError`.
+- `createLocalSandboxProvider(options?)` (`src/local.ts`) and its `LocalSandboxOptions`: `platform`, the runner `chain`, functional `probes` (`bwrap`, `seatbelt`), `bwrapCommand`, `seatbeltExec`, `probeTimeoutMs`, `runnerCommand`, `runnerFailureSignatures`; `probeEnvironment()` is exported for its regression test.
+- `resolveSandboxPolicy` (`src/policy.ts`); the profile builders `bwrapProfileArgs`/`seatbeltProfileArgs` (`src/profiles.ts`); the writable-root derivation `writableRoots`/`canonicalPath` (`src/roots.ts`).
+- The escalation ladder (`src/escalation.ts`): `approveEscalation`, `SandboxEscalationError` (`code`, `reason`), `WIDER_MODES`, `ESCALATION_TARGETS`, `validateEscalationArgs`, `EscalationApprover`, `EscalationRequest`, `EscalationApproval`, plus the model-facing copy `sandboxDenialMarker`, `escalationHintMarker` and `sandboxPermissionsDescription`.
+- Diagnostics (`src/diagnostics.ts`): `classifyRunnerFailure`, `matchesSignature`, `isRunnerSpawnFailure`.
+- Code home: [./src/README.md](./src/README.md).
+
+## Invariants
+- Confinement is fail-closed: `confine` returns enforcing argv or throws `SandboxUnavailableError` (`SANDBOX_UNAVAILABLE`); it never returns the caller's unconfined argv. `ConfinedSandboxMode` excludes `danger-full-access`, so no runner ever receives a bypass policy (`src/types.ts:SandboxProvider`, `src/types.ts:ConfinedSandboxMode`).
+- Escalation is strictly wider only: `read-only → {workspace-write, danger-full-access}`, `workspace-write → {danger-full-access}`, and nothing above full access. Repeating the call's effective mode needs no approval; the widened grant applies to that one call only and nothing is stored. The check runs at execution time against the per-call mode, not in a tool schema (`src/escalation.ts:WIDER_MODES`, `src/escalation.ts:approveEscalation`).
+- `ESCALATION_TARGETS` (`workspace-write`, `danger-full-access`) is the closed target vocabulary a schema advertises; cutting it to the modes wider than the deployment default would strand a session whose effective mode sits below it (`src/escalation.ts:ESCALATION_TARGETS`).
+- Escalation failures are typed and each names exactly one reason: `not-wider`, `no-approver`, `rejected`, `cancelled`, `unavailable`, `invalid-arguments`. `sandbox_permissions` and `justification` travel together and the justification must be a non-empty sentence (`src/escalation.ts:SandboxEscalationError`, `src/escalation.ts:validateEscalationArgs`).
+- Runner selection is by platform first, functional probes second; each candidate is probed at most once per provider lifetime and the verdict is cached. A sole candidate is probed too, and a platform with no chain fails closed without spawning. The operator's `runnerCommand` override is unprobed, uses bwrap-shaped profile args and asserts `full` enforcement; it requires non-empty `runnerFailureSignatures` and signatures require it (`src/local.ts:LocalSandboxProvider`).
+- The modes mean: `read-only` grants nothing; `workspace-write` writes the workspace root, the standing extra roots, `/tmp` and `os.tmpdir()`, canonicalized and deduplicated; `danger-full-access` is never confined. Seatbelt derives its allow-list from `writableRoots`; bwrap keeps its own grant spelling — a writable bind per root plus an ephemeral `/tmp` mount — and the per-runner parity is pinned by test (`src/roots.ts:writableRoots`, `src/profiles.ts:bwrapProfileArgs`).
+- Denial dialects are per-runner, not a union; runner failure outranks a denial because it means the command never ran, and exit status alone never proves runner failure (`src/local.ts:DENIAL_SIGNATURES`, `src/diagnostics.ts:classifyRunnerFailure`, `src/diagnostics.ts:isRunnerSpawnFailure`).
+- Config: the standing mode (`settings.json` `sandbox.defaultMode`) and the extra writable roots (`settings.json` `sandbox.additionalWritableRoots`) are resolved by the app and passed in. The app validates each extra root as an absolute, existing directory, canonicalizes it, deduplicates it, and refuses the host data directory or anything inside it at settings open (`apps/backend/src/host-settings.ts:resolveAdditionalWritableRoots`). No environment variable configures this package; the only process-environment read is the probe's scrubbed copy.
+- Extension points: the `SandboxProvider` seam and the `EscalationApprover`; `apps/backend/src/open/settings.ts:openHostConfiguration` constructs the one local provider and tests can inject a fake (`src/types.ts:SandboxProvider`, `src/escalation.ts:EscalationApprover`).
+- Exclusions: the `bash`/`file` tool fences that apply the policy, the escalation approval choreography and the sandbox-aware execution environment live in `host-tools` (`packages/host-tools/src/sandbox-shell.ts`); the workspace jail that asks the provider for enforcing argv and classifies denials/runner failures lives in `host-workspace` (`packages/host-workspace/src/jail.ts`).
+
+## Side Effects
+- Functional probes spawn the runner synchronously once per provider lifetime with a positive timeout and a 64 KiB stderr bound; the probe environment drops `LD_PRELOAD`/`DYLD_INSERT_LIBRARIES` (`src/local.ts:defaultProbeBwrap`, `src/local.ts:probeEnvironment`).
+- `canonicalPath` resolves symlinks with `realpathSync.native`; `writableRoots` reads `os.tmpdir()`; `isRunnerSpawnFailure` stats and access-checks the spawn workdir (`src/roots.ts`, `src/diagnostics.ts`).
+- `confine` itself spawns nothing: it returns wrapped argv and classification facts for the caller to execute. No network, no disk write of its own.
+- `apps/backend/src/open/settings.ts:openHostConfiguration` constructs the one provider per host process (`options.sandbox` may inject a fake), records the chain verdict once when the standing mode confines, and reports an unusable runner so confined commands fail closed at their own call.
+
+## Verification
+- Run: `pnpm --filter @durable-agents/host-sandbox test`

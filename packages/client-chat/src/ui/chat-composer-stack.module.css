@@ -1,0 +1,178 @@
+/* The measured composer seat and the chain of surfaces it seats: the hero shell and
+   its accessory row, the Code Mode overlay strip, the decision takeover, and the
+   input card's own controls. Split out of chat-panel.module.css when the panel's
+   render moved to chat-composer-stack.tsx; the seat is still the one element the
+   panel's scrollport measures (its ResizeObserver publishes --chat-overlay-height).
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is the
+   single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.errorText {
+  color: var(--da-destructive);
+  font-size: var(--da-text-sm);
+}
+.addTrigger.addTrigger[data-slot="button"] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-selector);
+  color: var(--da-foreground);
+}
+.addTrigger.addTrigger:hover:not(:disabled) {
+  background-color: var(--da-accent);
+}
+.addIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.fileInput {
+  display: none;
+}
+
+/* ── the composer seat ────────────────────────────────────────────────────
+   One measured element in every phase: the sticky in-flow footer in Chat, the
+   elected overlay over the trajectory, the centred seat in the hero. The textarea
+   inside is never remounted by a phase change. */
+.seat {
+  display: flex;
+  width: 100%;
+  flex: none;
+  flex-direction: column;
+}
+
+/* Chat: sticky at the scrollport floor, above the transcript. z-index 7 in upstream is
+   "above markdown's sticky code banners and the pinned compaction header" — the
+   local ladder's panel step is the same rank, and keeps the shipped stacking over
+   the width handles. */
+.seatInFlow {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--da-z-panel);
+}
+
+/* The trajectory's elected overlay: absolute at the bottom, giving back the bar's
+   width plus the 2px edge offset so the 36px fade band never paints over the bar
+   (upstream's overlay-seat compensation, ConversationRoot.module.css:464-501). */
+.seatOverlay {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  /* `width: auto` so the inset-inline pair sizes the box: the base `.seat` width
+     would over-constrain it and the inline-end inset would be ignored (LTR). */
+  width: auto;
+  inset-inline-end: calc(var(--da-scrollbar-width, 5px) + 2px);
+  z-index: var(--da-z-panel);
+}
+
+/* Input mask (figma 1205:27463, ported from upstream ConversationRoot.module.css:442-453):
+   the transcript fades out under a FIXED 36px band at the seat's top, solid below.
+   px stops, not %, so a growing draft only widens the solid region and the band never
+   stretches; the 0px stop is the theme base at zero alpha (not white) so both themes
+   fade from their own background. It is the seat's OWN background inside the
+   scrollport's content box — never an overlay over the scrollbar. */
+.seatInFlow,
+.seatOverlay {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--da-background) 0%, transparent) 0px,
+    var(--da-background) 36px
+  );
+}
+
+/* One composer column axis for the hero and the docked seat (upstream
+   ConversationRoot.module.css: "the hero input card lands at exactly the same
+   width as the docked composer at every viewport"). The ladder in
+   chat-layout.module.css is the only owner of that width; the hero contributes
+   its own gap and nothing else. */
+.composerSeat {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  margin-inline: auto;
+}
+.seatHero {
+  gap: var(--da-space-8);
+}
+
+/* The docked seat's clearance: upstream's InputBar side pads `0 clearance 4px`
+   (InputBar.module.css:2-20) plus the local 12px above the first surface that the
+   old overlay wrapper used to own. The transcript's own 16px padding is the
+   separation from the last row. */
+.seatDocked {
+  padding-inline: var(--da-space-16);
+  padding-top: var(--da-space-12);
+  padding-bottom: var(--da-space-4);
+  pointer-events: all;
+}
+
+/* Settling (a session whose history is still arriving, hero or docked unknown):
+   the seat stays mounted but invisible, so no wrong layout flashes before the
+   phase lands (upstream ConversationRoot.module.css:540-544). */
+[data-phase="settling"] .seat {
+  visibility: hidden;
+}
+
+.heroShell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: var(--da-space-16);
+}
+
+/* Upstream's hero workspace row (ConversationContent.tsx `heroWorkspaceRow`): one centered
+   row between the headline and the composer. The row itself draws nothing when the
+   app seats no accessory, so the active session keeps the headline-to-composer gap. */
+.heroAccessory {
+  display: flex;
+  justify-content: center;
+}
+
+/* Upstream's hero headline row (HeroShell.module.css:29-45): mark and title as two
+   wrap units on one centered line, 26/32 there and --da-text-2xl here. */
+.heroHeadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--da-space-10);
+  row-gap: var(--da-space-12);
+  color: var(--da-foreground);
+  font-size: var(--da-text-2xl);
+  line-height: var(--da-leading-tight);
+  font-weight: 500;
+}
+
+.heroBrandMark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+/* One 6px rhythm for the surfaces above the input (the upstream composer-stack gap):
+   the registered docks — this host's plan strip — and then the input card. A pending
+   decision is elected into this slot by the panel in place of the fallback. */
+.composerStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+}
+
+/* The overlay panels the reference mounts immediately above the composer, inside
+   `data-chat-content`. Ported from its chat-panel.module.css; the content column
+   itself is the shared CHAT_CONTENT_COL. */
+.overlayPanels {
+  max-height: none;
+  overflow-y: auto;
+}
+
+.overlayStack {
+  position: relative;
+  z-index: var(--da-z-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+}

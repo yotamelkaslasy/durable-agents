@@ -1,0 +1,60 @@
+/* The sidebar's account row: the local user's avatar, name and email behind one
+   menu trigger. Colours come from the --da-* token sheet
+   (@durable-agents/ui-theme); dark is the single `html[data-da-dark-theme]`
+   selector, so no sheet writes a `dark:` branch. */
+
+.avatarFallback {
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+.userIdentity {
+  display: grid;
+  flex: 1 1 0%;
+  text-align: left;
+  font-size: var(--da-text-sm);
+  line-height: 1.25;
+}
+.userMenuTrigger[data-state="open"] {
+  background-color: var(--da-sidebar-accent);
+  color: var(--da-sidebar-accent-foreground);
+}
+.userMenuTrigger {
+  cursor: pointer;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+.userAvatar {
+  border-color: var(--da-sidebar-primary);
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+.userName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.userEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--da-text-xs);
+}
+.chevronIcon {
+  margin-left: auto;
+  width: 1rem;
+  height: 1rem;
+}
+.lg {
+  min-width: 14rem;
+  border-radius: var(--da-radius-lg);
+}
+.centeredItem {
+  display: flex;
+  justify-content: center;
+}
+.logoutAction {
+  cursor: pointer;
+}

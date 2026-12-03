@@ -1,0 +1,374 @@
+{
+  "tool": "vtsls 0.3.0",
+  "node": "24.22.1",
+  "project": {
+    "tsconfig": {
+      "compilerOptions": {
+        "module": "esnext",
+        "target": "esnext",
+        "strict": true
+      },
+      "include": ["src"]
+    },
+    "source": "const n: number = \"not a number\";\nconst broken = ;\n\nexport const ok = true;\n",
+    "expected": {
+      "syntaxError": {
+        "line": 2,
+        "offset": 16,
+        "text": "Expression expected.",
+        "code": 1109
+      },
+      "typeError": {
+        "line": 1,
+        "offset": 7,
+        "text": "Type 'string' is not assignable to type 'number'.",
+        "code": 2322
+      }
+    }
+  },
+  "frames": [
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "processId": null,
+          "rootUri": "file:///tmp/vtsls-probe/project",
+          "workspaceFolders": [
+            {
+              "uri": "file:///tmp/vtsls-probe/project",
+              "name": "vtsls-probe"
+            }
+          ],
+          "capabilities": {},
+          "initializationOptions": null
+        }
+      }
+    },
+    {
+      "direction": "receive",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2,
+              "willSave": false,
+              "willSaveWaitUntil": false,
+              "save": false
+            },
+            "completionProvider": {
+              "triggerCharacters": [".", "\"", "'", "`", "/", "@", "<", "#", " ", "*"],
+              "resolveProvider": true,
+              "completionItem": {
+                "labelDetailsSupport": true
+              }
+            },
+            "hoverProvider": true,
+            "signatureHelpProvider": {
+              "triggerCharacters": ["(", ",", "<"],
+              "retriggerCharacters": [")"]
+            },
+            "declarationProvider": false,
+            "definitionProvider": true,
+            "typeDefinitionProvider": true,
+            "implementationProvider": true,
+            "referencesProvider": true,
+            "documentHighlightProvider": true,
+            "documentSymbolProvider": {
+              "label": "typescript"
+            },
+            "codeActionProvider": true,
+            "codeLensProvider": {
+              "resolveProvider": true
+            },
+            "colorProvider": false,
+            "workspaceSymbolProvider": {
+              "resolveProvider": false
+            },
+            "documentFormattingProvider": true,
+            "documentRangeFormattingProvider": true,
+            "documentOnTypeFormattingProvider": {
+              "firstTriggerCharacter": ";",
+              "moreTriggerCharacter": ["}", "\n"]
+            },
+            "renameProvider": {
+              "prepareProvider": true
+            },
+            "foldingRangeProvider": true,
+            "selectionRangeProvider": true,
+            "executeCommandProvider": {
+              "commands": [
+                "typescript.tsserverRequest",
+                "_typescript.configurePlugin",
+                "_typescript.learnMoreAboutRefactorings",
+                "typescript.findAllFileReferences",
+                "typescript.reloadProjects",
+                "javascript.reloadProjects",
+                "typescript.selectTypeScriptVersion",
+                "typescript.goToProjectConfig",
+                "javascript.goToProjectConfig",
+                "typescript.openTsServerLog",
+                "typescript.restartTsServer",
+                "typescript.goToSourceDefinition",
+                "typescript.sortImports",
+                "javascript.sortImports",
+                "typescript.removeUnusedImports",
+                "javascript.removeUnusedImports",
+                "typescript.experimental.enableTsgo",
+                "typescript.experimental.disableTsgo",
+                "_typescript.applyCodeActionCommand",
+                "_typescript.applyFixAllCodeAction",
+                "_typescript.selectRefactoring",
+                "_typescript.moveToFileRefactoring",
+                "_typescript.didApplyRefactoring",
+                "_vtsls.completionCacheCommand"
+              ]
+            },
+            "callHierarchyProvider": true,
+            "linkedEditingRangeProvider": true,
+            "semanticTokensProvider": {
+              "legend": {
+                "tokenTypes": [
+                  "class",
+                  "enum",
+                  "interface",
+                  "namespace",
+                  "typeParameter",
+                  "type",
+                  "parameter",
+                  "variable",
+                  "enumMember",
+                  "property",
+                  "function",
+                  "method"
+                ],
+                "tokenModifiers": [
+                  "declaration",
+                  "static",
+                  "async",
+                  "readonly",
+                  "defaultLibrary",
+                  "local"
+                ]
+              },
+              "full": true,
+              "range": true
+            },
+            "monikerProvider": false,
+            "typeHierarchyProvider": false,
+            "inlineValueProvider": false,
+            "inlayHintProvider": true,
+            "workspace": {
+              "workspaceFolders": {
+                "supported": true,
+                "changeNotifications": true
+              },
+              "fileOperations": {
+                "didRename": {
+                  "filters": [
+                    {
+                      "scheme": "file",
+                      "pattern": {
+                        "glob": "**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}",
+                        "matches": "file"
+                      }
+                    },
+                    {
+                      "scheme": "file",
+                      "pattern": {
+                        "glob": "**/*",
+                        "matches": "folder"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "serverInfo": {
+            "name": "vtsls",
+            "version": "0.3.0"
+          }
+        }
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "initialized",
+        "params": {}
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+          "textDocument": {
+            "uri": "file:///tmp/vtsls-probe/project/src/index.ts",
+            "languageId": "typescript",
+            "version": 1,
+            "text": "const n: number = \"not a number\";\nconst broken = ;\n\nexport const ok = true;\n"
+          }
+        }
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "workspace/executeCommand",
+        "params": {
+          "command": "typescript.tsserverRequest",
+          "arguments": [
+            "syntacticDiagnosticsSync",
+            {
+              "file": "/tmp/vtsls-probe/project/src/index.ts"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "receive",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "seq": 0,
+          "type": "response",
+          "command": "syntacticDiagnosticsSync",
+          "request_seq": 3,
+          "success": true,
+          "body": [
+            {
+              "start": {
+                "line": 2,
+                "offset": 16
+              },
+              "end": {
+                "line": 2,
+                "offset": 17
+              },
+              "text": "Expression expected.",
+              "code": 1109,
+              "category": "error"
+            }
+          ],
+          "_serverType": "semantic"
+        }
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "workspace/executeCommand",
+        "params": {
+          "command": "typescript.tsserverRequest",
+          "arguments": [
+            "semanticDiagnosticsSync",
+            {
+              "file": "/tmp/vtsls-probe/project/src/index.ts"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "receive",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "seq": 0,
+          "type": "response",
+          "command": "semanticDiagnosticsSync",
+          "request_seq": 4,
+          "success": true,
+          "body": [
+            {
+              "start": {
+                "line": 1,
+                "offset": 7
+              },
+              "end": {
+                "line": 1,
+                "offset": 8
+              },
+              "text": "Type 'string' is not assignable to type 'number'.",
+              "code": 2322,
+              "category": "error"
+            }
+          ],
+          "_serverType": "semantic"
+        }
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didClose",
+        "params": {
+          "textDocument": {
+            "uri": "file:///tmp/vtsls-probe/project/src/index.ts"
+          }
+        }
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "shutdown",
+        "params": null
+      }
+    },
+    {
+      "direction": "receive",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": null
+      }
+    },
+    {
+      "direction": "send",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "exit",
+        "params": null
+      }
+    }
+  ],
+  "buffer": {
+    "diskText": "const n: number = 1;\nconst broken = 1;\n\nexport const ok = true;\n",
+    "openText": "const n: number = \"not a number\";\nconst broken = 1;\n\nexport const ok = true;\n",
+    "semantic": [
+      {
+        "start": {
+          "line": 1,
+          "offset": 7
+        },
+        "end": {
+          "line": 1,
+          "offset": 8
+        },
+        "text": "Type 'string' is not assignable to type 'number'.",
+        "code": 2322,
+        "category": "error"
+      }
+    ]
+  }
+}

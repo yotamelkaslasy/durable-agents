@@ -1,0 +1,103 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-16);
+  overflow: hidden;
+  padding-block: var(--da-space-16);
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-xl);
+  background-color: var(--da-card);
+  color: var(--da-card-foreground);
+  font-size: var(--da-text-sm);
+  box-shadow: var(--da-shadow-sm);
+}
+
+/* A footer supplies its own padding, and a leading image its own top corners. */
+.card:has([data-slot='card-footer']) {
+  padding-bottom: 0;
+}
+
+.card:has(> img:first-child) {
+  padding-top: 0;
+}
+
+.card > img:first-child {
+  border-top-left-radius: var(--da-radius-xl);
+  border-top-right-radius: var(--da-radius-xl);
+}
+
+.card > img:last-child {
+  border-bottom-left-radius: var(--da-radius-xl);
+  border-bottom-right-radius: var(--da-radius-xl);
+}
+
+.card[data-size='sm'] {
+  gap: var(--da-space-12);
+  padding-block: var(--da-space-12);
+}
+
+.header {
+  display: grid;
+  grid-auto-rows: min-content;
+  align-items: start;
+  gap: var(--da-space-4);
+  padding-inline: var(--da-space-16);
+}
+
+.header:has([data-slot='card-action']) {
+  grid-template-columns: 1fr auto;
+}
+
+.header:has([data-slot='card-description']) {
+  grid-template-rows: auto auto;
+}
+
+.title {
+  font-size: var(--da-text-base);
+  line-height: 1.375;
+  font-weight: 500;
+}
+
+.description {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.action {
+  grid-column-start: 2;
+  grid-row: span 2 / span 2;
+  grid-row-start: 1;
+  align-self: start;
+  justify-self: end;
+}
+
+.content {
+  padding-inline: var(--da-space-16);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding: var(--da-space-16);
+  border-top: 1px solid var(--da-border);
+  background-color: color-mix(in oklch, var(--da-muted) 50%, transparent);
+  border-bottom-left-radius: var(--da-radius-xl);
+  border-bottom-right-radius: var(--da-radius-xl);
+}
+
+.card[data-size='sm'] .header,
+.card[data-size='sm'] .content {
+  padding-inline: var(--da-space-12);
+}
+
+.card[data-size='sm'] .title {
+  font-size: var(--da-text-sm);
+}
+
+.card[data-size='sm'] .footer {
+  padding: var(--da-space-12);
+}
+
+.card[data-size='sm']:has([data-slot='card-footer']) {
+  padding-bottom: 0;
+}

@@ -1,0 +1,153 @@
+/* One tool-call row on the --da-* token sheet. The row itself is a flow row:
+   no border, no card, no background - the disclosure chrome lives in
+   chat-accordion.module.css and the structured body in chat-tool-call-body's.
+   Layout is [glyph] kind [· target] [· error] [+N -M] [status], which is the
+   maintainer's "meaningful text next to the row kind" shape. Dark is the single
+   html[data-da-dark-theme] selector, so no sheet writes a dark: branch.
+   Ported from the reference's `ui/chat-tool-call-row.module.css` onto this repo's
+   token sheet; the failure line lives in chat-tool-row-line.module.css, where the
+   reference keeps it, so the shell row reads the same rule. */
+
+.row {
+  min-width: 0;
+}
+
+.rowFailed {
+  min-width: 0;
+}
+
+.kind {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+/* The middle dot between two parts of the row's own sentence. Decorative, so it
+   is aria-hidden at the call site and never becomes part of the row's name. */
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: color-mix(in oklch, var(--da-muted-foreground) 60%, transparent);
+}
+
+.target {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A path tool's name is the text the row's copy accessory copies. It keeps the dotted
+   "copyable" mark, but no pointer cursor and no interaction state: the name is plain
+   text inside the toggle target, and text that looks clickable without being a control
+   is a lie about what the row does. Shrink-wrapped (`flex: 0 1 auto`) so a long failure
+   line keeps its own room; the floor keeps the name legible, because a path that has
+   shrunk to `d...` is not worth copying and a denied write is exactly when it is. */
+.target[data-tool-path] {
+  flex: 0 1 auto;
+  min-width: 4rem;
+  text-decoration: underline dotted;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* The copy control sits in the row's header beside the toggle target, never inside it,
+   so its click cannot toggle the disclosure and Tab reaches it as its own stop. Hidden
+   until the row is hovered or holds focus, and always shown where hover does not exist.
+   `opacity` rather than `display` on purpose: the control never changes the row's
+   height, and it stays focusable at rest so a keyboard reader's focus is what reveals
+   it (`:focus-within`). */
+.pathAccessory {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--da-animation-duration-fast) ease;
+}
+
+.row:hover .pathAccessory,
+.row:focus-within .pathAccessory {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .pathAccessory {
+    opacity: 1;
+  }
+}
+
+/* The call's own error state: the collapsed row states it in the error tone and
+   the open body repeats it under Out. */
+.errorText {
+  color: var(--da-destructive);
+}
+
+/* Git change counts beside the target. Neutral while the row is closed and
+   quiet; the pair takes its success/error tone only while the row is hovered or
+   open, so a transcript at rest is not a field of red and green numbers. */
+.stat {
+  flex: none;
+  margin-left: var(--da-space-4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+/* The row's non-shrinking suffix: a trailing fragment kept outside the summary's
+   ellipsis, so a narrow row clips the summary before it. */
+.summarySuffix {
+  flex: none;
+  margin-left: var(--da-space-4);
+  white-space: nowrap;
+  color: inherit;
+  font-size: var(--da-text-xs);
+}
+
+.statAdded {
+  color: var(--da-muted-foreground);
+}
+
+.statRemoved {
+  color: var(--da-muted-foreground);
+}
+
+.row:hover .statAdded,
+.row [aria-expanded="true"] .statAdded {
+  color: var(--da-success);
+}
+
+.row:hover .statRemoved,
+.row [aria-expanded="true"] .statRemoved {
+  color: var(--da-destructive);
+}
+
+/* A neutral outcome's own words ("Stopped", "Output capped"): these two states
+   have no other surface on the row, since no visible mark is drawn. */
+.state {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+/* DSH's subcall tree: the 22px guide starts under the parent's text (16px glyph box plus
+   its 6px gap), the child rows sit 8px inside it, and a 4px gap keeps the tree tighter
+   than the transcript's own row rhythm. The guide is a hairline, as DSH's is; a child's
+   own gutter then reads as exactly one level down. */
+.nestedCalls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  margin: var(--da-space-4) 0 var(--da-space-2)
+    calc(var(--da-space-8) + var(--da-space-6) + var(--da-space-8));
+  padding-left: var(--da-space-8);
+  border-left: var(--da-hairline) solid var(--da-border);
+  list-style: none;
+}
+
+.nestedCall {
+  min-width: 0;
+}

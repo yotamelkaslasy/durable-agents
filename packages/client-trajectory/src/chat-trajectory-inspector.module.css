@@ -1,0 +1,820 @@
+/* The event-details aside, ported from upstream's `TrajectoryTable.module.css`:
+   a 320-440px clamp (38% of the split in between) with the JS drag ceiling at
+   split-280px, a 42px header, a 34px tab strip with a 2px underline, and the dense
+   detail rows. The bottom padding reserves the composer overlay's measured height. */
+
+.inspector {
+  position: relative;
+  display: flex;
+  max-width: calc(100% - 280px);
+  flex: none;
+  flex-direction: column;
+  width: clamp(320px, 38%, 440px);
+  border-left: var(--da-hairline) solid var(--da-border);
+  background: var(--da-card);
+}
+
+/* The resize handle straddles the border, exactly as upstream's does (`left:-4px; width:8px`). */
+.handle {
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.handle:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+.head {
+  display: flex;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--da-space-8);
+  border-bottom: var(--da-hairline) solid var(--da-border);
+  padding: 0 8px 0 12px;
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--da-radius-sm);
+  background: var(--trajectory-kind-surface, var(--da-muted));
+  padding: 1px 5px;
+  color: var(--trajectory-kind-color, var(--da-foreground-soft));
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.requestDot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--da-state-business-primary);
+}
+
+.requestName {
+  color: var(--da-foreground);
+  font-family: var(--da-font-mono, monospace);
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+.identity {
+  overflow: hidden;
+  flex: 1 1 auto;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  padding: 0;
+  color: var(--da-foreground-soft);
+  font-size: 18px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--da-muted);
+  color: var(--da-foreground);
+}
+
+.tabs {
+  display: flex;
+  height: 34px;
+  flex: none;
+  align-items: stretch;
+  gap: 1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: var(--da-hairline) solid var(--da-border);
+  padding: 0 8px;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0 9px;
+  color: var(--da-muted-foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--da-foreground);
+}
+
+.tabActive {
+  color: var(--da-state-business-primary);
+}
+
+.tabActive::after {
+  position: absolute;
+  right: 9px;
+  bottom: 0;
+  left: 9px;
+  height: 2px;
+  background: var(--da-state-business-primary);
+  content: "";
+}
+
+.tab:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+.pane {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* The composer overlay's measured height is reserved inside the pane, so the last
+     detail row scrolls out from under the composer instead of ending above it. */
+  padding-bottom: calc(var(--chat-overlay-height, 152px) + var(--da-space-12));
+  /* The same 2px offset + track inset pair the product's other scrollers take. */
+  margin-right: 2px;
+  scrollbar-gutter: stable;
+}
+
+.pane::-webkit-scrollbar-track {
+  margin: 2px;
+}
+
+/* The overview: a summary list, then one collapsible section per pane. */
+.overview {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  display: flex;
+  max-height: max-content;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 24px;
+  overflow: hidden;
+  border-top: 2px solid transparent;
+}
+
+.sectionHeading {
+  height: 24px;
+  flex: none;
+  margin: 0;
+  padding: 0 0 3px 14px;
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--da-foreground-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sectionTitle:hover {
+  color: var(--da-foreground);
+}
+
+.chevron {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.sectionBody {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Upstream's scroll-more affordance (`TrajectoryTable.module.css:1287-1289`): while the
+   section's preview has content below the fold, its bottom edge fades. The mask needs
+   an opaque colour but only its alpha is read, so the token is safe here. */
+.sectionBody[data-scroll-more] {
+  mask-image: linear-gradient(to bottom, var(--da-foreground) calc(100% - 12px), transparent);
+}
+
+.promptInspection {
+  border-top: 1px solid var(--da-border);
+  padding: var(--da-space-8) var(--da-space-12);
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-sm);
+}
+
+.promptSummary,
+.promptSectionSummary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.promptSection {
+  padding: var(--da-space-8) 0 0 var(--da-space-12);
+}
+
+.toolCatalog {
+  padding: var(--da-space-8) 0 var(--da-space-12);
+}
+
+/* Diff on update: upstream's promptDiffSections/PromptDiffSection/styles (TrajectoryTable.module.css:643-704),
+   in this repo's tokens. The code line box is upstream's 11px/17px monospace. */
+.promptDiffSections {
+  display: flex;
+  max-height: 100%;
+  flex-direction: column;
+  padding: var(--da-space-8) var(--da-space-12) var(--da-space-12);
+  gap: var(--da-space-12);
+  overflow: auto;
+}
+
+.promptDiffSection {
+  min-width: 0;
+}
+
+.promptDiffTitle {
+  margin: 0 0 6px;
+  color: var(--da-label-caption);
+  font-size: var(--da-text-sm);
+  font-weight: 600;
+  user-select: none;
+}
+
+.promptDiff {
+  overflow: auto;
+  margin: 0;
+  border-radius: var(--da-radius-sm);
+  background: var(--da-code-bg);
+  color: var(--da-foreground);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 11px;
+  line-height: 17px;
+  white-space: pre;
+}
+
+.promptDiff span {
+  display: block;
+  min-width: max-content;
+  padding: 0 var(--da-space-8);
+}
+
+.promptDiffLinemeta {
+  color: var(--da-muted-foreground);
+  user-select: none;
+}
+
+.promptDiffLinecontext {
+  color: var(--da-muted-foreground);
+}
+
+.promptDiffLineadded {
+  background: var(--da-file-diff-added-bg);
+  color: var(--da-state-success-secondary);
+}
+
+.promptDiffLineremoved {
+  background: var(--da-file-diff-deleted-bg);
+  color: var(--da-state-error-secondary);
+}
+
+.toolItem {
+  border-bottom: 1px solid var(--da-border);
+}
+
+.toolSummary {
+  display: grid;
+  min-height: 30px;
+  /* Upstream's catalog row: chevron, tool glyph, name, description (`TrajectoryTable.module.css:1930-1941`). */
+  grid-template-columns: 12px 12px max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding: 4px var(--da-space-12);
+  cursor: pointer;
+  list-style: none;
+}
+
+.toolSummary::-webkit-details-marker {
+  display: none;
+}
+
+.toolSummary:hover {
+  background: var(--da-muted);
+}
+
+.toolSummary:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+.toolChevron,
+.toolIcon {
+  color: var(--da-label-caption);
+}
+
+.toolChevron {
+  flex: none;
+  transition: transform var(--da-transition-duration-fast) var(--da-ease-in-out);
+}
+
+.toolItem[open] .toolChevron {
+  transform: rotate(90deg);
+}
+
+.toolName {
+  color: var(--da-foreground);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.toolDescription {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolDefinition {
+  background: var(--da-background);
+  padding: 0 var(--da-space-12) var(--da-space-8) 29px;
+}
+
+.toolFullDescription {
+  margin: 0;
+  padding: var(--da-space-8) 0;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+  white-space: pre-wrap;
+}
+
+/* Upstream's catalog tree placement (`TrajectoryTable.module.css:1999-2002`): the tree aligns
+   with the row text under the definition's 29px indent. */
+.toolParameterTree {
+  margin: 0 6px var(--da-space-8) -14px;
+}
+
+/* The dense fact rows: upstream's 94px label column, 22px rows, 14px side padding. */
+.rows {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.row {
+  display: grid;
+  min-height: 22px;
+  grid-template-columns: 94px minmax(0, 1fr);
+  align-items: center;
+  padding: 0 14px;
+}
+
+.term {
+  color: var(--da-muted-foreground);
+}
+
+.termSub {
+  padding-left: 12px;
+}
+
+.value {
+  overflow: hidden;
+  margin: 0;
+  color: var(--da-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.valueError {
+  color: var(--da-destructive);
+}
+
+/* A Source-row value that opens another pane or seat, ported from upstream's
+   `overviewHierarchyNavLink` (`TrajectoryTable.module.css:1109-1145`). */
+.sourceLink {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sourceLink:hover {
+  color: var(--da-foreground);
+}
+
+.sourceLink:focus-visible {
+  border-radius: var(--da-radius-sm);
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: 2px;
+}
+
+.sourceLinkChevron {
+  flex: none;
+  color: var(--da-label-caption);
+}
+
+.sourceLink:hover .sourceLinkChevron,
+.sourceLink:focus-visible .sourceLinkChevron {
+  color: var(--da-foreground);
+}
+
+/* The same row without a wired action: the fact stays readable, never a dead button. */
+.sourceLinkStatic {
+  display: inline-flex;
+  align-items: center;
+  color: var(--da-muted-foreground);
+}
+
+.started {
+  max-width: 100%;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.started:hover {
+  text-decoration: underline;
+}
+
+.usage {
+  display: flex;
+  flex-direction: column;
+}
+
+.usageHeading {
+  margin: 0;
+  padding: 4px 14px 1px;
+  color: var(--da-foreground-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Upstream's rendered markdown bodies: the Payload tab's 14px padding and the Summary
+   section's compact preview padding (`TrajectoryTable.module.css:1598-1605, 1674-1680`). */
+.markdownPreview {
+  padding: 2px 14px 8px;
+}
+
+.markdownPayload {
+  padding: 14px;
+}
+
+/* Upstream's compacted record body (`TrajectoryTable.module.css:637-643`): the summary
+   markdown under the Summary rows. */
+.compactedSummary {
+  margin-top: 12px;
+  padding: 0 0 14px;
+  font-size: 13px;
+}
+
+/* Upstream's non-JSON payload text (`TrajectoryTable.module.css:1661-1677`); a Summary
+   section takes the compact preview padding. JSON text renders upstream's JsonTree instead. */
+.payload {
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 14px;
+  background: var(--da-muted);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 12px;
+  line-height: 19px;
+  tab-size: 2;
+  white-space: pre-wrap;
+}
+
+.payloadPreview {
+  min-height: 0;
+  padding: 2px 14px 8px;
+}
+
+/* Upstream's JSON tree placement classes (`TrajectoryTable.module.css:1607-1613`). */
+.jsonPayload {
+  min-height: 100%;
+}
+
+.jsonPreview {
+  min-height: 0;
+}
+
+/* Upstream's tool Result tab (`TrajectoryTable.module.css:1243-1272`): the Raw result and
+   Rendered result sections under 24px headings, each pane taking the compact section
+   padding instead of the full-tab payload padding. */
+.resultSections {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 12px;
+}
+
+.resultSection {
+  min-width: 0;
+}
+
+.resultSection .jsonPayload {
+  min-height: 0;
+  overflow: visible;
+}
+
+.resultSection .payload,
+.resultSection .noPayload {
+  min-height: 0;
+  padding: 2px 14px 8px;
+}
+
+.resultHeading {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0 0 3px 14px;
+  color: var(--da-foreground-soft);
+  font-size: 13px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.resultTitle {
+  margin: 0;
+  font: inherit;
+}
+
+/* Upstream's failed-payload ink (`TrajectoryTable.module.css:869-884`): the plain text takes
+   the error colour, the JSON tree rebinds its syntax roles to it. The `.pane` prefix
+   outranks the primitive's own root variables. */
+.payloadError {
+  color: var(--da-destructive);
+}
+
+.pane .jsonTreeError {
+  --da-json-tree-property: var(--da-destructive);
+  --da-json-tree-string: var(--da-destructive);
+  --da-json-tree-number: var(--da-destructive);
+  --da-json-tree-keyword: var(--da-destructive);
+  --da-json-tree-punctuation: var(--da-destructive);
+  --da-json-tree-icon: var(--da-destructive);
+}
+
+/* Upstream's schema cell (`TrajectoryTable.module.css:1615-1659`), on this repo's tokens. */
+.schema {
+  min-height: 100%;
+  background: var(--da-card);
+}
+
+.schemaPreview {
+  min-height: 0;
+}
+
+.schemaIntro {
+  padding: 12px 14px 6px;
+}
+
+.schemaPreview .schemaIntro {
+  padding-top: 2px;
+}
+
+.schemaName {
+  margin: 0;
+  color: var(--da-foreground);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.schemaDescription {
+  margin: 2px 0 0;
+  color: var(--da-muted-foreground);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.schemaParameters {
+  min-width: 0;
+}
+
+.schemaParametersTitle {
+  margin: 0;
+  padding: 4px 14px 2px;
+  color: var(--da-muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  user-select: none;
+}
+
+.schemaTree {
+  margin: 0 6px 8px 0;
+}
+
+/* Upstream's `overviewPreview` tree overrides (`TrajectoryTable.module.css:1437-1445`): a
+   summary section's tree starts at the section body's padding, not its own. */
+.sectionBody .jsonPreview > :first-child,
+.sectionBody .schemaTree > :first-child {
+  padding-top: 2px;
+  padding-bottom: 0;
+}
+
+.sectionBody .schemaTree {
+  margin-bottom: 0;
+}
+
+/* ---- upstream's assistant-message cell (`TrajectoryTable.module.css:1527-1605, 1833-1925):
+   the thinking quote, its disclosure, the output markdown and the tool-call rows. ---- */
+.assistantContent {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.thinkingQuote {
+  margin: 6px 14px 0 12px;
+  padding-left: 6px;
+  border-left: 2px solid var(--da-markdown-citation);
+  color: var(--da-muted-foreground);
+}
+
+/* Upstream's Preview-tab spacing (`TrajectoryTable.module.css:1546-1548`). */
+.assistantContentRendered .thinkingQuote {
+  margin-top: 14px;
+}
+
+.thinkingQuoteOnlyPreview {
+  margin-bottom: 8px;
+}
+
+.thinkingToggle {
+  display: flex;
+  width: max-content;
+  height: 18px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--da-label-caption);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  gap: 2px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.thinkingToggle:hover {
+  color: var(--da-foreground-soft);
+}
+
+.thinkingToggle:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: 2px;
+}
+
+.thinkingChevron {
+  flex: none;
+  transition: transform var(--da-transition-duration-fast) var(--da-ease-in-out);
+}
+
+.thinkingToggle[aria-expanded="true"] .thinkingChevron {
+  transform: rotate(90deg);
+}
+
+.thinkingBody {
+  min-height: 0;
+  padding: 2px 0;
+  color: var(--da-muted-foreground);
+}
+
+.assistantToolCalls {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 2px 14px 12px;
+  padding: 0;
+  color: var(--da-muted-foreground);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 11px;
+  line-height: 17px;
+  list-style: none;
+}
+
+.assistantToolCallsPreview {
+  margin-top: 2px;
+  margin-bottom: 8px;
+}
+
+.assistantToolCallButton {
+  all: unset;
+  display: flex;
+  box-sizing: border-box;
+  width: calc(100% + 4px);
+  min-width: 0;
+  height: 19px;
+  align-items: center;
+  margin-left: -4px;
+  padding: 0 4px;
+  border-radius: var(--da-radius-xs);
+  cursor: pointer;
+}
+
+.assistantToolCallButton:hover {
+  background: var(--da-muted);
+}
+
+.assistantToolCallButton:focus-visible {
+  background: var(--da-muted);
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+.assistantToolCallIcon {
+  flex: none;
+  margin-right: 5px;
+  color: var(--da-label-caption);
+}
+
+.assistantToolCallButton:hover .assistantToolCallIcon,
+.assistantToolCallButton:focus-visible .assistantToolCallIcon {
+  color: var(--da-muted-foreground);
+}
+
+.assistantToolCallStatic {
+  display: flex;
+  height: 19px;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.assistantToolCallText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.assistantToolCallName {
+  flex: none;
+  margin-right: 5px;
+  color: var(--da-muted-foreground);
+  font-weight: 500;
+}
+
+.assistantToolCallArgs {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-label-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noPayload {
+  margin: 0;
+  padding: 18px 14px;
+  color: var(--da-muted-foreground);
+  font-size: 13px;
+}

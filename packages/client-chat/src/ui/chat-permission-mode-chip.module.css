@@ -1,0 +1,185 @@
+/* The composer's permission chip and its presets popover, ported from the reference
+   `chat-permission-mode-chip.module.css` onto the --da-* ladder. Colour is the only
+   state channel the sheet adds: the trigger stays ghost and the preset name is the
+   host's, never re-derived here. Dark is the single `html[data-da-dark-theme]`
+   selector, so this sheet writes no dark branch. */
+
+.chip.chip {
+  gap: var(--da-space-4);
+}
+
+/* The reference's 14px mode icon; the button primitive sizes a direct SVG child at
+   1rem, so the descendant selector keeps the measured edge. */
+.chip .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+/* The preset name leaves the flow when the composer card reaches the frame's
+   protected floor; the trigger's aria-label still names the mode
+   (reference `chat-composer-controls.module.css:18-22`). */
+@container (max-width: 750px) {
+  .label {
+    display: none;
+  }
+}
+
+/* A preset is also a tone: it paints BOTH surfaces — the chip and the popover row
+   that would produce it — so the menu can never drift from the chip it mirrors. */
+.chip[data-permission-preset="read-only"] .icon,
+.row[data-preset="read-only"] .icon {
+  color: var(--da-muted-foreground);
+}
+
+.chip[data-permission-preset="ask"] .icon,
+.row[data-preset="ask"] .icon {
+  color: var(--da-warning);
+}
+
+.chip[data-permission-preset="auto"] .icon,
+.row[data-preset="auto"] .icon {
+  color: var(--da-success);
+}
+
+.chip .label {
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.chip .chevron {
+  color: var(--da-muted-foreground);
+}
+
+/* The reference popup shell's measurements, kept verbatim: the card is the same
+   width and height clamp the option popup uses, because it opens over the same
+   composer. */
+.card {
+  width: min(100vw - 2rem, 24rem);
+  max-height: min(344px, var(--available-height, 344px));
+  gap: var(--da-space-2);
+  padding: var(--da-space-2);
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  padding: var(--da-space-6) var(--da-space-8) var(--da-space-2);
+}
+
+.title {
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+}
+
+.provenance {
+  margin-inline-start: auto;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+}
+
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.legend {
+  padding: var(--da-space-2) var(--da-space-8) 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* One preset row: the radio is the native control (one choice, arrows walk the
+   group), the visual row is the reference's icon + label + description + check. */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--da-space-8);
+  padding: var(--da-space-6) var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--da-accent);
+}
+
+.row[data-active] {
+  background: var(--da-accent);
+  color: var(--da-accent-foreground);
+}
+
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row:has(.radio:focus-visible) {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 1px;
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--da-space-2);
+}
+
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+}
+
+.rowLabel {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rowDescription {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.row[data-active] .rowDescription {
+  color: var(--da-accent-foreground);
+}
+
+.check {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+  padding-top: var(--da-space-2);
+  color: var(--da-foreground);
+}
+
+/* The only async state this host can reach: the command is in flight. There is no
+   permission query, so no loading, empty or retry line exists above it. */
+.applying {
+  margin: 0;
+  padding: var(--da-space-6) var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}

@@ -1,0 +1,488 @@
+/* Converted from Tailwind utilities: one class per former className string or
+   cn() argument, declarations merged. Class names are generated from the
+   utilities, so rename them for meaning when you next touch this component.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.groupPeerSidebar {
+  color: var(--da-sidebar-foreground);
+  display: block;
+}
+.sidebarInner {
+  background-color: var(--da-sidebar);
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  /* The rail box is the outermost guard: nothing a rail seat renders may paint
+     outside it. The resize handle is exempt by CSS itself — its containing block
+     is `.fixedRail`, an ancestor of this box, so this overflow cannot clip it. */
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  /* ── the rail's inline grid, declared once for every seat ────────────────
+     `--da-rail-inset` is the rail's own inline padding, so a row inside a seat
+     starts 4px in from the rail box. `--da-rail-scrollbar` is what the chat
+     list gives up to `scrollbar-gutter: stable` (the house bar in
+     preflight.css, 5px since the upstream scrollbar port) — a seat that does NOT
+     scroll has to give up the same width at its inline end or its rows finish
+     that much further right than the list's. That was the visible defect: chat
+     rows ended at 236, the Settings seat at 244 and the footer row at 240 —
+     three row columns in one 240px rail. The width is read from the skin's own
+     variable so the two cannot drift apart again. */
+  --da-rail-inset: var(--da-space-4);
+  --da-rail-scrollbar: var(--da-scrollbar-width);
+}
+.groupPeerSidebar[data-variant="floating"] .sidebarInner {
+  --da-ring-color: var(--da-sidebar-border);
+  border-radius: var(--da-radius-lg);
+  box-shadow: var(--da-shadow-sm);
+  box-shadow: 0 0 0 1px var(--da-ring-color, var(--da-ring));
+}
+.groupSidebarWrapper:has([data-variant="inset"]) {
+  background-color: var(--da-sidebar);
+}
+.groupSidebarWrapper {
+  display: flex;
+  min-height: 100svh;
+  width: 100%;
+}
+.sidebarRoot {
+  background-color: var(--da-sidebar);
+  color: var(--da-sidebar-foreground);
+  display: flex;
+  height: 100%;
+  width: var(--sidebar-width);
+  flex-direction: column;
+}
+.relativeSidebarWidth {
+  position: relative;
+  width: var(--sidebar-width);
+  background-color: transparent;
+}
+.groupPeerSidebar[data-collapsible="offcanvas"] .gapOffcanvas {
+  width: 0;
+}
+.groupPeerSidebar[data-side="right"] .rotate {
+  rotate: 180deg;
+}
+.groupPeerSidebar[data-collapsible="icon"] .gapFloating {
+  width: calc(var(--sidebar-width-icon) + 1rem);
+}
+.groupPeerSidebar[data-collapsible="icon"] .sidebarWidthIcon {
+  width: var(--sidebar-width-icon);
+}
+.fixedRail {
+  position: fixed;
+  inset-block: 0;
+  z-index: var(--da-z-surface);
+  display: flex;
+  height: 100svh;
+  width: var(--sidebar-width);
+}
+.fixedRail[data-side="left"] {
+  left: 0;
+}
+.groupPeerSidebar[data-collapsible="offcanvas"] .fixedRail[data-side="left"] {
+  left: calc(-1 * var(--sidebar-width));
+}
+.fixedRail[data-side="right"] {
+  right: 0;
+}
+.groupPeerSidebar[data-collapsible="offcanvas"] .fixedRail[data-side="right"] {
+  right: calc(-1 * var(--sidebar-width));
+}
+.containerFloating {
+  padding: var(--da-space-8);
+}
+.groupPeerSidebar[data-collapsible="icon"] .containerFloating {
+  width: calc(var(--sidebar-width-icon) + 1rem + 2px);
+}
+.groupPeerSidebar[data-collapsible="icon"] .containerIcon {
+  width: var(--sidebar-width-icon);
+}
+.groupPeerSidebar[data-side="left"] .containerIcon {
+  border-right-width: 1px;
+  border-right-style: solid;
+}
+.groupPeerSidebar[data-side="right"] .containerIcon {
+  border-left-width: 1px;
+  border-left-style: solid;
+}
+.sidebarResizeEdge:hover::after {
+  /* 03 §2.3: the rail hairline paints upstream's border-l3. */
+  background-color: var(--da-border-l3);
+}
+.sidebarResizeEdge {
+  position: absolute;
+  inset-block: 0;
+  z-index: var(--da-z-panel);
+  display: flex;
+  width: 1rem;
+  touch-action: none;
+  /* Only the geometry a rail-state change moves is listed: `all` also animated
+     the hover line and the rail's box-shadow, which is the incidental motion. */
+  transition-property: width, height, translate, left, right;
+  transition-duration: var(--da-transition-duration);
+  transition-timing-function: linear;
+  user-select: none;
+}
+.groupPeerSidebar[data-side="left"] .sidebarResizeEdge {
+  right: -1rem;
+}
+.groupPeerSidebar[data-side="right"] .sidebarResizeEdge {
+  left: 0;
+}
+.sidebarResizeEdge::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 1px;
+}
+.sidebarResizeEdge:dir(ltr) {
+  --da-translate-x: -50%;
+  translate: var(--da-translate-x, 0) var(--da-translate-y, 0);
+}
+.sidebarResizeEdge:dir(rtl) {
+  --da-translate-x: -50%;
+  translate: var(--da-translate-x, 0) var(--da-translate-y, 0);
+}
+[data-side="left"] .resizeHandle {
+  cursor: w-resize;
+}
+[data-side="right"] .resizeHandle {
+  cursor: e-resize;
+}
+.groupPeerSidebar[data-collapsible="offcanvas"] .railOffcanvas:hover {
+  background-color: var(--da-sidebar);
+}
+.groupPeerSidebar[data-collapsible="offcanvas"] .railOffcanvas {
+  --da-translate-x: 0;
+  translate: var(--da-translate-x, 0) var(--da-translate-y, 0);
+}
+.groupPeerSidebar[data-collapsible="offcanvas"] .railOffcanvas::after {
+  left: 100%;
+}
+.contentArea {
+  background-color: var(--da-background);
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+/* The frame renders the sidebar and the content as separate grid columns, so
+   the inset card is a descendant of the frame, not a sibling of the sidebar.
+   Width stays auto: a 100% width plus this margin overflows the track, and
+   the frame's clip cuts the card's right radius. */
+[data-slot="app-frame"]:has([data-variant="inset"]) .contentArea {
+  width: auto;
+  margin: var(--da-space-8);
+  margin-left: var(--da-space-2);
+  border-radius: var(--da-radius-xl);
+  box-shadow: var(--da-shadow-sm);
+}
+/* `group-data-[dragging=true]:duration-0!` sat on the rail itself: while a drag is
+   in flight the geometry must track the pointer, not ease toward it. */
+.groupSidebarWrapper[data-dragging="true"] .sidebarResizeEdge {
+  transition-duration: 0s;
+}
+/* The header and footer bands are seats too, so they take the rail's inline
+   grid rather than their own 8px padding: the brand row and the account row read
+   as members of the same column as the chat rows above them. */
+.sidebarSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  padding-block: var(--da-space-8);
+  padding-inline: var(--da-rail-inset, var(--da-space-4))
+    calc(var(--da-rail-inset, var(--da-space-4)) + var(--da-rail-scrollbar, 0px));
+}
+/* The content seat is a LAYOUT seat, not a second scroller: the chat list below
+   owns the rail's only scroll region. It used to say `overflow: auto` while
+   app-sidebar.module.css said `overflow: hidden` on the same element — same
+   specificity, different sheets, so bundle order picked the winner. */
+.scrollerFlex {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+.groupPeerSidebar[data-collapsible="icon"] .scrollerFlex {
+  overflow: hidden;
+}
+/* Collapsed rail geometry, the one seat that is not on the expanded grid: the
+   48px rail holds 36px controls with 6px either side (6 + 36 + 6), so a control
+   is centred on the rail's own axis rather than pushed 4px off it by the
+   expanded inset. The 8px scrollbar reserve is dropped with it — the chat list
+   is not mounted collapsed, so nothing needs it and the 36px control does not
+   fit inside a 34px content box. Upstream's rail does the same:
+   `SidebarRoot.module.css` `.root.collapsed { padding: 18px 10px 6px }` with
+   `.collapsed .panelRow { width: 36px; height: 36px }`. */
+.groupPeerSidebar[data-collapsible="icon"] .sidebarSection,
+.groupPeerSidebar[data-collapsible="icon"] .sidebarGroup {
+  padding-inline: var(--da-space-6);
+}
+.sidebarGroup {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  /* Same rail grid as the header band: the Settings seat and the chat list must
+     produce the same row column. The chat list opts out with `.listSeat`'s
+     `padding: 0` because its rows are inset by the scroller instead. */
+  padding-block: var(--da-rail-inset, var(--da-space-4));
+  padding-inline: var(--da-rail-inset, var(--da-space-4))
+    calc(var(--da-rail-inset, var(--da-space-4)) + var(--da-rail-scrollbar, 0px));
+}
+.menuList {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+}
+.groupMenuItem {
+  position: relative;
+}
+
+[data-side="left"][data-state="collapsed"] .groupMenuItem {
+  justify-content: center;
+  margin-block: var(--da-space-4);
+  display: flex;
+}
+
+.sidebarMenuSub {
+  border-color: var(--da-sidebar-border);
+  margin-left: var(--da-space-12);
+  display: flex;
+  min-width: 0;
+  --da-translate-x: 1px;
+  translate: var(--da-translate-x, 0) var(--da-translate-y, 0);
+  flex-direction: column;
+  gap: var(--da-space-4);
+  padding-block: var(--da-space-2);
+}
+.groupPeerSidebar[data-collapsible="icon"] .sidebarMenuSub {
+  display: none;
+}
+.groupMenuSub {
+  position: relative;
+}
+
+[data-side="left"][data-state="collapsed"] .cursorEResize {
+  cursor: e-resize;
+}
+[data-side="right"][data-state="collapsed"] .cursorEResize {
+  cursor: w-resize;
+}
+[data-side="left"][data-collapsible="offcanvas"] .right {
+  right: -0.5rem;
+}
+[data-side="right"][data-collapsible="offcanvas"] .left {
+  left: -0.5rem;
+}
+.sidebarGroupTrigger {
+  color: color-mix(in oklch, var(--da-sidebar-foreground) 70%, transparent);
+  --da-ring-color: var(--da-sidebar-ring);
+  height: 2rem;
+  border-radius: var(--da-radius-md);
+  padding-inline: var(--da-space-8);
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  outline: none;
+}
+.groupPeerSidebar[data-collapsible="icon"] .sidebarGroupTrigger {
+  margin-top: calc(-1 * var(--da-space-32));
+  opacity: 0;
+}
+.sidebarGroupTrigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-ring));
+}
+.sidebarGroupTrigger > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.sidebarMenuButton {
+  color: var(--da-sidebar-foreground);
+  --da-ring-color: var(--da-sidebar-ring);
+  /* The sub (session) row: 32px tall with no gap — the leading 16px status slot
+     and the title's own margins own the rhythm (upstream `.sessionRow`). */
+  height: 2rem;
+  gap: 0;
+  /* 03 §3: sidebar rows carry upstream's radius-md (12px) — the re-anchored ladder
+     expresses it at --da-radius-lg. */
+  border-radius: var(--da-radius-lg);
+  padding-inline: var(--da-space-8);
+  display: flex;
+  min-width: 0;
+  --da-translate-x: -1px;
+  translate: var(--da-translate-x, 0) var(--da-translate-y, 0);
+  align-items: center;
+  overflow: hidden;
+  outline: none;
+}
+.sidebarMenuButton:hover {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-accent-foreground);
+}
+.sidebarMenuButton:active {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-accent-foreground);
+}
+.sidebarMenuButton > svg {
+  color: var(--da-sidebar-accent-foreground);
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.sidebarMenuButton[data-active] {
+  /* 03 §3.4: the panel row's active fill is the SAME wash as its hover. */
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+.sidebarMenuButton:focus-visible {
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-ring));
+}
+.sidebarMenuButton[data-size="md"] {
+  font-size: var(--da-text-sm);
+}
+.sidebarMenuButton[data-size="sm"] {
+  font-size: var(--da-text-xs);
+}
+.groupPeerSidebar[data-collapsible="icon"] .sidebarMenuButton {
+  display: none;
+}
+.sidebarMenuButton:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.sidebarMenuButton[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.sidebarMenuButton > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sidebar menu button: the utilities Tailwind used to apply, including the
+   group/peer marker reach-ins the modifiers depend on. */
+.menuButton {
+  --da-ring-color: var(--da-sidebar-ring);
+  gap: var(--da-space-8);
+  border-radius: var(--da-radius-lg);
+  padding: var(--da-space-8);
+  text-align: left;
+  font-size: var(--da-text-sm);
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  overflow: hidden;
+  outline: none;
+}
+/* 03 §3.4: nav rows share ONE wash for hover, active and open (upstream's
+   interactive-bg-hover); the selected row never deepens on hover. */
+.menuButton:hover {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+.menuButton:active {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+.menuButton[data-active] {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+  font-weight: 500;
+}
+.menuButton[data-open]:hover {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+.groupMenuItem:has([data-sidebar="menu-action"]) .menuButton {
+  padding-right: var(--da-space-32);
+}
+.groupPeerSidebar[data-collapsible="icon"] .menuButton {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: var(--da-space-8);
+  overflow: visible;
+}
+/* A rail control carries no resting fill: the selection is stated in primary
+   ink and the wash follows the pointer (upstream `SidebarRoot.module.css`
+   `.collapsed .panelRow` + `.panelRow.panelActive`, which paint
+   `--dsw-alias-label-primary` at rest and reach for
+   `--dsw-alias-interactive-bg-hover` only on hover). Without this, the
+   collapsed current-session control and every collapsed nav row sat on a
+   `--da-sidebar-accent` slab, which read as permanently selected. */
+.groupPeerSidebar[data-collapsible="icon"] .menuButton[data-active] {
+  background-color: transparent;
+  color: var(--da-sidebar-foreground);
+}
+.menuButton:focus-visible {
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-ring));
+}
+.menuButton:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.menuButton[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+/* The label span truncates; the avatar is excluded because it is a primitive
+   root (`Avatar` publishes `data-slot="avatar"`), and when the button is
+   icon-only the avatar IS the last span — clipping it would break the shape.
+   Recorded as deliberate (CSS-3): this is the primitive's published attribute,
+   not a private internal, and no local class can express "the last span that is
+   not the avatar" without the primitive variant that does not exist yet. */
+.menuButton > span:last-child:not([data-slot="avatar"]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menuButton svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.accentHover:hover {
+  background-color: var(--da-sidebar-accent);
+  color: var(--da-sidebar-accent-foreground);
+}
+.outlineVariant {
+  background-color: var(--da-background);
+  box-shadow: 0 0 0 1px var(--da-sidebar-border);
+}
+.outlineVariant:hover {
+  background-color: var(--da-sidebar-accent);
+  color: var(--da-sidebar-accent-foreground);
+  box-shadow: 0 0 0 1px var(--da-sidebar-accent);
+}
+.sizeDefault {
+  height: 2rem;
+  font-size: var(--da-text-sm);
+}
+.menuButtonSm {
+  height: 1.75rem;
+  font-size: var(--da-text-xs);
+}
+.menuButtonLg {
+  height: 3rem;
+  font-size: var(--da-text-sm);
+}
+.groupPeerSidebar[data-collapsible="icon"] .menuButtonLg {
+  padding: 0;
+}

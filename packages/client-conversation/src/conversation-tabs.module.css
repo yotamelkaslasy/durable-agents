@@ -1,0 +1,37 @@
+/* The conversation header's target strip: 12px/500 tabs, a 2px active underline riding the
+   business blue, and the strip's own row geometry (margin-top 10, padding-left 8, gap 36). */
+.tabs {
+  display: flex;
+  width: 100%;
+  margin-left: var(--da-space-16);
+  gap: var(--da-space-36);
+  padding-left: var(--da-space-8);
+}
+.tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0 0 var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-tight);
+  font-weight: 500;
+  cursor: pointer;
+}
+.tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: transparent;
+}
+.tabActive {
+  color: var(--da-state-business-primary);
+}
+.tabActive::after {
+  background: var(--da-state-business-primary);
+}

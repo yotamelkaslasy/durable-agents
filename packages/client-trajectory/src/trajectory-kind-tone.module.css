@@ -1,0 +1,66 @@
+/* The trajectory's one kind palette.
+   Ported from upstream's kind-tag classes (`TrajectoryTable.module.css` `.user`,
+   `.systemNeutral`, `.contextGreen`, `.compacted`, `.assistantVioletBright`,
+   `.toolAmber`, `.subtoolAmber`) onto this repo's tokens.
+   The ledger row tag, the inspector header tag and the timeline canvas mark all read
+   the same two properties, so the three surfaces cannot drift apart: a tag paints its
+   `color` on its `surface`, a canvas mark paints its `background` from the `color`. */
+
+.unknown {
+  --trajectory-kind-color: var(--da-destructive);
+  --trajectory-kind-surface: var(--da-muted);
+}
+
+/* A terminal run failure: the same chroma as an error message, never the fallback's
+   destructive alert colour (the row is content, not a red-flag unknown). */
+.error {
+  --trajectory-kind-color: var(--da-state-error-secondary);
+  --trajectory-kind-surface: var(--da-muted);
+}
+
+.system,
+.compacted {
+  --trajectory-kind-color: var(--da-foreground-soft);
+  --trajectory-kind-surface: var(--da-muted);
+}
+
+.user {
+  --trajectory-kind-color: var(--da-state-business-primary);
+  --trajectory-kind-surface: var(--da-state-business-tertiary);
+}
+
+.context {
+  --trajectory-kind-color: color-mix(
+    in srgb,
+    var(--da-state-success-secondary) 68%,
+    var(--da-foreground-soft)
+  );
+  --trajectory-kind-surface: var(--da-state-success-tertiary);
+}
+
+.message {
+  --trajectory-kind-color: color-mix(
+    in srgb,
+    var(--da-state-business-primary) 60%,
+    var(--da-state-error-secondary)
+  );
+  --trajectory-kind-surface: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--da-state-business-primary) 55%, var(--da-state-error-secondary)) 15%,
+    var(--da-card)
+  );
+}
+
+.tool {
+  --trajectory-kind-color: var(--da-state-warn-label);
+  --trajectory-kind-surface: var(--da-state-warn-tertiary);
+}
+
+.subtool {
+  --trajectory-kind-color: color-mix(
+    in srgb,
+    var(--da-state-warn-label) 62%,
+    var(--da-foreground-soft)
+  );
+  --trajectory-kind-surface: color-mix(in srgb, var(--da-state-warn-label) 12%, var(--da-card));
+}

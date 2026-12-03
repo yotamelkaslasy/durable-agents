@@ -1,0 +1,152 @@
+/* Upstream's mixed draft rail (ui-attachment/src/AttachmentRail.module.css:25-84 and
+   FileCard.module.css:9-11): a file is a 240x64 card, an image a 64px square whose
+   remove control is revealed on hover/focus. Colours come from the --da-* token
+   sheet; dark is the single `html[data-da-dark-theme]` selector. */
+
+.card {
+  position: relative;
+  display: inline-flex;
+  width: 240px;
+  height: 64px;
+  align-items: center;
+  gap: var(--da-space-8);
+  border: var(--da-hairline) solid var(--da-input);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-input-major);
+  padding-inline: var(--da-space-8);
+  font-size: var(--da-text-xs);
+}
+
+.imageItem {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.imageButton {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-xl);
+  background: var(--da-muted);
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.imageThumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glyphBox {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-sm);
+  background-color: var(--da-muted);
+  color: var(--da-muted-foreground);
+}
+
+.glyph {
+  width: 1rem;
+  height: 1rem;
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metaFailed {
+  color: var(--da-destructive);
+}
+
+/* The upload states exist for any carrier that reports them; ATTACH-1 is cancelled,
+   so nothing renders this track today. */
+.progressTrack {
+  position: absolute;
+  right: var(--da-space-8);
+  bottom: var(--da-space-6);
+  left: var(--da-space-8);
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-border);
+}
+
+.progressBar {
+  display: block;
+  height: 100%;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-primary);
+}
+
+/* The square's control has no room of its own, so it is revealed on hover/focus;
+   the card keeps its control in flow. Both read the shared duration token, which
+   packages/ui-theme/src/motion.css zeroes under `prefers-reduced-motion`. */
+.remove {
+  display: flex;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-muted-foreground);
+  color: var(--da-muted);
+}
+
+.remove:hover {
+  background-color: var(--da-foreground-soft);
+  color: var(--da-background);
+}
+
+.imageItem .remove {
+  position: absolute;
+  top: var(--da-space-4);
+  right: var(--da-space-4);
+  z-index: var(--da-z-local-raised);
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: var(--da-button-contrast-fill);
+  color: var(--da-label-inverted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.imageItem:hover .remove,
+.imageItem .remove:focus-visible {
+  opacity: 1;
+}
+
+.removeGlyph {
+  width: 0.625rem;
+  height: 0.625rem;
+}

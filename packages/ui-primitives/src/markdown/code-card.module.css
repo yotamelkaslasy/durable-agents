@@ -1,0 +1,87 @@
+/* The code card's shared toolbar: language label, wrap toggle, copy. */
+
+.card {
+  position: relative;
+  margin: var(--da-space-16) 0;
+  color: var(--da-foreground);
+  background: var(--da-code-bg);
+  border-radius: var(--da-radius-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--da-space-12);
+  padding: var(--da-space-10) var(--da-space-18) var(--da-space-8) var(--da-space-24);
+  background: var(--da-code-bg);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-12);
+  min-width: 0;
+}
+
+/* The header's three roles are upstream's label-tertiary (CodeCard.module.css:31,
+   :37, :52). --da-foreground-faint is the 2.3:1 dimmed step in Latte. */
+.language {
+  color: var(--da-muted-foreground);
+  flex: none;
+}
+
+.title {
+  color: var(--da-muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  flex: none;
+}
+
+.status {
+  margin-right: var(--da-space-8);
+  color: var(--da-muted-foreground);
+  white-space: nowrap;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  color: var(--da-muted-foreground);
+  background: transparent;
+  cursor: pointer;
+}
+
+.action:hover {
+  background: var(--da-muted);
+}
+
+.action:focus-visible {
+  outline: 1px solid var(--da-focus-ring-color, var(--da-ring));
+  outline-offset: 2px;
+}
+
+.body {
+  padding: var(--da-space-6) var(--da-space-24) var(--da-space-20);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  overflow-x: auto;
+}

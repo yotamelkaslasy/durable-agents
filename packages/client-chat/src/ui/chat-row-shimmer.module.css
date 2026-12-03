@@ -1,0 +1,26 @@
+/* One row-wide shimmer seat, shared by every header that wraps its whole line in
+   TextShimmer (the Think row, the process group, and now the tool rows).
+   TextShimmer's root is max-content/inline-grid, so its sweep normally tracks the
+   text; a row header must be measured by the row instead, which keeps the sweep's
+   origin fixed while the line grows (reference DisclosureRow.tsx:114-117). The
+   accordion trigger's own gap and centering move inside the shimmer so wrapping a
+   header does not shift the row. */
+
+/* The doubled class is deliberate: TextShimmer's `.root` is one equal-specificity
+   class in another sheet, so a single `.wide` would win only while the consumer's
+   stylesheet happens to be emitted last. `.wide.wide` gives the override a
+   specificity edge, so `display: inline-grid`/`width: max-content` can never win. */
+.wide.wide {
+  display: flex;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  width: 100%;
+  min-width: 0;
+}

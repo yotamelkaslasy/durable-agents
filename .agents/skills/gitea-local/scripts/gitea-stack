@@ -1,0 +1,376 @@
+#!/usr/bin/env bash
+# gitea-stack — operate the local Gitea + gitea-runner Podman stacks.
+#
+# Read-only by default: `status`, `health`, `logs`, `runner`, `db`, `exec`.
+# The mutating commands (`up`, `down`, `restart`, `pull`) print exactly what
+# they will run first.
+
+set -euo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=_common.sh
+source "$SCRIPT_DIR/_common.sh"
+
+STACKS_DIR="${GITEA_STACKS_DIR:-/srv/example/stacks}"
+GITEA_STACK_DIR="$STACKS_DIR/gitea"
+RUNNER_STACK_DIR="$STACKS_DIR/gitea-runner"
+RUNNER_DATA_DIR="${GITEA_RUNNER_DATA_DIR:-/mnt/wdp4tb/podman-data/gitea-runner/data}"
+
+usage() {
+  cat <<'EOF'
+gitea-stack — the local Gitea + gitea-runner Podman stacks
+
+Usage: gitea-stack <command> [options]
+
+  status                Containers, Gitea version/health, runner state
+  health                Exit non-zero when Gitea or the runner is unhealthy
+  ps                    Podman view of just these stacks
+  logs [gitea|db|runner] [-f] [--tail N]
+                        Container logs (default: gitea, tail 200)
+  runner                Runner container, registration file, labels, cache, API state
+  urls                  Web/API, SSH and runner-cache endpoints
+  up [gitea|runner|all]         podman-compose up -d
+  down [gitea|runner|all]       podman-compose down
+  restart [gitea|runner|all]    podman-compose restart
+  pull [gitea|runner|all]       podman-compose pull
+  compose <gitea|runner> ARGS...   Escape hatch: run podman-compose in that stack
+  exec <gitea|db|runner> -- CMD... Exec into the container
+  db [--rw] SQL                 Run SQL in the Gitea database (reads only unless --rw)
+  sandbox                       Print the restricted-sandbox podman environment workaround
+
+Environment:
+  GITEA_STACKS_DIR      Default /srv/example/stacks
+  GITEA_RUNNER_DATA_DIR Runner data volume (default under /mnt/wdp4tb)
+  PODMAN_SOCKET         Override the rootless Podman socket path
+EOF
+}
+
+find_container() { # service -> container name
+  local svc=$1 c=""
+  case $svc in
+    gitea)
+      c=$(gitea_container gitea_gitea_1 gitea_gitea 2>/dev/null || true)
+      if [[ -z $c ]]; then
+        c=$(gitea_podman ps -a --format '{{.Names}}\t{{.Image}}' 2>/dev/null |
+          awk -F'\t' 'tolower($2) ~ /(^|\/)gitea:(latest|[0-9])/ && tolower($1) !~ /runner|db/ {print $1; exit}')
+      fi
+      ;;
+    db)
+      c=$(gitea_container gitea_db_1 2>/dev/null || true)
+      if [[ -z $c ]]; then
+        c=$(gitea_podman ps -a --format '{{.Names}}\t{{.Image}}' 2>/dev/null |
+          awk -F'\t' 'tolower($2) ~ /postgres/ && tolower($1) ~ /gitea/ {print $1; exit}')
+      fi
+      ;;
+    runner)
+      c=$(gitea_container gitea-runner_runner_1 gitea_runner_1 2>/dev/null || true)
+      if [[ -z $c ]]; then
+        c=$(gitea_podman ps -a --format '{{.Names}}\t{{.Image}}' 2>/dev/null |
+          awk -F'\t' 'tolower($2) ~ /gitea\/runner/ {print $1; exit}')
+      fi
+      ;;
+    *) gitea_die "unknown service '$svc' (gitea|db|runner)" ;;
+  esac
+  [[ -n $c ]] || gitea_die "no $svc container found"
+  printf '%s' "$c"
+}
+
+container_state() { # name -> "Up ..." or "missing"
+  gitea_podman ps -a --format '{{.Names}}\t{{.Status}}' 2>/dev/null |
+    awk -F'\t' -v n="$1" '$1 == n {print $2; found=1} END {if (!found) print "missing"}'
+}
+
+stack_containers() {
+  gitea_podman ps -a --format '{{.Names}}\t{{.Status}}\t{{.Image}}' 2>/dev/null |
+    grep -E 'gitea' | sort || true
+}
+
+compose_bin() {
+  if command -v podman-compose >/dev/null 2>&1; then
+    printf 'podman-compose'
+  else
+    printf 'podman compose'
+  fi
+}
+
+run_compose() { # dir args...
+  local dir=$1
+  shift
+  [[ -d $dir ]] || gitea_die "stack directory not found: $dir"
+  # Trigger the sandbox runtime workaround before handing off to compose.
+  gitea_podman ps -q >/dev/null 2>&1 || true
+  local bin
+  bin=$(compose_bin)
+  ( cd "$dir" && if [[ $bin == podman-compose ]]; then podman-compose "$@"; else podman compose "$@"; fi )
+}
+
+api_version() {
+  local url
+  url=$(gitea_url 2>/dev/null) || return 1
+  curl -fsS -m 5 "$url/api/v1/version" | jq -r '.version' 2>/dev/null
+}
+
+api_health() {
+  local url
+  url=$(gitea_url 2>/dev/null) || return 1
+  curl -sS -m 5 -o /dev/null -w '%{http_code}' "$url/api/healthz" 2>/dev/null
+}
+
+api_runners() {
+  gitea_http_code GET /admin/actions/runners >/dev/null 2>&1 || return 1
+  gitea_api GET /admin/actions/runners
+}
+
+cmd_status() {
+  local version health code runner_json runner_ok=0
+  printf 'stacks: %s\n' "$STACKS_DIR"
+  printf '\ncontainers:\n'
+  local lines
+  lines=$(stack_containers)
+  if [[ -n $lines ]]; then
+    printf '%s\n' "$lines" | while IFS=$'\t' read -r name status image; do
+      printf '  %-28s %-24s %s\n' "$name" "$status" "$image"
+    done
+  else
+    printf '  (none found)\n'
+  fi
+
+  printf '\ngitea:\n'
+  if version=$(api_version); then
+    health=$(api_health)
+    printf '  version %s, healthz HTTP %s\n' "$version" "${health:-unreachable}"
+  else
+    printf '  API not reachable (stack down? DNS? port 9010?)\n'
+  fi
+
+  printf '\nrunner:\n'
+  local runner_container
+  if runner_container=$(find_container runner 2>/dev/null); then
+    printf '  container %s: %s\n' "$runner_container" "$(container_state "$runner_container")"
+  else
+    printf '  container: missing\n'
+  fi
+  if runner_json=$(api_runners 2>/dev/null); then
+    printf '  api: %s\n' "$(printf '%s' "$runner_json" |
+      jq -r '[.runners[] | "\(.name) \(.status)\(if .busy then " busy" else "" end)"] | join(", ")')"
+    runner_ok=1
+  else
+    printf '  api: unavailable (token missing or not admin)\n'
+  fi
+  if [[ -f $RUNNER_DATA_DIR/.runner ]]; then
+    printf '  registration: %s/.runner present, mode %s\n' "$RUNNER_DATA_DIR" "$(stat -c '%a' "$RUNNER_DATA_DIR/.runner")"
+  else
+    printf '  registration: %s/.runner missing (first start will register)\n' "$RUNNER_DATA_DIR"
+  fi
+  ((runner_ok)) || true
+}
+
+cmd_health() {
+  local url code version rc=0
+  url=$(gitea_url 2>/dev/null) || {
+    printf 'unhealthy: Gitea API not reachable\n'
+    return 1
+  }
+  code=$(api_health)
+  version=$(api_version || true)
+  if [[ $code == 200 ]]; then
+    printf 'ok: gitea %s, healthz 200\n' "${version:-?}"
+  else
+    printf 'unhealthy: healthz HTTP %s\n' "${code:-unreachable}"
+    rc=1
+  fi
+
+  local container
+  if container=$(find_container gitea 2>/dev/null); then
+    local state
+    state=$(container_state "$container")
+    case $state in
+      Up*) printf 'ok: container %s: %s\n' "$container" "$state" ;;
+      *) printf 'unhealthy: container %s: %s\n' "$container" "$state"; rc=1 ;;
+    esac
+  fi
+
+  local runner_json
+  if runner_json=$(api_runners 2>/dev/null); then
+    local runners
+    runners=$(printf '%s' "$runner_json" | jq -r '[.runners[] | "\(.name)=\(.status)"] | join(", ")')
+    if printf '%s' "$runner_json" | jq -e '[.runners[] | select(.status == "online")] | length > 0' >/dev/null; then
+      printf 'ok: runner %s\n' "$runners"
+    else
+      printf 'unhealthy: no online runner (%s)\n' "$runners"
+      rc=1
+    fi
+  else
+    gitea_note 'note: runner API check skipped (token missing or lacks admin scope)'
+  fi
+  return "$rc"
+}
+
+cmd_ps() {
+  stack_containers
+}
+
+cmd_logs() {
+  local svc=gitea follow="" tail=200
+  if (($# > 0)) && [[ $1 != -* ]]; then svc=$1; shift; fi
+  while (($#)); do
+    case $1 in
+      -f | --follow) follow=1; shift ;;
+      --tail) tail=${2:?--tail needs a value}; shift 2 ;;
+      *) gitea_die "unknown logs option: $1" ;;
+    esac
+  done
+  local container
+  container=$(find_container "$svc")
+  local args=(logs --tail "$tail")
+  ((follow)) && args+=(-f)
+  gitea_podman "${args[@]}" "$container"
+}
+
+target_dirs() { # target -> dirs (one per line, order matters for up/down)
+  local target=${1:-all}
+  case $target in
+    gitea) printf '%s\n' "$GITEA_STACK_DIR" ;;
+    runner) printf '%s\n' "$RUNNER_STACK_DIR" ;;
+    all) printf '%s\n' "$GITEA_STACK_DIR" "$RUNNER_STACK_DIR" ;;
+    *) gitea_die "unknown target '$target' (gitea|runner|all)" ;;
+  esac
+}
+
+cmd_lifecycle() { # action [target]
+  local action=$1 target=${2:-all}
+  local -a dirs=()
+  mapfile -t dirs < <(target_dirs "$target")
+  if [[ $action == down ]]; then
+    # stop the runner before the instance it talks to
+    local -a rev=()
+    local i
+    for ((i = ${#dirs[@]} - 1; i >= 0; i--)); do rev+=("${dirs[$i]}"); done
+    dirs=("${rev[@]}")
+  fi
+  local dir
+  for dir in "${dirs[@]}"; do
+    printf '==> %s: %s %s\n' "$dir" "$(compose_bin)" "$action"
+    case $action in
+      up) run_compose "$dir" up -d ;;
+      down) run_compose "$dir" down ;;
+      restart) run_compose "$dir" restart ;;
+      pull) run_compose "$dir" pull ;;
+      *) gitea_die "unknown lifecycle action: $action" ;;
+    esac
+  done
+}
+
+cmd_runner() {
+  local container labels capacity cache_host state version
+  container=$(find_container runner)
+  state=$(container_state "$container")
+  printf 'container:  %s (%s)\n' "$container" "$state"
+  if [[ -f $RUNNER_STACK_DIR/config.yaml ]]; then
+    capacity=$(grep -E '^  capacity:' "$RUNNER_STACK_DIR/config.yaml" | head -n1 | awk '{print $2}')
+    cache_host=$(awk '/^cache:/{f=1} f && /^  host:/{print $2; exit}' "$RUNNER_STACK_DIR/config.yaml")
+    printf 'capacity:   %s concurrent job(s)\n' "${capacity:-?}"
+    printf 'cache:      %s (port %s)\n' "${cache_host:-?}" "$(awk '/^cache:/{f=1} f && /^  port:/{print $2; exit}' "$RUNNER_STACK_DIR/config.yaml")"
+  fi
+  if [[ -f $RUNNER_DATA_DIR/.runner ]]; then
+    printf 'registration: %s/.runner present (mode %s)\n' "$RUNNER_DATA_DIR" "$(stat -c '%a' "$RUNNER_DATA_DIR/.runner")"
+  else
+    printf 'registration: missing (container will try to register on next start)\n'
+  fi
+  if gitea_token_available &&
+    gitea_http_code GET /admin/actions/runners >/dev/null 2>&1 &&
+    gitea_api GET /admin/actions/runners >/dev/null 2>&1; then
+    printf 'api:        %s\n' "$(gitea_api GET /admin/actions/runners |
+      jq -r '.runners[] | "\(.name) \(.status) labels=\([.labels[].name] | join(","))"')"
+  else
+    printf 'api:        unavailable (token missing or not admin)\n'
+  fi
+  printf 'recent log:\n'
+  gitea_podman logs --tail 6 "$container" 2>&1 | sed 's/^/  /'
+}
+
+cmd_urls() {
+  local url cache_host
+  url=$(gitea_url)
+  printf 'web/API:   %s/\n' "$url"
+  printf 'api:       %s/api/v1\n' "$url"
+  printf 'health:    %s/api/healthz\n' "$url"
+  printf 'ssh:       %s\n' "${GITEA_SSH_BASE}"
+  if [[ -f $RUNNER_STACK_DIR/config.yaml ]]; then
+    cache_host=$(awk '/^cache:/{f=1} f && /^  host:/{print $2; exit}' "$RUNNER_STACK_DIR/config.yaml")
+    printf 'runner cache: http://%s:8088\n' "${cache_host:-<config>}"
+  fi
+}
+
+cmd_exec() {
+  local svc=${1:?usage: gitea-stack exec SERVICE -- CMD...}
+  shift
+  [[ ${1:-} == -- ]] && shift
+  (($#)) || gitea_die "exec needs a command after --"
+  local container
+  container=$(find_container "$svc")
+  gitea_podman exec "$container" "$@"
+}
+
+cmd_db() {
+  local rw=0
+  if [[ ${1:-} == --rw ]]; then rw=1; shift; fi
+  (($#)) || gitea_die "usage: gitea-stack db [--rw] SQL"
+  local sql=$*
+  if ((!rw)); then
+    local trimmed=${sql#"${sql%%[![:space:]]*}"}
+    case ${trimmed^^} in
+      SELECT* | WITH* | SHOW* | EXPLAIN* | '\D'* | '\\D'*) ;;
+      *) gitea_die "refusing potentially writing SQL; pass --rw to run it" ;;
+    esac
+  fi
+  local container
+  container=$(find_container db)
+  gitea_podman exec "$container" psql -U gitea -d gitea -P pager=off -c "$sql"
+}
+
+cmd_compose() {
+  local dir_name=${1:?usage: gitea-stack compose <gitea|runner> ARGS...}
+  shift
+  local dir
+  case $dir_name in
+    gitea) dir=$GITEA_STACK_DIR ;;
+    runner) dir=$RUNNER_STACK_DIR ;;
+    *) gitea_die "unknown compose target '$dir_name' (gitea|runner)" ;;
+  esac
+  run_compose "$dir" "$@"
+}
+
+cmd_sandbox() {
+  cat <<EOF
+# When podman fails with:
+#   Failed to obtain podman configuration: set sticky bit on: chmod /run/user/$(id -u)/libpod: read-only file system
+# run the command with a writable runtime dir and the host's Podman socket:
+export XDG_RUNTIME_DIR=\$(mktemp -d)
+export CONTAINER_HOST=unix://${PODMAN_SOCKET:-/run/user/$(id -u)/podman/podman.sock}
+
+# This script applies exactly that workaround automatically when plain
+# 'podman ps' fails, so normally you do not need to export anything.
+EOF
+}
+
+main() {
+  local cmd=${1:-status}
+  if (($# > 0)); then shift; fi
+  case $cmd in
+    help | -h | --help) usage ;;
+    status) cmd_status ;;
+    health) cmd_health "$@" ;;
+    ps) cmd_ps ;;
+    logs) cmd_logs "$@" ;;
+    runner) cmd_runner ;;
+    urls) cmd_urls ;;
+    up | down | restart | pull) cmd_lifecycle "$cmd" "${1:-all}" ;;
+    exec) cmd_exec "$@" ;;
+    db) cmd_db "$@" ;;
+    compose) cmd_compose "$@" ;;
+    sandbox) cmd_sandbox ;;
+    *) gitea_die "unknown command '$cmd' (run 'gitea-stack help')" ;;
+  esac
+}
+
+main "$@"

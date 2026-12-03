@@ -1,0 +1,75 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.section {
+  min-width: 0;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background: var(--da-code-bg);
+  padding: var(--da-space-12);
+}
+
+.label {
+  margin: 0 0 var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+}
+
+.content {
+  max-height: 20rem;
+  overflow: auto;
+  color: var(--da-foreground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.locator {
+  margin: 0 0 var(--da-space-8);
+  color: var(--da-muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.usage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.usage label {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+}
+
+.metadata {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.metadata summary {
+  cursor: pointer;
+}
+
+.fields {
+  margin: var(--da-space-8) 0 0;
+}
+
+.fields > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: var(--da-space-8);
+  margin-top: var(--da-space-4);
+}
+
+.fields dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

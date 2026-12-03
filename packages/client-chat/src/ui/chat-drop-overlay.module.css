@@ -1,0 +1,86 @@
+/* A file drag is a transient gesture, not a dialog: the mask is decoration, so
+   it never becomes a drag target itself (pointer-events: none) and the page
+   below keeps every drag event. It portals to <body>, so it is fixed to the
+   viewport whatever ancestor happens to be transformed. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--da-z-overlay);
+  pointer-events: none;
+}
+
+/* UIREV-2: the mask is the shadow AROUND the drop target, not a sheet over it.
+   The composer stays fully visible inside the hole and the ring states where a
+   drop is accepted; the 100vmax spread dims everything else. */
+.spotlight {
+  position: absolute;
+  border-radius: var(--da-radius-xl);
+  outline: 2px dashed var(--da-ring);
+  outline-offset: var(--da-space-4);
+  box-shadow: 0 0 0 100vmax color-mix(in oklch, var(--da-background) 82%, transparent);
+  animation: dcDropMaskIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+/* Nothing to ring (no composer rendered): fall back to dimming the viewport. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in oklch, var(--da-background) 82%, transparent);
+  animation: dcDropMaskIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+@keyframes dcDropMaskIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.card {
+  position: absolute;
+  top: var(--da-space-40);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--da-space-8);
+  max-width: 22rem;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-2xl);
+  background-color: var(--da-card);
+  padding-inline: var(--da-space-24);
+  padding-block: var(--da-space-20);
+  box-shadow: var(--da-shadow-lg);
+  text-align: center;
+}
+
+.glyphBox {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-warning-soft);
+  color: var(--da-warning);
+}
+
+.glyph {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.title {
+  font-size: var(--da-text-base);
+  font-weight: 500;
+}
+
+.limits {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}

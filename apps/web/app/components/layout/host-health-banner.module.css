@@ -1,0 +1,17 @@
+.banner {
+  display: grid;
+  gap: var(--da-space-8);
+  padding: var(--da-space-12);
+  border: 1px solid var(--da-warning-border);
+  border-radius: var(--da-radius-sm);
+  background: var(--da-state-warn-tertiary);
+  color: var(--da-state-warn-label);
+}
+
+.banner p {
+  margin: 0;
+}
+
+.diagnostic {
+  overflow-wrap: anywhere;
+}

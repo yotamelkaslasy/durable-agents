@@ -1,0 +1,1090 @@
+/* The chat list rail: the New Session entry, the Workspaces header band, the
+   session groups (archived rows render grayed in place, not in a section), and the
+   list's own scroll region.
+   Renamed from the Tailwind utilities it was converted from to the names the
+   design spec uses, so each class says what it is: `.listSeat` / `.listScroller`
+   / `.listFade`, `.workspaceRow` / `.workspaceActions` / `.rowActionButton`,
+   `.sessionRow` / `.sessionTitle`.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:`
+   branch.
+
+   The `:global(...)` use below is one deliberate shape: it names the plain
+   marker string `group/menu-sub-item` (set beside sidebar.module.css's own
+   `.groupMenuSub`, on the sub item this feature renders) with the state on the
+   global compound and a LOCAL class as the subject. That is the ancestor-state
+   hook `verify-sheets` rule 6 sanctions; the marker is not reachable as a local
+   class from this module, so replacing it is a markup edit in a file this sheet
+   does not own.
+
+   Everything ELSE this sheet needs from the sidebar is addressed by a second
+   local class. Where a declaration has to beat a single-class rule in
+   `sidebar.module.css` (`.menuButton`, `.sidebarMenuButton`, `.sizeDefault`,
+   `.sidebarGroupTrigger`, `.backgroundFullShadow`, `.sidebarMenuSub`,
+   `.relativeFlexFull`), the comment above that rule names the mechanism: a
+   descendant/compound selector of this sheet's own classes scores 0-2-0 or
+   higher, so the winner never depends on CSS bundle order (rail contract hard
+   rule 3). The session rows themselves are deliberately NOT restyled: the
+   reference renders them as bare `.sidebarMenuSubButton`s and the base sheet
+   owns their box. */
+
+/* ── the list seat and its one scroll region ───────────────────────────── */
+/* `[data-slot='sidebar-group']` is SidebarGroup's published attribute; the
+   compound scores 0-2-0 and so beats `.relativeFlexFull`'s rail padding
+   (0-1-0) by specificity: the seat takes no inset of its own, because the
+   scroller below owns the column (4px + the bar width it reserves). */
+[data-slot="sidebar-group"].listSeat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 0%;
+  /* The rail guard: nothing inside the seat paints outside its box, and the
+     Settings seat below it is `flex: none`, so a long list can never overlap
+     it. */
+  overflow: hidden;
+  padding: 0;
+}
+.listScroller {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  /* Both axes are named: `overflow-y: auto` alone leaves the used overflow-x at
+     `auto` too, which would let one over-long row scroll the list sideways
+     inside the rail. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* 24px of bottom inset clears the 24px fade at scroll end, so the last row is
+     never painted under it. */
+  padding: var(--da-space-4) var(--da-space-4) var(--da-space-24);
+  /* Reserve the house bar (5px since the upstream scrollbar port) whether or not it
+     is showing, so rows do not jump sideways when the list starts to overflow. */
+  scrollbar-gutter: stable;
+}
+
+[data-sidebar-collapsed="true"] .listScroller {
+  scrollbar-gutter: auto;
+}
+
+.listFade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--da-space-24);
+  background: linear-gradient(to bottom, transparent, var(--da-sidebar));
+  pointer-events: none;
+}
+
+/* ── the New Session entry ─────────────────────────────────────────────── */
+.newSessionItem {
+  /* 03 §3.2: margin 0 2px 12px under the 38px bar. */
+  margin-block: 0 0 var(--da-space-12);
+  margin-inline: var(--da-space-2);
+  display: flex;
+  justify-content: center;
+}
+/* `.newSession` renders AS a `SidebarMenuButton`, so `.menuButton`
+   (`gap: 8px`) and `.sidebarMenuButton`/`.sizeDefault` (height 32px,
+   padding-inline 8px, gap 0) match it too. Each rule below reaches 0-2-0 or
+   0-3-0 through `.newSessionItem` — this sheet's own wrapper — so it wins by
+   specificity instead of by bundle order. The 32px size comes from
+   `.sizeDefault`; only the paint and the 6px gap are restated here. */
+.newSessionItem .newSession {
+  /* 03 §3.2/§3.4: a 38px elevated control over the rail surface — the
+     button-elevated fill with a border-l3 hairline. */
+  height: 2.375rem;
+  background-color: var(--da-sidebar-new-session);
+  border: var(--da-hairline) solid var(--da-border-l3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-6);
+  font-weight: 500;
+  line-height: var(--da-leading-snug);
+}
+.newSessionItem .newSession:hover {
+  background-color: var(--da-sidebar-new-session-hover);
+  color: var(--da-sidebar-foreground);
+}
+.newSessionItem .newSession[data-active] {
+  background-color: var(--da-sidebar-row-active);
+}
+.labelCollapsed {
+  display: none;
+}
+
+/* ── the Workspaces header band ────────────────────────────────────────── */
+/* The reference's section header is one 36px row of 28x28 controls
+   (`WorkspaceBrowser.module.css` `.sectionHeader`, `--workspace-toolbar-height`);
+   the same 36px here, with the label on the group rows' leading axis so
+   "Workspaces", the folder glyphs and the sub-row guide share one line. */
+.headerBand {
+  margin-block: var(--da-space-8) 0;
+  display: flex;
+  height: 2.25rem;
+  align-items: center;
+  gap: var(--da-space-4);
+  margin-bottom: 0.675rem;
+  transition: gap var(--da-transition-duration) var(--da-ease-in-out);
+}
+/* The expanded pill owns the row: the reference drops the band's 4px gaps with
+   the label's spacing so the field reaches both edges. */
+.headerBand[data-search-expanded="true"] {
+  gap: 0;
+}
+/* SidebarGroupLabel renders AS `.sidebarGroupTrigger` (0-1-0): 2rem tall,
+   8px inline padding, 12px/500. The descendant compound below is 0-2-0, so
+   every override wins by specificity and the label's own box does not
+   compete with the band's 36px row. */
+.headerBand .headerLabel {
+  height: auto;
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: var(--da-space-8) 0;
+  transition:
+    max-width var(--da-transition-duration) var(--da-ease-in-out),
+    padding var(--da-transition-duration) var(--da-ease-in-out),
+    opacity var(--da-transition-duration-fast) var(--da-ease-in-out),
+    transform var(--da-transition-duration) var(--da-ease-in-out),
+    visibility 0s linear;
+}
+/* The band's one mode switch: the section label yields its room to the pill.
+   The reference fades and slides it out, then hides it only once the 180ms
+   width transition has run (`WorkspaceBrowser.module.css` `.sectionLabelHidden`). */
+.headerBand .headerLabelHidden {
+  max-width: 0;
+  padding-inline: 0;
+  opacity: 0;
+  transform: translateX(calc(-1 * var(--da-space-4)));
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0s, 0s, var(--da-transition-duration);
+}
+/* The search control's seat in the band: 28px wide when collapsed (the icon's
+   own cell), the whole remaining row when expanded. The label's flex-grow pushes
+   the seat to the trailing edge, so no auto margin is needed. */
+.searchSlot {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 1.75rem;
+  align-items: center;
+  transition: max-width var(--da-transition-duration) var(--da-ease-in-out);
+}
+.headerBand[data-search-expanded="true"] .searchSlot {
+  max-width: 100%;
+}
+/* The band's trailing action cluster (running figure, view menu, add control).
+   It collapses when the pill opens so the pill owns the row, with the reference's
+   slide-and-fade before the box is hidden. */
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--da-space-4);
+  max-width: 9rem;
+  overflow: hidden;
+  transition:
+    max-width var(--da-transition-duration) var(--da-ease-in-out),
+    opacity var(--da-transition-duration-fast) var(--da-ease-in-out),
+    transform var(--da-transition-duration) var(--da-ease-in-out),
+    visibility 0s linear;
+}
+.headerBand[data-search-expanded="true"] .headerActions {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(var(--da-space-4));
+  pointer-events: none;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0s, var(--da-transition-duration);
+}
+/* The band's live figure: the reference's `{n} running` pill, on the primary
+   wash, 10px/500. The count is the summaries' `runStatus`, never a local claim. */
+.runningChip {
+  background-color: color-mix(in oklch, var(--da-primary) 10%, transparent);
+  color: var(--da-primary);
+  flex-shrink: 0;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  padding-inline: var(--da-space-6);
+  padding-block: var(--da-space-2);
+  font-size: var(--da-text-3xs);
+  line-height: var(--da-leading-tight);
+  font-weight: 500;
+}
+/* The band's view-options menu: the reference's "Filter sessions" block with its
+   three exclusive items. The menu label is a plain block, not a selectable row. */
+.viewOptionsPopup {
+  min-width: 18rem;
+}
+.viewOptionsLabel {
+  color: var(--da-muted-foreground);
+  padding: var(--da-space-6) var(--da-space-8) var(--da-space-2);
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+}
+/* The selected item leads with a check; unselected items keep the same 16px
+   leading column so every label starts on one x. */
+.checkSpacer {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+/* A transient status line (copy result, archived notice) beside the refusal line.
+   It is the page's only notice channel: this host has no toast system. */
+.statusText {
+  color: var(--da-muted-foreground);
+  padding-inline: var(--da-space-8);
+  font-size: var(--da-text-xs);
+}
+.emptyStateIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--da-muted-foreground);
+}
+
+/* The band's 28x28 add-workspace control, on the same trailing axis as the group
+   rows' action cluster. */
+.headerIcon {
+  color: color-mix(in oklch, var(--da-sidebar-foreground) 70%, transparent);
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-md);
+}
+.headerIcon:hover {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+.headerIcon:focus-visible {
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-sidebar-ring));
+  outline: none;
+}
+/* One optical size for every glyph inside a control (the row clusters), so a 16px
+   glyph never fills a 20px cell. */
+.actionIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* A worker row says so in words. The run chip the source draws beside a live row
+   is deliberately absent: the directory carries no run state, and reading each
+   session's live document on every list poll would double the per-session reads
+   the title already costs. It lands with the list phase, if the directory grows
+   a run flag. */
+.workerTag {
+  background-color: var(--da-muted);
+  color: var(--da-muted-foreground);
+  flex-shrink: 0;
+  border-radius: var(--da-radius-sm);
+  padding-inline: var(--da-space-6);
+  padding-block: var(--da-space-2);
+  font-size: var(--da-text-3xs);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+/* The row's schedule marker: a trailing caption cell beside the age, never the
+   leading run-status seat. The clock is the schedule family's glyph and the count
+   appears only when more than one live task targets the session; the card names
+   each task. A paused-only target dims to the caption tone, and the marker's
+   label — never the icon alone — states the tasks. The cell yields to the action
+   strip exactly as the age and the pin do. */
+.scheduleIndicator {
+  color: var(--da-muted-foreground);
+  display: inline-flex;
+  flex: none;
+  min-width: var(--da-space-16);
+  height: var(--da-space-20);
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-2);
+  font-size: var(--da-text-3xs);
+  font-variant-numeric: tabular-nums;
+}
+.scheduleIndicator[data-schedule-marker="paused"] {
+  color: var(--da-label-caption);
+}
+:global(.group\/menu-sub-item):hover .scheduleIndicator,
+:global(.group\/menu-sub-item):focus-within .scheduleIndicator,
+.sessionRow[data-open] .scheduleIndicator {
+  display: none;
+}
+
+/* ── inline empty / status text ────────────────────────────────────────── */
+.emptyMessage {
+  color: var(--da-muted-foreground);
+  padding-inline: var(--da-space-8);
+  padding-block: var(--da-space-4);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+}
+
+/* ── loading, empty and error states ───────────────────────────────────── */
+.skeletonColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  padding-inline: 0;
+  padding-block: var(--da-space-4);
+}
+/* Mirrors the loaded sub row exactly: the same 32px box on the same row
+   column, the same 16x20 leading slot, the same 20px content inset (8px row
+   padding + the sub-list's 12px indent) and a 12px title bar. */
+.skeletonRow {
+  display: flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0;
+  padding-inline: var(--da-space-20) var(--da-space-8);
+}
+.skeletonSlot {
+  display: inline-flex;
+  flex: none;
+  width: var(--da-space-16);
+  height: var(--da-space-20);
+  align-items: center;
+  justify-content: center;
+}
+.skeletonDot {
+  background-color: var(--da-muted);
+  width: 0.225rem;
+  height: 0.225rem;
+  flex-shrink: 0;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  animation: dcPulse 2s var(--da-ease-in-out) infinite;
+}
+.skeletonBar {
+  background-color: var(--da-muted);
+  height: 0.75rem;
+  flex: 1 1 0%;
+  margin-inline-start: var(--da-space-4);
+  border-radius: var(--da-radius-sm);
+  animation: dcPulse 2s var(--da-ease-in-out) infinite;
+}
+/* The token sheet zeroes durations, not keyframe animations. */
+@media (prefers-reduced-motion: reduce) {
+  .skeletonDot,
+  .skeletonBar {
+    animation: none;
+  }
+}
+.errorText {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+/* The reference draws a failed read as a centred column with a retry control,
+   not a bare line of text: the list's only recovery is one more attempt. */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--da-space-8);
+  padding-inline: var(--da-space-8);
+  padding-block: var(--da-space-16);
+}
+
+/* ── group (workspace) rows ────────────────────────────────────────────── */
+/* Workspace Tree mode: one 12px step per nesting level — the sub list's own inset
+   (sidebar.module.css `.sidebarMenuSub`, 12px margin-left) — so a nested Workspace's
+   header starts on the column its parent's rows start from. The rail sets the depth as
+   a unitless CSS variable from the derived group, so no level count lives in this
+   sheet and the flat mode keeps a zero inset. */
+.workspaceItem {
+  margin-inline-start: calc(var(--da-space-12) * var(--da-chat-tree-depth, 0));
+}
+.workspaceRowLine {
+  position: relative;
+  /* The trailing cell pair: two 20px cells with upstream's visual 6px between the
+     16px glyphs (upstream `.rowActions { gap: 10px }` measures bare glyphs). The
+     row reserves exactly this plus its 8px inset while the group owns the
+     pointer. */
+  --da-chat-row-actions: calc(var(--da-space-20) + var(--da-space-6) + var(--da-space-20));
+}
+/* Local workspace drag feedback: the moving row dims and the row under the pointer
+   publishes the DOM insertBefore anchor it would use — a 2px rule above or below the
+   row line. This is the recorded local simplification: the reference has no insert
+   marker on a workspace header row (only session rows carry one). */
+.workspaceRowLine[data-dragging] {
+  opacity: 0.5;
+}
+.workspaceRowLine[data-drop]::before,
+.workspaceRowLine[data-drop]::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: var(--da-z-local-raised);
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-primary);
+  content: "";
+  pointer-events: none;
+}
+.workspaceRowLine[data-drop="before"]::before {
+  top: -1px;
+}
+.workspaceRowLine[data-drop="after"]::after {
+  bottom: -1px;
+}
+/* Upstream `.projectRow`: 34px, `0 8px`, gap 6px, a 14px title. The row renders AS
+   a `SidebarMenuButton`, so `.menuButton` (padding 8px, gap 8px),
+   `.sidebarMenuButton` (32px, gap 0, padding-inline 8px) and `.sizeDefault`
+   (32px) all match it; the 0-2-0 compound owns height, padding, gap and type
+   by specificity, never by bundle order. */
+.workspaceRowLine .workspaceRow {
+  height: 2.125rem;
+  padding: 0 var(--da-space-8);
+  gap: var(--da-space-6);
+  /* 03 §4.2: project rows carry the same 12px radius as the session rows. */
+  border-radius: var(--da-radius-lg);
+  font-size: var(--da-text-sm);
+  /* Upstream `.title` 14/20. */
+  line-height: 1.43;
+}
+/* At rest the name owns the full 224px column; the pointer hands exactly the
+   cluster's width back to the row (upstream shows `.rowActions` on hover and lets
+   the flexing title yield), and a focus ring gets the same room so tabbing to
+   the cluster does not paint it over the name. 0-3-0 beats the rule above. */
+.workspaceRowLine:hover .workspaceRow,
+.workspaceRowLine:focus-within .workspaceRow {
+  padding-right: calc(var(--da-space-8) + var(--da-chat-row-actions));
+}
+.workspaceRow:hover {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-accent-foreground);
+}
+.workspaceRow[data-active] {
+  background-color: transparent;
+  color: var(--da-sidebar-accent-foreground);
+}
+.workspaceRow[data-active]:hover {
+  background-color: var(--da-sidebar-row-active);
+  color: var(--da-sidebar-accent-foreground);
+}
+.workspaceIcon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--da-sidebar-accent-foreground);
+}
+/* Upstream highlights the folder icons on the path to the open session in primary ink.
+   The active state is set by `isActive` on `SidebarMenuButton`, which renders
+   `data-active` on the same element as `.workspaceRow`. */
+.workspaceRow[data-active] .workspaceIcon {
+  color: var(--da-sidebar-ring);
+}
+/* The disclosure affordance: the folder at rest, a chevron while the row owns
+   the pointer, rotated when the group is open. Both glyphs are in the markup;
+   CSS picks, so no state is threaded through React for the swap. */
+.workspaceChevron {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--da-sidebar-accent-foreground);
+}
+.workspaceRow:hover .workspaceChevron {
+  display: inline-flex;
+}
+.workspaceRow:hover .workspaceIcon {
+  display: none;
+}
+.workspaceChevron[data-open] {
+  rotate: 90deg;
+}
+.groupName {
+  min-width: 0;
+  flex: 1 1 0%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The per-workspace actions cluster, revealed by the row's own pointer or focus.
+   It sits against the row line, not the whole group item (which also holds the
+   sub list), so `top: 50%` means the row's middle and hovering a sub row does not
+   reveal it. */
+.workspaceActions {
+  position: absolute;
+  top: 50%;
+  right: var(--da-space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  translate: 0 -50%;
+  opacity: 0;
+  /* An invisible trigger still hit-tests: at rest it must not, or a click near
+     the name's right edge opens a menu nobody asked for. */
+  pointer-events: none;
+}
+.workspaceRowLine:hover .workspaceActions,
+.workspaceRowLine:focus-within .workspaceActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rowActionButton {
+  color: var(--da-muted-foreground);
+  display: flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-md);
+}
+.rowActionButton:hover {
+  background-color: var(--da-sidebar-accent);
+  color: var(--da-sidebar-accent-foreground);
+}
+.rowActionButton:focus-visible {
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-sidebar-ring));
+  outline: none;
+}
+/* The workspace menu: upstream's two verbs (Rename, Delete) in a card wide enough for
+   the copy. */
+.workspaceMenuPopup {
+  min-width: 11.25rem;
+}
+.menuAction {
+  cursor: pointer;
+}
+
+.menuActionDelete {
+  background-color: color-mix(in oklch, var(--da-destructive) 10%, transparent);
+  color: var(--da-destructive);
+}
+
+.menuActionDelete:hover {
+  background-color: color-mix(in oklch, var(--da-destructive) 30%, transparent);
+  color: var(--da-destructive);
+}
+
+/* ── sub (session) rows ────────────────────────────────────────────────── */
+/* The reference RENDERS the bare sub list: its `SidebarMenuSub` keeps the base
+   sheet's 12px margin-left + 1px translate and draws no indent guide, and its
+   rows keep the base `.sidebarMenuButton` box — 32px tall, radius 12, 8px
+   inline padding. On the 280px track that puts a row at 24..260 (236 wide),
+   12px in from the group-row column above, title x unchanged. The indented
+   variant (a full-width sub list with a 2px guide and 20px start padding) is
+   dead in the reference at bcc1367, so this sheet does not render it and
+   overrides only the row's STATES, never its box. */
+.sessionRow {
+  /* The drop marker and the absolutely positioned action strip are placed against
+     the row box. */
+  position: relative;
+  /* The hover strip's width (three 20px buttons and two 6px gaps); an archived row
+     has two (menu + unarchive). While the strip shows, the row yields this much of
+     its trailing edge so the title never sits under the buttons — the reference's
+     own reflow when its time cell is replaced by the actions. */
+  --da-chat-session-actions: calc(var(--da-space-20) * 3 + var(--da-space-6) * 2);
+}
+.sessionRow[data-archived-row] {
+  --da-chat-session-actions: calc(var(--da-space-20) * 2 + var(--da-space-6));
+}
+:global(.group\/menu-sub-item):hover .sessionRow,
+:global(.group\/menu-sub-item):focus-within .sessionRow,
+.sessionRow[data-open] {
+  padding-right: calc(var(--da-space-8) + var(--da-chat-session-actions));
+}
+.sessionRow[data-active] {
+  font-weight: 500;
+}
+/* Session drag feedback: a 2px line above or below the row line, driven by the marker
+   the rail computes. This is the recorded local simplification of the reference's
+   marker (`Rows.module.css:307-347`): upstream draws a 12px chevron plus a 2px rule at
+   -7px/+7px outside the row, while this sheet draws only the rule inside the row box. */
+.sessionRow[data-drop]::before,
+.sessionRow[data-drop]::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: var(--da-z-local-raised);
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-primary);
+  content: "";
+  pointer-events: none;
+}
+.sessionRow[data-drop="before"]::before {
+  top: -1px;
+}
+.sessionRow[data-drop="after"]::after {
+  bottom: -1px;
+}
+/* The resting ellipsis would cover the characters the marquee has reached, so the
+   title clears it while the row is engaged — hovered, or the row whose actions
+   menu is open (upstream `.sessionRow:hover .title`, `.sessionRow.menuOpen .title`,
+   Rows.module.css:289-298). Guarded exactly as upstream guards it: a touch tap latches
+   `:hover` on the row after the title has already returned, and an unguarded rule
+   would strand that row without its ellipsis. */
+@media (hover: hover) {
+  .sessionRow:hover .sessionTitle,
+  .sessionRow[data-open] .sessionTitle {
+    text-overflow: clip;
+  }
+}
+/* The source status slot: a fixed 16x20 cell, empty while idle, so every title
+   starts on the same x as a row that has a dot. */
+.statusBadge {
+  display: inline-flex;
+  flex: none;
+  width: var(--da-space-16);
+  height: var(--da-space-20);
+  align-items: center;
+  justify-content: center;
+}
+.forkIndicator {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--da-muted-foreground);
+  margin: 0 var(--da-space-4);
+}
+.sessionTitle {
+  /* Upstream `.sessionRow .title`: `margin: 0 6px 0 4px` after the 16x20 slot. */
+  margin: 0 var(--da-space-6) 0 var(--da-space-4);
+  min-width: 0;
+  flex: 1 1 0%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--da-text-sm);
+  /* Upstream `.title` 14/20. */
+  line-height: 1.43;
+  /* The marquee span owns its own overflow: the hook scrolls it programmatically
+     while the row is hovered, and the masks below fade its two 12px ends. */
+  overflow: hidden;
+}
+/* data-scrolled fades the left (the start has left the cell). data-clipped
+   fades the right while text is still past the edge. At the far edge only
+   data-scrolled remains, so the last character stays fully visible.
+   text-overflow stays ellipsis at rest; once the title has moved, clip,
+   because an ellipsis keeps painting on the clip edge after the end arrives. */
+.sessionTitle[data-scrolled] {
+  text-overflow: clip;
+  mask-image: linear-gradient(to right, transparent 0, var(--da-foreground) var(--da-space-12));
+}
+.sessionTitle[data-clipped] {
+  mask-image: linear-gradient(to left, transparent 0, var(--da-foreground) var(--da-space-12));
+}
+.sessionTitle[data-scrolled][data-clipped] {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    var(--da-foreground) var(--da-space-12) calc(100% - var(--da-space-12)),
+    transparent 100%
+  );
+}
+/* ── the per-workspace overflow control ───────────────────────────────── */
+/* The reference's `sessionOverflowButton` (`WorkspaceBrowser.module.css:517-539`):
+   a full-width 28px text control under the group's rows. It starts on the session
+   title's column (the sub list's 12px inset, the row's 8px padding, the status
+   slot and the title's 4px margin land within --da-space-20), so it reads as one
+   more row of the group. It takes no fill: only the label tone moves on hover. */
+.sessionOverflow {
+  width: 100%;
+  height: 1.75rem;
+  padding-inline: var(--da-space-20) var(--da-space-8);
+  color: var(--da-muted-foreground);
+  text-align: left;
+  font-size: var(--da-text-xs);
+  border-radius: var(--da-radius-sm);
+  cursor: pointer;
+}
+.sessionOverflow:hover {
+  color: var(--da-sidebar-foreground);
+}
+.sessionOverflow:focus-visible {
+  box-shadow: 0 0 0 2px var(--da-ring-color, var(--da-sidebar-ring));
+  outline: none;
+}
+/* ── session row actions (menu + archive/unarchive + pin/unpin) ────────── */
+/* Adapted from the reference's hover strip: the menu trigger followed by the
+   row.action slots in order (archive, then pin rightmost). The local simplification is
+   the placement — an absolutely positioned sibling cluster of 20px controls on the
+   row's trailing edge, instead of upstream's in-flow strip; it replaces the age and the pin
+   marker while it shows, revealed from the item's hover/focus, because the sub button
+   itself is the link and must not carry nested controls. */
+.rowActions {
+  color: var(--da-muted-foreground);
+  position: absolute;
+  top: 50%;
+  right: var(--da-space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  translate: 0 -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.rowActions[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+:global(.group\/menu-sub-item):focus-within .rowActions {
+  pointer-events: auto;
+  opacity: 1;
+}
+:global(.group\/menu-sub-item):hover .rowActions {
+  pointer-events: auto;
+  opacity: 1;
+}
+/* The collapsed rail's one status row: the active session's dot, centred in the
+   32px button, with the title as its tooltip. */
+.statusSeat {
+  justify-content: center;
+}
+/* The reference's age cell: 10px tabular, muted, hidden while the item owns the
+   pointer so the 20px trigger can take its place. Rendered from `updatedAt`; a
+   session without one keeps the cell empty. */
+.timestamp {
+  color: var(--da-muted-foreground);
+  flex: none;
+  font-size: var(--da-text-3xs);
+  /* Upstream `.time` 10/16. */
+  margin: 0 var(--da-space-4);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+/* The time cell and the action strip share the trailing edge, so the time steps
+   aside rather than sitting under the glyphs — while hovered, focused, or while
+   the row's menu is open (the strip is pinned then, `Rows.tsx:646-690`). */
+:global(.group\/menu-sub-item):focus-within .timestamp {
+  display: none;
+}
+:global(.group\/menu-sub-item):hover .timestamp {
+  display: none;
+}
+.sessionRow[data-open] .timestamp {
+  display: none;
+}
+
+/* The resting pinned marker: a non-interactive 16x20 caption cell after the age,
+   in the same right-edge slot the hover pin button takes; hidden whenever that
+   button is shown (hover/focus/menu open), so the glyph never doubles. */
+.pinIndicator {
+  color: var(--da-label-caption);
+  display: inline-flex;
+  flex: none;
+  width: var(--da-space-16);
+  height: var(--da-space-20);
+  align-items: center;
+  justify-content: center;
+}
+:global(.group\/menu-sub-item):hover .pinIndicator,
+:global(.group\/menu-sub-item):focus-within .pinIndicator,
+.sessionRow[data-open] .pinIndicator {
+  display: none;
+}
+/* Session menus are narrower than workspace menus: 11rem against the workspace
+   row's 11.25rem. */
+.sessionMenuPopup {
+  min-width: 11rem;
+}
+
+/* ── archived rows, in place ───────────────────────────────────────────── */
+/* The archived filter keeps these rows in their recorded slot; they are grayed and
+   not openable (`ChatSessionRow` renders a button, not a link). The title drops to
+   label-caption in the reference's `.archived` tone (`Rows.module.css:242-249`). */
+.archivedRow .sessionTitle {
+  /* 03 §4.4: an archived title drops to label-caption. */
+  color: var(--da-label-caption);
+}
+
+/* ── refused rows ──────────────────────────────────────────────────────── */
+/* A journal the store refused is a visible row, never an omission: the warning seat
+   and the tag say why, and the title drops to caption. Its menu keeps only the
+   cleanup verbs a refused row can honestly offer: copy the id and hard-delete it. */
+.refusedRow .sessionTitle {
+  color: var(--da-label-caption);
+}
+
+.refusedBadge {
+  display: inline-flex;
+  flex: none;
+  width: var(--da-space-16);
+  height: var(--da-space-20);
+  align-items: center;
+  justify-content: center;
+  color: var(--da-warning);
+}
+
+.refusedTag {
+  margin-inline-start: var(--da-space-4);
+  color: var(--da-warning);
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+/* ── session search ────────────────────────────────────────────────────── */
+/* The rail's one free-text read over the committed logs. The section's own icon
+   is the control: it expands in place into a pill that owns the icon, the field
+   and the clear control. A non-empty query replaces the grouped tree with flat
+   ranked results, so a matched session outside the loaded page is still reachable. */
+
+/* The pill: a 28px transparent row while collapsed, a 32px bordered input row
+   while expanded (`WorkspaceBrowser.module.css` `.search`/`.searchExpanded`). The
+   whole row is the click target, so the icon's sliver opens the field too. The
+   border is present in both states so only its colour transitions; the expanded
+   row stays on the rail's surface and borrows the reference's hairline. */
+.search {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 1.75rem;
+  align-items: center;
+  gap: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: var(--da-hairline) solid transparent;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: text;
+  transition:
+    width var(--da-transition-duration) var(--da-ease-in-out),
+    padding var(--da-transition-duration) var(--da-ease-in-out),
+    border-color var(--da-transition-duration) var(--da-ease-in-out),
+    background-color var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.searchExpanded {
+  height: 2rem;
+  padding: 0 var(--da-space-4) 0 0;
+  border-color: var(--da-border-l4);
+  border-radius: var(--da-radius-lg);
+  background: transparent;
+  color: var(--da-label-caption);
+}
+
+/* Focus ring drawn inside the pill's own frame, the same way the icon and the
+   clear control inset theirs: it marks the field without adding a 2px halo that
+   would read as a larger control than the reference's. A text field keeps the
+   shell's ring at pointer modality (`:read-write` is exempt from the suppression),
+   so the pill's frame is what carries it. */
+.search:has(> .searchInput:focus-visible) {
+  outline: 2px solid var(--da-ring);
+  outline-offset: -2px;
+}
+
+/* The pill's leading affordance: the section's own icon, the control that opens
+   and closes the field. */
+.searchButton {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.searchButton:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: -2px;
+}
+
+.searchButton:hover {
+  background: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+
+/* The reference's expanded pill is a framed field, not a second control: the
+   icon's hover fill would read as a separate button inside the frame. */
+.searchExpanded .searchButton {
+  height: 2rem;
+}
+
+.searchExpanded .searchButton:hover {
+  background: transparent;
+}
+
+/* The field: mounted while the rail is wide so one node keeps its focus across
+   a collapse; painted nothing and out of the tab order while collapsed. */
+.searchInput {
+  min-width: 0;
+  flex: 1 1 auto;
+  width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--da-foreground);
+  font: inherit;
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-tight);
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: opacity var(--da-transition-duration-fast) var(--da-ease-in-out);
+}
+
+.searchExpanded .searchInput {
+  margin-inline-start: calc(-1 * var(--da-space-2));
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* WebKit's native clear control is replaced by the pill's own clear button. */
+.searchInput::-webkit-search-cancel-button,
+.searchInput::-webkit-search-decoration {
+  display: none;
+}
+
+.searchInput::placeholder {
+  color: var(--da-label-caption);
+}
+
+.searchClear {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+}
+
+.searchClear:hover {
+  background: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+
+.searchClear:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: -2px;
+}
+
+/* The flat result body replaces the grouped tree while a query is live. */
+.searchResults {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+  padding: var(--da-space-4);
+}
+
+.searchResult {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--da-space-6);
+  border: 0;
+  border-radius: var(--da-radius-md);
+  padding: var(--da-space-6) var(--da-space-8);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.searchResult:hover {
+  background: var(--da-accent);
+}
+
+.searchResult:focus-visible {
+  background: var(--da-accent);
+  outline: 2px solid var(--da-ring);
+  outline-offset: -2px;
+}
+
+/* An archived row stays reachable but reads as not-openable. */
+.searchResultArchived {
+  color: var(--da-muted-foreground);
+}
+
+.searchResultSlot {
+  display: inline-flex;
+  width: var(--da-space-16);
+  height: var(--da-space-20);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.searchResultBody {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--da-space-2);
+}
+
+.searchResultTitle {
+  overflow: hidden;
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultMeta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--da-space-6);
+}
+
+.searchResultWorkspace {
+  max-width: 40%;
+  flex: none;
+  overflow: hidden;
+  color: var(--da-label-caption);
+  font-size: var(--da-text-3xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultSnippet {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultTag {
+  align-self: flex-start;
+  flex: none;
+  color: var(--da-label-caption);
+  font-size: var(--da-text-3xs);
+}
+
+/* Pending content hits: the shared skeleton row, re-inset to the result's own
+   8px edge so the placeholder never jumps sideways when results land. */
+.searchSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+}
+
+.searchSkeleton .skeletonRow {
+  padding-inline: var(--da-space-8);
+}
+
+.searchNote {
+  margin: 0;
+  padding: var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}

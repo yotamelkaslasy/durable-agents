@@ -1,0 +1,87 @@
+/* Converted from Tailwind utilities. Colours come from the --da-* token sheet
+   (see @durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.headerInner {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--da-space-8) 0;
+  gap: var(--da-space-8);
+  padding-inline: 0;
+}
+/* The trigger's own box (2.5rem + its 8px margin) plus clipping: when the title and meta
+   rows outgrow this column, a column that collapsed to zero put the actions row — the
+   organization switcher — directly OVER the trigger, which swallowed its clicks. */
+.headerLeft {
+  display: flex;
+  min-width: 3rem;
+  overflow: hidden;
+  flex: 1 1 0%;
+  align-items: center;
+}
+.titleRow {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: var(--da-space-8);
+  padding-right: var(--da-space-8);
+}
+.headerSeparator {
+  margin-right: var(--da-space-8);
+  display: block;
+}
+
+.header {
+  border-color: var(--da-border);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--da-space-8);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  transition-property: width, height;
+  transition-duration: var(--da-transition-duration);
+  transition-timing-function: var(--da-ease-in-out);
+}
+.headerDefault {
+  height: 3rem;
+}
+.sidebarTrigger {
+  margin-left: var(--da-space-8);
+  margin-right: var(--da-space-8);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.sidebarTriggerChat[data-size="icon"] {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.sidebarTriggerDefault {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.h12 {
+  flex-direction: column;
+}
+
+.size4 {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The header's trailing actions area. The reference composes the rail's reopen
+   control immediately left of the organization switcher; this product has one
+   local user and no org switcher, so the rail control is the area's only seat.
+   The 8px end margin matches the sidebar trigger's own start margin, so the
+   header's controls inset symmetrically. */
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-right: var(--da-space-8);
+}

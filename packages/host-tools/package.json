@@ -1,0 +1,45 @@
+{
+  "name": "@durable-agents/host-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vpx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@durable-agents/contracts": "workspace:*",
+    "@durable-agents/host-agent-definitions": "workspace:*",
+    "@durable-agents/host-goal": "workspace:*",
+    "@durable-agents/host-interaction": "workspace:*",
+    "@durable-agents/host-jobs": "workspace:*",
+    "@durable-agents/host-lsp": "workspace:*",
+    "@durable-agents/host-memory": "workspace:*",
+    "@durable-agents/host-plan": "workspace:*",
+    "@durable-agents/host-sandbox": "workspace:*",
+    "@durable-agents/host-schedule": "workspace:*",
+    "@durable-agents/host-session": "workspace:*",
+    "@durable-agents/host-skills": "workspace:*",
+    "@durable-agents/host-subagent": "workspace:*",
+    "@durable-agents/host-system-prompt": "workspace:*",
+    "@durable-agents/host-terminal": "workspace:*",
+    "@durable-agents/host-workspace": "workspace:*",
+    "@durable-agents/shared": "workspace:*",
+    "@earendil-works/pi-codemode": "catalog:",
+    "@earendil-works/pi-durable": "catalog:",
+    "@joplin/turndown-plugin-gfm": "catalog:",
+    "turndown": "catalog:",
+    "typebox": "1.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/turndown": "catalog:",
+    "typescript": "catalog:"
+  }
+}

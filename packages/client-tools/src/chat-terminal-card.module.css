@@ -1,0 +1,63 @@
+/* The committed terminal_* call's card. Upstream renders the send card through its
+   TerminalBlock and the five control calls through ToolDetails receipts
+   (packages/client/ui-tool/src/client/tool/toolviews/GenericToolCard.tsx:38-40,
+   control-details-model.ts:66-236); this sheet is the thin composition around
+   those ported shapes. Chrome mirrors the recorded-entity card so the control
+   rows read as one surface; colours are the --da-* token sheet only, and the
+   dark theme is the single html[data-da-dark-theme] selector, so this sheet
+   writes no dark: branch. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  min-width: 0;
+}
+
+/* The list's header count (detail.terminals.count) and the send card's
+   Terminal {sessionId} line: one muted line of recorded context above/below the
+   body, never a second heading. */
+.caption {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.description {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--da-space-8);
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  overflow-wrap: anywhere;
+}
+
+/* The settle cause beside the session line: upstream's model marker's words, kept
+   quieter than the session it belongs to. */
+.wait {
+  color: var(--da-foreground-soft);
+}
+
+.note {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  overflow-wrap: break-word;
+}
+
+/* A receipt's recorded body (the startup output or the read page). It is the
+   same terminal text the send card draws, so it shares the terminal fill, the
+   code foreground and the text size; it scrolls instead of widening the card. */
+.code {
+  margin: 0;
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-code-bg);
+  color: var(--da-code-fg);
+  padding: var(--da-space-6) var(--da-space-8);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  white-space: pre;
+}

@@ -1,0 +1,118 @@
+/* One process group: the transcript's quiet container for adjacent process
+   content. No border, no card, no background — the flow-row rule the accordion
+   already follows. Only --da-* tokens. */
+.group {
+  min-width: 0;
+  width: 100%;
+}
+.accordion {
+  min-width: 0;
+}
+.title {
+  min-width: 0;
+  /* The group title inherits the disclosure row's tertiary ink. Running no
+     longer brightens it: the TextShimmer alone carries the run. */
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titleRunning {
+  color: var(--da-muted-foreground);
+}
+.sep {
+  flex-shrink: 0;
+  width: 0.125rem;
+  height: 0.125rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+.meta {
+  color: var(--da-muted-foreground);
+  flex-shrink: 0;
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.141;
+}
+.metaFailed {
+  color: var(--da-destructive);
+}
+/* The body is the scrollport whenever a header exists: a manually expanded group
+   is capped at min(400px, 50vh) and scrolls, and the wheel chains into the
+   transcript — `overscroll-behavior-y: auto`, never `contain`. `position:
+   relative` is load-bearing: it makes the capped body the containing block for
+   an absolutely positioned box inside it that has no nearer positioned
+   ancestor (a tool row's visually hidden label). Without it that box takes the
+   transcript scrollport as its containing block, escapes this body's clip, and
+   its static position is added to the transcript's scroll height — a blank tail
+   below the composer that grows with every opened tool body. */
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  padding-top: 0;
+  max-height: min(400px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  scrollbar-gutter: stable;
+}
+/* A body kept mounted for browser find must not leave its padding behind: the
+   hidden box has to be zero-height. */
+.body[hidden="until-found"] {
+  padding: 0;
+}
+/* No header, no cap: the members render directly (detailed while a Turn runs, and
+   verbose). */
+.expandedBody {
+  max-height: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+/* The uncapped content box inside the scrollport: it reports growth to the observer
+   and keeps the member stack's own 6px. */
+.content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  margin-top: var(--da-space-6);
+}
+/* An ungrouped run draws no header, so the gap that separates a header from its body has
+   nothing to separate: left in place it pushed the run's first row 6px further from the
+   row above than the run's own members sit from each other. The transcript ladder already
+   spaced the group's row, so the members keep only their own 6px. */
+.expandedBody > .content {
+  margin-top: 0;
+}
+/* 24px directional fades, applied only while content continues past that edge. The
+   stops read --da-foreground because a mask needs an opaque colour and a literal is
+   forbidden in this sheet. */
+.fadeTop {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--da-foreground) 24px,
+    var(--da-foreground) 100%
+  );
+}
+.fadeBottom {
+  mask-image: linear-gradient(
+    to bottom,
+    var(--da-foreground) 0,
+    var(--da-foreground) calc(100% - 24px),
+    transparent 100%
+  );
+}
+.fadeTop.fadeBottom {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--da-foreground) 24px,
+    var(--da-foreground) calc(100% - 24px),
+    transparent 100%
+  );
+}

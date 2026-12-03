@@ -1,0 +1,28 @@
+{
+  "name": "@durable-agents/host-session",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vpx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@durable-agents/contracts": "workspace:*",
+    "@durable-agents/host-agent-instructions": "workspace:*",
+    "@durable-agents/host-session-view": "workspace:*",
+    "@durable-agents/host-skills": "workspace:*",
+    "@durable-agents/host-system-prompt": "workspace:*",
+    "@earendil-works/pi-durable": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

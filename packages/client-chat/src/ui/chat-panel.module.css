@@ -1,0 +1,149 @@
+/* Converted from Tailwind utilities: one class per former className string or
+   cn() argument, declarations merged. Class names are generated from the
+   utilities, so rename them for meaning when you next touch this component.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+/* ── the conversation body ────────────────────────────────────────────────
+   The Chat view's ONE scrollport, ported from upstream `ConversationRoot.module.css`
+   `.scrollBody` (:401-416): the transcript pane and then the composer seat are its
+   children, the seat sticky and in flow, so the seat is the transcript's tail room
+   and no static bottom padding is needed. The trajectory view elects the overlay
+   branch below instead, because it owns full-bleed scrollers of its own. */
+.scrollBodyChat {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  /* The product-wide 2px scrollbar offset upstream shares with the workspace browser and
+     files body: the bar sits 2px clear of the column's edge. */
+  margin-right: 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-anchor: none;
+  /* Reserved unconditionally: the transcript column and the seat ride this box's
+     content box, so an `auto` gutter would move both sideways by the bar's width
+     whenever the transcript starts to overflow. */
+  scrollbar-gutter: stable;
+}
+/* The bar also stops 2px short of the scroller's ends, matching the 2px edge
+   offset above (upstream ConversationRoot.module.css:418-422). WebKit-only: the
+   standard `thin` path has no track to inset. */
+.scrollBodyChat::-webkit-scrollbar-track {
+  margin: 2px;
+}
+
+/* The trajectory branch: the view owns its scrollers and the seat is elected as a
+   composer overlay (the retained local two-pane host deviation). The body itself
+   never scrolls and reserves no gutter; the seat gives back the bar's width below. */
+.scrollBodyOverlay {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  margin-right: 2px;
+  overflow: hidden;
+}
+
+/* Hero phase: the seat column is the only child and the shell centres it. */
+.heroSeatWrap {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The view panes. The Chat pane is its content's height and grows to fill a short
+   scrollport, which is what keeps the sticky seat at the floor for a short
+   transcript (upstream's `.viewArea { flex: 1 0 auto }`). */
+.viewPane {
+  display: flex;
+  min-height: 0;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/* The active trajectory pane fills the overlay body and clips its own scrollers. */
+.viewPaneFill {
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+
+/* The pane the view switch is not showing: taken out of flow so the live pane owns
+   the box, hidden rather than unmounted so its scrollport keeps its position.
+   `overflow: hidden` is load-bearing now that the Chat scrollport doubles as the
+   trajectory branch's containing box: the hidden transcript's content would
+   otherwise keep contributing scrollable overflow to the shared scroll body. */
+.viewPaneInactive {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.layoutCentered {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-24);
+  padding-inline: var(--da-space-16);
+  padding-block: var(--da-space-32);
+}
+
+.layoutRelative {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+/* The floating scroll-to-bottom control, in upstream's own skin (ChatView.module.css:252-276):
+   a 34px circle on the raised floating fill with the panel elevation, primary label
+   ink, and a hover lift to the next surface. It clears the measured seat's height —
+   the same variable the trajectory scrollers reserve — with upstream's 152px fallback for
+   the first paint before the ResizeObserver reports. The doubled class is this repo's
+   cross-sheet-specificity idiom: the primitive paints `secondary` at the same 0,1,0
+   weight, so the sheet that owns the floating control has to win on specificity,
+   never on bundle order. */
+.floatOverlay {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--chat-overlay-height, 152px));
+  margin-inline: auto;
+  display: flex;
+  max-width: 100%;
+  justify-content: flex-end;
+  padding-inline: var(--da-space-16);
+  z-index: var(--da-z-panel);
+}
+.scrollToBottom.scrollToBottom {
+  pointer-events: auto;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  --da-elevation-stroke-color: var(--da-border-l3);
+  background-color: var(--da-button-floating-fill);
+  color: var(--da-foreground);
+  box-shadow: var(--da-elevation-panel);
+}
+
+/* Three classes, because the primitive paints its hover at [0,3,0]
+   (.button:where([data-variant='secondary']):hover:not(:disabled)) and a doubled
+   class only ties it. */
+.scrollToBottom.scrollToBottom.scrollToBottom:hover {
+  background-color: var(--da-button-floating-hover);
+}
+
+.chevron {
+  width: 0.875rem;
+  height: 0.875rem;
+}

@@ -1,0 +1,59 @@
+/* The tree's Settings row. It renders inside the session list's scroll region
+   as the list's `topRow`, so this sheet owns only the row's own box and paint;
+   the list's seat and scroller stay in chat-session-list.module.css.
+
+   Every colour is a --da-* token from @durable-agents/ui-theme, read through the
+   state ladder at the token definitions. Dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+/* Upstream's menu rows are 32px with a 6px glyph gap; the list's New Session row uses
+   the same inline inset so Settings shares the rail's leading axis. */
+.settingsMenu {
+  flex: none;
+}
+
+.settingsItem {
+  margin-inline: var(--da-space-2);
+  margin-block: var(--da-space-4) var(--da-space-4);
+}
+
+.settingsItem:first-child {
+  margin-block-start: var(--da-space-16);
+}
+
+/* The seat's own class keeps the declarations specific enough to beat the
+   primitive's single-class states without depending on bundle order. */
+.settingsItem .settingsRow {
+  justify-content: flex-start;
+  gap: var(--da-space-6);
+  padding-inline: var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  color: var(--da-sidebar-foreground);
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-tight);
+}
+
+.settingsItem .settingsRow:hover {
+  background-color: var(--da-sidebar-row-hover);
+  color: var(--da-sidebar-foreground);
+}
+
+.settingsItem .settingsRow[data-active] {
+  background-color: var(--da-sidebar-row-active);
+  color: var(--da-sidebar-foreground);
+  font-weight: 500;
+}
+
+.glyph {
+  width: var(--da-space-16);
+  height: var(--da-space-16);
+  flex: none;
+}
+
+.settingsLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

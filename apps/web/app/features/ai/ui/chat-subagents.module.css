@@ -1,0 +1,343 @@
+/* The session header's subagent catalog, ported from upstream
+   `packages/client/ui-subagent/src/client/SubagentHeaderLineage.module.css`:
+   the descendant-count trigger, the breadcrumb switcher, the 336px portalled card, the 44px
+   rows, the row's trailing metrics and current check, and the tree's guide geometry are the
+   reference's measurements. The one structural adaptation is the card: upstream's portal and
+   `useAnchoredPosition` are replaced by the local base-ui popover positioner, so `.menu` is
+   the card only.
+   Colours, radii, spacing and motion come from the --da-* token sheet; the raw
+   px are geometry upstream states exactly. Token map: upstream label-tertiary/secondary/
+   primary are the --da-muted-foreground / --da-foreground-soft / --da-foreground
+   ladder, the hover wash is --da-muted, border-l1/l2 are --da-border/--da-input,
+   specific-menu is --da-menu-surface and elevation-prominent is the local
+   ladder's own alias. Rung snaps: upstream's 3px child padding becomes 2px. Dark is
+   the single html[data-da-dark-theme] selector, so this sheet writes no dark
+   branch. */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  min-height: 28px;
+  padding: var(--da-space-2);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger:focus-visible {
+  color: var(--da-foreground-soft);
+}
+
+.trigger svg {
+  flex: none;
+  transition: transform var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.triggerOpen {
+  transform: rotate(180deg);
+}
+
+.triggerDot {
+  flex: none;
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+}
+
+/* The base-ui positioner already carries the popover rung; restated so this
+   sheet's stack intent is local to the surface it places. */
+.positioner {
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+}
+
+/* The popup wrapper is placement only; the MenuSurface below is the card. */
+.popup {
+  outline: none;
+}
+
+/* Upstream's portalled board (`SubagentHeaderLineage.module.css:91-107`): 336px,
+   max 400px and a viewport height clamp, the prominent elevation and its
+   border-l1 stroke. */
+.menu {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 520px;
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 140px));
+  padding: var(--da-space-4);
+  overflow: hidden;
+  border-radius: var(--da-radius-lg);
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow: var(--da-elevation-prominent);
+}
+
+/* The one scroller (`:123-129`). Upstream binds its own scrollbar-thumb pair here; this
+   app has one house scrollbar rule for every scroller, so the pair is not ported. */
+.menuBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.node {
+  position: relative;
+  min-width: 0;
+}
+
+.menuBody > .node {
+  margin-left: calc(var(--da-space-2) * -1);
+}
+
+/* One row (`:139-157`): disclosure, activity dot, title over its activity word. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--da-space-6);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--da-space-6) var(--da-space-8) var(--da-space-6) var(--da-space-10);
+  border-radius: var(--da-radius-md);
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+  line-height: 17px;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--da-muted);
+}
+
+/* Upstream's disclosure gutter and 12px chevron (`:186-216`). */
+.disclosure,
+.disclosureSpace {
+  flex: none;
+  width: 14px;
+  height: 17px;
+}
+
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+  transition: transform var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.disclosure svg {
+  width: 12px;
+  height: 12px;
+}
+
+.disclosure:hover {
+  color: var(--da-foreground);
+}
+
+.disclosureOpen {
+  transform: rotate(90deg);
+}
+
+/* Every row reserves the same activity column (`:177-184`). */
+.rowActivitySlot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 17px;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label,
+.summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  color: inherit;
+}
+
+.currentLabel {
+  font-weight: 600;
+}
+
+.summary {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  line-height: 15px;
+}
+
+/* The trailing metrics column (upstream `:372-391`): the ledger's recorded token total on the
+   title's 17px line, above the roster's own span on the activity's 15px line. The grid is fixed
+   rather than implicit so a mixed list stays aligned: tokens always row 1, the span always row 2,
+   and an absent fact leaves its line empty. */
+.metrics {
+  display: grid;
+  flex: none;
+  align-self: flex-start;
+  grid-template-rows: 17px 15px;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metricTokens {
+  grid-row: 1;
+  line-height: 17px;
+}
+
+.metricDuration {
+  grid-row: 2;
+  line-height: 15px;
+}
+
+/* The current-row check's column (upstream `:402-406`), reserved on every row so the
+   metrics column keeps one right edge. */
+.checkSlot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 17px;
+  color: var(--da-foreground);
+}
+
+/* The breadcrumb switcher (upstream `.switcherTrigger`): the open conversation's crumb is one
+   button carrying its title and the unfold glyph, capped at the reference's 244px — this
+   sheet states the cap in the text's own measure rather than a pixel. */
+.switcherTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  min-width: 0;
+  max-width: 24ch;
+  padding-block: var(--da-space-8);
+  padding-inline: var(--da-space-16);
+  margin-inline: calc(var(--da-space-2) * -1);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.switcherTrigger:hover,
+.switcherTrigger:focus-visible {
+  background: var(--da-muted);
+}
+
+.switcherTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An ancestor crumb keeps its own link and adds this icon-only menu button beside it, the
+   reference's `ancestorSwitcherTrigger` given its own hit area (this app has no hover-open
+   menu, so the ancestor title cannot be both a link and a popup trigger). */
+.switcherGlyphButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+}
+
+.switcherGlyphButton:hover,
+.switcherGlyphButton:focus-visible {
+  background: var(--da-muted);
+  color: var(--da-foreground);
+}
+
+.switcherGlyph {
+  flex: none;
+}
+
+/* Nested levels (`:288-329`): the tree's guide lines, drawn from the 0.5px
+   border tokens. */
+.children {
+  position: relative;
+  margin-left: var(--da-space-16);
+  padding-left: var(--da-space-2);
+}
+
+.children::before,
+.children > .node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  border-left: var(--da-hairline) solid var(--da-input);
+}
+
+.children::before {
+  top: -23px;
+  height: 23px;
+}
+
+.children > .node::before {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--da-space-2) * -1);
+}
+
+.children > .node:last-child::before {
+  bottom: auto;
+  height: 15px;
+}
+
+.children > .node > .row::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(var(--da-space-2) * -1);
+  width: 12px;
+  border-top: var(--da-hairline) solid var(--da-input);
+}

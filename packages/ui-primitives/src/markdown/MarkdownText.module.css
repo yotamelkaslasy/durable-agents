@@ -1,0 +1,436 @@
+/* Markdown document typography. Colours, spacing and metrics ride the --da-*
+   sheet only; the font stacks come from apps/web/src/styles/preflight.css,
+   which owns the element defaults (this sheet never restates them). */
+
+.markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-normal);
+  color: var(--da-foreground);
+}
+
+.markdown strong {
+  font-weight: 600;
+}
+
+.markdown h1 {
+  font-size: var(--da-text-2xl);
+  font-weight: 700;
+  margin: var(--da-space-32) 0 var(--da-space-16);
+}
+
+.markdown h2 {
+  font-size: var(--da-text-xl);
+  font-weight: 700;
+  margin: var(--da-space-32) 0 var(--da-space-16);
+}
+
+.markdown h3 {
+  font-size: var(--da-text-lg);
+  font-weight: 700;
+  margin: var(--da-space-32) 0 var(--da-space-16);
+}
+
+.markdown h4 {
+  font-size: var(--da-text-base);
+  font-weight: 600;
+  margin: var(--da-space-16) 0;
+}
+
+.markdown :where(h5, h6) {
+  font-size: var(--da-text-sm);
+  font-weight: 600;
+  margin: var(--da-space-16) 0;
+}
+
+.markdown :where(h1, h2, h3, h4, h5, h6) strong {
+  font-weight: inherit;
+}
+
+.markdown p {
+  margin: var(--da-space-16) 0;
+}
+
+/* Tighten h4–h6 against a following list (design: one 8px step). */
+.markdown :where(h4, h5, h6) + :where(ul, ol) {
+  margin-top: var(--da-space-8);
+}
+
+.markdown :where(h4, h5, h6):has(+ :where(ul, ol)) {
+  margin-bottom: var(--da-space-8);
+}
+
+.markdown a {
+  /* 04 §3: links ink with the dedicated link token. */
+  color: var(--da-link);
+  font-weight: 500;
+  transition: box-shadow var(--da-transition-duration) var(--da-ease-in-out);
+  position: relative;
+  text-decoration: none;
+}
+
+.markdown a:hover,
+.markdown a:focus {
+  outline: none;
+  text-decoration: underline dotted var(--da-link);
+  text-underline-offset: 3px;
+}
+
+.markdown a:focus-visible {
+  /* Kept (06 §2.2): a focus ring, not elevation. */
+  box-shadow: 0 0 0 2px var(--da-focus-ring-color, var(--da-ring));
+}
+
+/* The category glyph is an atomic inline: a line break may fall between it and the label,
+   leaving the glyph alone at the end of a line. The glyph anchor forbids that break; its
+   label span restores the paragraph's own wrapping inside the anchor, so a long label still
+   wraps across lines instead of overflowing. */
+.linkWithGlyph {
+  white-space: nowrap;
+}
+
+.linkLabel {
+  white-space: normal;
+}
+
+/* The leading link-category glyph inside every non-image anchor: an outline glyph riding
+   the link's own currentColor. 1.1em keeps it proportional to the surrounding text and the
+   negative offset seats its optical centre on the cap height; upstream's 5px gap is off dc's 2px
+   spacing ladder, so the 4px step carries it. `display: inline` restores an SVG's default
+   inline box after the app preflight's `img, svg, video` reset makes every svg a block: a block
+   glyph leaves the anchor and starts its own line before the label. */
+.linkIcon {
+  display: inline;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.25em;
+  margin-right: var(--da-space-4);
+}
+
+.markdown :where(ul, ol) {
+  margin: var(--da-space-16) 0;
+  padding-left: var(--da-space-18);
+}
+
+.markdown li:not(:first-child) {
+  margin-top: var(--da-space-6);
+}
+
+.markdown li > :where(ul, ol) {
+  margin-top: var(--da-space-4);
+}
+
+.markdown li::marker {
+  line-height: 1.5;
+  /* 04 §3: markers read label-secondary. */
+  color: var(--da-foreground-soft);
+}
+
+/* Nested ol under ul/ol: markers inside (models sometimes emit this shape). */
+.markdown :where(ul, ol) ol {
+  list-style-position: inside;
+  padding-left: 0;
+}
+
+.markdown :where(ul, ol) ol li p {
+  display: inline;
+}
+
+.markdown li > p {
+  margin: var(--da-space-8) 0;
+}
+
+.markdown li > *:first-child {
+  margin-top: 0;
+}
+
+.markdown hr {
+  display: block;
+  border: none;
+  height: var(--da-hairline);
+  margin: var(--da-space-32) 0;
+  /* 04 §3: the rule paints border-l2 (dc's --da-input name for it). */
+  background: var(--da-input);
+}
+
+.markdown blockquote {
+  /* 04 §3: the quote's rule is label-caption. */
+  border-left: 2px solid var(--da-label-caption);
+  margin: var(--da-space-16) 0 0;
+  padding-left: var(--da-space-14);
+}
+
+.markdown pre {
+  margin: var(--da-space-16) 0;
+  overflow: auto;
+}
+
+.markdown :not(pre) > code {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  /* 04 §3: the inline-code fill with the border-l1 hairline. */
+  background-color: var(--da-markdown-inline-code);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-sm);
+  padding: 0 var(--da-space-4);
+}
+
+/* A resolved file mention: the code chip above is the visual, this control is the
+   affordance. Hover and focus ink the chip; the ring itself stays the sheet's own
+   :focus-visible rule. */
+.markdown button.mention {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.markdown button.mention:hover > code,
+.markdown button.mention:focus-visible > code {
+  border-color: var(--da-link);
+  color: var(--da-link);
+}
+
+.markdown :where(h1, h2, h3, h4, h5, h6) code {
+  font: inherit;
+}
+
+.markdown :global(.katex-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.markdown input[type='checkbox'] {
+  margin: 0 var(--da-space-8) 0 0;
+  /* 04 §3: task markers accent with label-secondary. */
+  accent-color: var(--da-foreground-soft);
+}
+
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* A wide table (four or more columns) reveals its horizontal bar on hover or
+   keyboard focus instead of keeping it painted. Chromium never repaints
+   state-conditioned scrollbar STYLES (neither hover-conditioned
+   `::-webkit-scrollbar*` rules nor a :hover `scrollbar-color` change reaches
+   the painted bar), so the toggle is `overflow-x` itself — a layout change
+   repaints reliably. The resting padding matches the themed bar's height on
+   the WebKit scrollbar path, where `scroll` reserves that height even when the
+   table fits; other engines may reserve a different height. */
+.tableWide {
+  overflow-x: hidden;
+  padding-bottom: var(--da-space-4);
+}
+
+.tableWide:hover,
+.tableWide:focus-visible {
+  overflow-x: scroll;
+  padding-bottom: 0;
+}
+
+/* Chromium keyboard-focuses scrollable containers by default; the ring uses
+   the sheet's link focus color. */
+.tableScroll:focus-visible {
+  outline: none;
+  /* Kept (06 §2.2): a focus ring, not elevation. */
+  box-shadow: 0 0 0 2px var(--da-focus-ring-color, var(--da-ring));
+}
+
+/* A wide table keeps its natural width and scrolls inside the wrapper; a
+   narrower one — and any table inside a blockquote — fills the column
+   instead, so cells wrap down to their minimum readable width and the
+   wrapper's scroll only remains for the below-floor case. */
+.tableWide table {
+  border-collapse: collapse;
+  width: max-content;
+  max-width: max-content;
+}
+
+.tableFill table {
+  width: 100%;
+  max-width: none;
+}
+
+.tableScroll th {
+  text-align: start;
+  padding: var(--da-space-10) var(--da-space-16);
+  /* 04 §3: head rows rule with border-l3. */
+  border-bottom: var(--da-hairline) solid var(--da-border-l3);
+  border-top: none;
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+  line-height: var(--da-leading-normal);
+  max-width: 320px;
+  max-width: min(30vw, 320px);
+  min-width: 100px;
+}
+
+.tableScroll td {
+  padding: var(--da-space-10) var(--da-space-16);
+  border-bottom: var(--da-hairline) solid var(--da-input);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  max-width: 320px;
+  max-width: min(30vw, 320px);
+  min-width: 100px;
+}
+
+.tableScroll th:first-child,
+.tableScroll td:first-child {
+  padding-left: 0;
+}
+
+.tableScroll td:last-child {
+  padding-right: 0;
+}
+
+.tableScroll table code {
+  font-size: var(--da-text-2xs);
+}
+
+.markdown > *:first-child,
+.markdown p:first-child {
+  margin-top: 0 !important;
+}
+
+.markdown > *:last-child,
+.markdown p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.imageAlt {
+  /* 04 §3: the alt placeholder reads label-tertiary. */
+  color: var(--da-muted-foreground);
+  font-style: italic;
+}
+
+.image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  /* 04 §3: image corners are upstream's radius-md (12px). */
+  border-radius: var(--da-radius-lg);
+  background: var(--da-background);
+  object-fit: contain;
+}
+
+.compact {
+  max-width: 100%;
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  color: var(--da-muted-foreground);
+}
+
+.compact :is(h1, h2, h3, h4, h5, h6) {
+  margin: var(--da-space-8) 0 var(--da-space-4);
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+}
+
+.compact :is(p, ul, ol, blockquote) {
+  margin: var(--da-space-4) 0;
+}
+
+.compact li:not(:first-child) {
+  margin-top: var(--da-space-2);
+}
+
+.compact li > p {
+  margin: var(--da-space-4) 0;
+}
+
+.compact li::marker {
+  line-height: inherit;
+  color: inherit;
+}
+
+.compact blockquote {
+  padding-left: var(--da-space-8);
+}
+
+.compact hr {
+  margin: var(--da-space-8) 0;
+}
+
+.compact a {
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+}
+
+.compact a:hover,
+.compact a:focus {
+  text-decoration-color: currentColor;
+}
+
+.compact :not(pre) > code {
+  display: inline;
+  font: inherit;
+  border-radius: var(--da-radius-xs);
+  padding: 0 var(--da-space-2);
+  box-decoration-break: clone;
+}
+
+/* The compact variant reaches the fence card through the render context, not
+   through a `:global()` selector: the card's own sheet owns its layout. */
+.codeBlockCompact {
+  margin: var(--da-space-4) 0;
+  color: inherit;
+}
+
+/* Shiki writes token colors inline; compact code uses the surrounding text color. */
+.compact pre,
+.compact pre :is(code, span) {
+  color: inherit !important;
+}
+
+.markdown.compact .tableScroll {
+  width: 100%;
+  max-width: 100%;
+  margin: var(--da-space-4) 0;
+  padding-left: 0;
+}
+
+.markdown.compact .tableScroll > table {
+  z-index: auto;
+}
+
+.compact :is(th, td) {
+  padding: var(--da-space-4) var(--da-space-8);
+  font: inherit;
+}
+
+.compact th {
+  font-weight: 600;
+}
+
+.compact :global(.katex) {
+  font-size: inherit;
+}
+
+/* Keep KaTeX's inline baseline and scroll the containing block only when needed. */
+.compact :is(p, h1, h2, h3, h4, h5, h6, ul, ol):has(:global(.katex)) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* KaTeX descenders can paint one pixel below a fractional line-box edge. */
+  padding-bottom: 1px;
+}
+
+.compact :global(.katex-display) {
+  margin: var(--da-space-4) 0;
+}

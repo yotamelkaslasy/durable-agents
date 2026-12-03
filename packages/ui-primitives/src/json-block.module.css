@@ -1,0 +1,40 @@
+.root {
+  margin: var(--da-space-4) 0;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  color: var(--da-foreground-soft);
+  padding: var(--da-space-2) var(--da-space-6);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--da-radius-sm);
+}
+
+.toggle:hover {
+  background: var(--da-muted);
+}
+
+.toggle svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.body {
+  margin: var(--da-space-4) 0 0;
+  padding: var(--da-space-8);
+  max-height: 200px;
+  overflow: auto;
+  background: var(--da-code-bg);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  font-size: var(--da-text-2xs);
+  line-height: 1.45;
+  color: var(--da-foreground);
+}

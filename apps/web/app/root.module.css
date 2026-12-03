@@ -1,0 +1,29 @@
+/* The root error boundary: the one page that renders when routing itself failed,
+   so it depends on the token sheet and nothing else. */
+
+.errorPage {
+  margin-inline: auto;
+  max-width: 40rem;
+  padding: var(--da-space-32) var(--da-space-16);
+  color: var(--da-foreground);
+}
+
+.heading {
+  font-size: var(--da-text-2xl);
+  line-height: var(--da-leading-tight);
+  font-weight: 500;
+}
+
+.details {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.stack {
+  overflow-x: auto;
+  width: 100%;
+  padding: var(--da-space-16);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-muted);
+  font-size: var(--da-text-xs);
+}

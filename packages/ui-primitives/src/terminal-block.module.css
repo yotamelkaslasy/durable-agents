@@ -1,0 +1,156 @@
+/* A terminal surface. Monospace comes from the pre element — the element
+   defaults own the font family, so this sheet declares none. The --da-terminal-*
+   properties are this component's own presentation locals: the
+   --da-<component>-* convention that replaces upstream's --dsl-* family
+   (ui-primitives/src/TerminalBlock.module.css:2-10). Radius and leading stay
+   direct ladder reads — scripts/verify-sheets.ts requires the ladder token to
+   appear at the declaration. */
+.block {
+  --da-terminal-pad-block: var(--da-space-6);
+  --da-terminal-pad-inline: var(--da-space-8);
+  --da-terminal-fill: var(--da-code-bg);
+  --da-terminal-hairline: var(--da-border);
+
+  overflow: hidden;
+  border: var(--da-hairline) solid var(--da-terminal-hairline);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-terminal-fill);
+  color: var(--da-code-fg);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+}
+
+/* UI-65's command banner: one prompt row per command line, the run-state dot in
+   its own leading column, the status pill and the copy control pinned at the
+   right. Upstream TerminalBlock.module.css:29-48. The banner is the head's only
+   scroller (150px, :44-59 there) so a long multi-line command never pushes the
+   output off the card. */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--da-space-12);
+  max-height: 150px;
+  overflow-y: auto;
+  padding: var(--da-terminal-pad-block) var(--da-terminal-pad-inline);
+}
+
+/* The l2 hairline under the banner, drawn only when a body follows it — a
+   banner-only card (a running command with nothing printed yet) draws none.
+   upstream TerminalBlock.module.css:61-66 reads `--dsw-alias-border-l2`, which the
+   port maps to `--da-input`; port-conventions.test.ts pins that mapping. */
+.block[data-body] .header {
+  border-bottom: var(--da-hairline) solid var(--da-input);
+}
+
+.prompt {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.promptLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+/* The dot is decorative and aria-hidden; its worded state is the visually hidden
+   label beside it, so the card states the run state for assistive technology
+   without a second live region. */
+.runState {
+  flex: none;
+  align-self: center;
+}
+
+/* The prompt column: the working directory the call started in. */
+.cwd {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+/* The command, verbatim: `pre` keeps repeated spaces and tabs, and the row clips
+   rather than widening the card. Upstream TerminalBlock.module.css:99-106. */
+.command {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-foreground);
+  text-overflow: ellipsis;
+  white-space: pre;
+  overflow-wrap: anywhere;
+}
+
+/* The settled status: a non-zero exit, a signal, or a state with no exit code. */
+.status {
+  flex: none;
+  color: var(--da-destructive);
+}
+
+.copyButton {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--da-terminal-fill);
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+  font: inherit;
+}
+
+.copyButton:hover {
+  color: var(--da-foreground-soft);
+}
+
+/* The one scroll box. Its height is capped so a long body never stretches the
+   card, and the DOM line cap keeps the node count bounded as well. The pre
+   element keeps columns aligned, so overflow scrolls sideways. The card inherits
+   the house scrollbar (`styles/preflight.css`, one 8px full-radius bar on every
+   scroll container); upstream infolds its own thumb 2px per sheet, and that is the one
+   detail deliberately NOT ported — a per-sheet scrollbar rule fails
+   `design-system-contract.test.ts` ("styles the native scrollbar in exactly one
+   sheet"). */
+.body {
+  max-height: 14rem;
+  overflow: auto;
+  padding: var(--da-terminal-pad-block) var(--da-terminal-pad-inline);
+}
+
+.line {
+  display: block;
+  white-space: pre;
+}
+
+.line[data-tone='error'] {
+  color: var(--da-destructive);
+}
+
+/* The head+tail fold marker, static or interactive: it sits between the head slice
+   and the tail slice, so the two visible ends of the body stay adjacent to it. */
+.cap {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  white-space: pre;
+}
+
+.cap[data-marker='fold'] {
+  cursor: pointer;
+}
+
+.cap[data-marker='fold']:hover {
+  color: var(--da-foreground-soft);
+}
+
+.capText {
+  padding-left: var(--da-space-4);
+}
+
+.empty {
+  padding: var(--da-terminal-pad-block) var(--da-terminal-pad-inline);
+  color: var(--da-muted-foreground);
+}

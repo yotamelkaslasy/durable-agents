@@ -1,0 +1,6 @@
+# Pair with .editorconfig (end_of_line = lf): editors normalize on save, this normalizes the
+# committed blob and the checkout. text=auto leaves detected binaries untouched.
+* text=auto eol=lf
+
+# Vendored EGM text is copied from upstream; do not whitespace-check or normalize it.
+.agents/egm/** -whitespace

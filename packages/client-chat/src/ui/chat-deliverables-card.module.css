@@ -1,0 +1,148 @@
+/* The turn-tail delivered-files card, ported from upstream
+   `ui-deliverables/src/client/Deliverables.module.css:2-32` onto this repo's token
+   sheet. Dark is the single html[data-da-dark-theme] selector, so this sheet writes
+   no dark branch: the fill/hover pair below resolves per flavour. */
+
+.root {
+  /* Upstream binds `--deliverable-fill`/`--deliverable-hover` to its neutral-50/neutral-850
+     and neutral-100/neutral-800 statics per theme (`Deliverables.module.css:2,6`).
+     This ladder has no neutral-50 alias; the token sheet's existing reference-derived
+     neutral fill/hover pair is the turn-trigger pair (`tokens.css:154-155`), whose
+     upstream source is the same `markdown-code-block` → `interactive-bg-hover` step
+     (`chat-turn-trigger-row.module.css:13,17`). */
+  --deliverable-fill: var(--da-turn-trigger-bg);
+  --deliverable-hover: var(--da-turn-trigger-hover);
+
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-16);
+  min-width: 0;
+  margin-top: var(--da-space-4);
+}
+
+/* Two columns; the single-file turn's full-width row is the `data-single` branch. */
+.presented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--da-space-10);
+  min-width: 0;
+}
+
+.presented[data-single="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* One card: 60px tall, 40px icon tile, 8/10 padding, 0.5px border. Upstream's
+   radius-lg is 16px, which this ladder expresses at --da-radius-xl (the same
+   re-anchored mapping as chat-turn-trigger-row.module.css:12). The 120ms colour
+   transition is upstream's literal. No preview target sits on the card on this host, so
+   hover is the only gesture state and no layer above it needs a z-index. */
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-10);
+  min-width: 0;
+  height: 60px;
+  padding: var(--da-space-8) var(--da-space-10);
+  overflow: hidden;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-xl);
+  background: var(--deliverable-fill);
+  color: var(--da-foreground);
+  transition: background-color 120ms ease;
+}
+
+.file:hover {
+  background: var(--deliverable-hover);
+}
+
+/* Upstream's white-50% / white-5% tile over the fill; --da-secondary is the token whose
+   relationship to the turn-trigger fill is the same in both flavours (lighter). */
+.fileIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-md);
+  background: var(--da-secondary);
+}
+
+.fileBody {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--da-space-12);
+  min-width: 0;
+}
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--da-space-2);
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Upstream's 10px label-tertiary line: --da-label-caption is this sheet's tertiary ink. */
+.description {
+  overflow: hidden;
+  color: var(--da-label-caption);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Upstream's fold toggle: 12px/18px on the tertiary ink, 1/11 padding, hover fill. */
+.toggle {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  min-width: 0;
+  padding: 1px 11px;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-label-caption);
+  cursor: pointer;
+  font-size: var(--da-text-xs);
+  line-height: 18px;
+}
+
+.toggle:hover {
+  background: var(--da-muted);
+}
+
+.toggle svg {
+  flex: none;
+}
+
+/* Upstream `Deliverables.module.css:27`: a container narrower than 620px is one column. */
+@container (max-width: 620px) {
+  .presented {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

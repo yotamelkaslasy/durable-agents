@@ -1,0 +1,298 @@
+/* Upstream's JsonTree.module.css on the dc ladder. The seven light literals and the seven in upstream's
+   `body[data-ds-dark-theme]` block cannot survive here: dc has one theme selector and the generated
+   layer rebinds tier 1 per flavor, so the block is deleted and both modes resolve from the same five
+   syntax roles the Catppuccin sheet already defines. Every default below is the component's own
+   presentation local, the --da-<component>-* family that replaced upstream's --json-tree-* names. */
+.root {
+  /* The property ink is the ladder's blue name role, not the keyword role: a JSON key and a
+     `true`/`null` keyword must stay two colors after the flavor rebind. */
+  --da-json-tree-property: var(--shiki-token-function);
+  --da-json-tree-string: var(--shiki-token-string);
+  --da-json-tree-number: var(--shiki-token-constant);
+  --da-json-tree-keyword: var(--shiki-token-keyword);
+  --da-json-tree-punctuation: var(--shiki-token-punctuation);
+  --da-json-tree-icon: var(--da-muted-foreground);
+  --da-json-tree-hover: color-mix(in srgb, var(--da-foreground) 5%, transparent);
+  /* Upstream's 16px line is the row grid: the row, the expander, the copy slot and the collapsed-string
+     cap all step by it. */
+  --da-json-tree-line: 16px;
+  --da-json-tree-row-height: var(--da-json-tree-line);
+  --da-json-tree-collapsed-lines: 3;
+
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+  color: var(--da-foreground);
+  background: var(--da-card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-tight);
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--da-space-6) var(--da-space-8) var(--da-space-8);
+  white-space: pre;
+}
+.expandedTopLevel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--da-space-6) var(--da-space-8) var(--da-space-8) var(--da-space-14);
+}
+.expandedTopLevel:has(> .topLevelBracket[data-json-root-row]:hover),
+.expandedTopLevel:has(> .topLevelBracket[data-json-root-row][data-json-copy-active]) {
+  background: var(--da-json-tree-hover);
+}
+.expandedTopLevelContainer {
+  padding: 0;
+}
+.row.topLevelBracket {
+  margin-left: 0;
+  padding-left: 0;
+}
+.children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--da-json-tree-line);
+  margin: 0;
+  padding: 0 0 0 var(--da-space-10);
+  list-style: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* The hover band belongs to the innermost row under the pointer and to the row whose copy action is
+   live; a parent row must not paint over its children's band. */
+.row:not(.topLevelBracket):hover:not(:has(.row:hover))::after,
+.row:not(.topLevelBracket)[data-json-copy-active]::after,
+.row:has(> .expander:focus-visible)::after {
+  position: absolute;
+  z-index: var(--da-z-local);
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--da-json-tree-row-height);
+  background: var(--da-json-tree-hover);
+  content: '';
+  pointer-events: none;
+}
+.row > span:not(.expander, .copySlot) {
+  position: relative;
+  z-index: var(--da-z-local-raised);
+}
+.row:has(> .stringField) {
+  --da-json-tree-row-height: 100%;
+}
+.label {
+  margin-right: var(--da-space-4);
+  color: var(--da-json-tree-property);
+  font-weight: 400;
+}
+.clickableLabel {
+  cursor: pointer;
+}
+.stringValue {
+  color: var(--da-json-tree-string);
+}
+.numberValue {
+  color: var(--da-json-tree-number);
+}
+.keywordValue {
+  color: var(--da-json-tree-keyword);
+}
+.otherValue {
+  color: var(--da-foreground-soft);
+}
+.punctuation,
+.preview,
+.previewProperty {
+  color: var(--da-json-tree-punctuation);
+}
+.previewEllipsis {
+  color: var(--da-muted-foreground);
+}
+.summary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stringField {
+  position: relative;
+  z-index: var(--da-z-local-raised);
+  display: flow-root;
+}
+.stringText {
+  display: block;
+  max-height: calc(var(--da-json-tree-collapsed-lines) * var(--da-json-tree-line));
+  padding-left: var(--da-space-12);
+  overflow: hidden;
+  text-indent: calc(-1 * var(--da-space-12));
+  word-break: break-all;
+}
+.stringRaw {
+  margin: var(--da-space-4) 0 0 var(--da-space-12);
+  overflow: auto;
+  color: var(--da-foreground);
+  font: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+  word-break: normal;
+}
+.stringRaw[data-wrap='true'] {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+/* The expander floats into the collapsed string's last line, so the toggle sits at the end of the
+   visible text rather than below it. */
+.stringToggleSlot {
+  display: flex;
+  float: right;
+  align-items: flex-end;
+  height: calc(var(--da-json-tree-collapsed-lines) * var(--da-json-tree-line));
+  margin-left: var(--da-space-2);
+  shape-outside: inset(calc((var(--da-json-tree-collapsed-lines) - 1) * var(--da-json-tree-line)) 0 0);
+  pointer-events: none;
+}
+.stringToggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--da-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--da-foreground-soft);
+  background: transparent;
+  font: inherit;
+  text-indent: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.stringToggle:hover {
+  color: var(--da-foreground);
+}
+.stringToggle:focus-visible {
+  outline: 1px solid var(--da-focus-ring-color, var(--da-state-business-primary));
+  outline-offset: 1px;
+}
+.stringActions {
+  position: absolute;
+  top: 1px;
+  right: var(--da-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--da-space-4);
+  width: fit-content;
+  height: var(--da-json-tree-line);
+}
+.copySlot {
+  display: inline-flex;
+  width: var(--da-space-20);
+  height: var(--da-json-tree-line);
+  opacity: 0;
+  pointer-events: none;
+}
+.row > .copySlot {
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  right: 0;
+}
+.row:has(> .stringField) > .copySlot {
+  top: auto;
+  bottom: 0;
+}
+.stringActions > .copySlot {
+  opacity: 1;
+  pointer-events: auto;
+}
+.row:has(> .copySlot) > .stringField .stringToggleSlot {
+  padding-right: var(--da-space-24);
+}
+.row:hover:not(:has(.row:hover)) > .copySlot,
+.row[data-json-copy-active] > .copySlot,
+.copySlot:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.actionButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--da-space-20);
+  height: var(--da-json-tree-line);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--da-radius-xs);
+  color: var(--da-foreground-soft);
+  background: transparent;
+  cursor: pointer;
+}
+.actionButton:hover {
+  color: var(--da-foreground);
+}
+.actionButton[aria-pressed='true'] {
+  color: var(--da-state-business-primary);
+}
+.actionButton:focus-visible {
+  outline: 1px solid var(--da-focus-ring-color, var(--da-state-business-primary));
+  outline-offset: -1px;
+}
+.actionButton[data-state='failed'] {
+  color: var(--da-destructive);
+}
+.expander {
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: var(--da-space-8);
+  height: var(--da-json-tree-line);
+  margin: 0;
+  color: var(--da-json-tree-icon);
+  cursor: pointer;
+  user-select: none;
+}
+.expander::before {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  content: '';
+  transform: scale(0.75);
+  transform-origin: 33.333% center;
+}
+.collapseIcon::before {
+  transform: rotate(90deg) scale(0.75);
+}
+.expander:hover {
+  color: var(--da-foreground);
+}
+.expander:focus-visible {
+  outline: none;
+}
+/* A context menu is anchored to the pointer, not to a trigger box, so the shared menu chrome's
+   `width: var(--anchor-width)` would size this popup to the 20px copy slot. */
+.contextPopup {
+  width: auto;
+}

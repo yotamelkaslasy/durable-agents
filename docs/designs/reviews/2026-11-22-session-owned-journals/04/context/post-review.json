@@ -1,0 +1,133 @@
+{
+  "schema": "egm-review-integrity-v1",
+  "checkedAt": "2026-11-23T10:34:57.277Z",
+  "headBefore": "c84b4a7d4062eb077d46ec01c842b8b14a9b1706",
+  "headAfter": "c84b4a7d4062eb077d46ec01c842b8b14a9b1706",
+  "targetSha256": "6600033b3b6e6afd3ff858be0d155e9df7b6366e04d6ac9139326a40c8486e55",
+  "frozenSnapshotSha256": "6600033b3b6e6afd3ff858be0d155e9df7b6366e04d6ac9139326a40c8486e55",
+  "outsideFiles": 2114,
+  "outsideSha256Before": "384d315693d7bb6777516beb308ffb7de8a372f3a5877c6024841c56caa525c8",
+  "outsideSha256After": "384d315693d7bb6777516beb308ffb7de8a372f3a5877c6024841c56caa525c8",
+  "changed": [],
+  "removed": [],
+  "added": [],
+  "issues": [
+    {
+      "number": 231,
+      "state": "open",
+      "labels": ["enhancement", "needs-decision"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 232,
+      "state": "open",
+      "labels": ["enhancement", "needs-decision"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 233,
+      "state": "open",
+      "labels": ["enhancement", "needs-decision"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 234,
+      "state": "open",
+      "labels": ["docs", "needs-decision"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 235,
+      "state": "open",
+      "labels": ["docs", "ready"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 236,
+      "state": "open",
+      "labels": ["enhancement", "needs-decision"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 237,
+      "state": "open",
+      "labels": ["enhancement", "needs-decision"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    },
+    {
+      "number": 238,
+      "state": "open",
+      "labels": ["docs", "ready"],
+      "stateUnchanged": true,
+      "labelsUnchanged": true,
+      "bodyUnchanged": true,
+      "titleUnchanged": true
+    }
+  ],
+  "fullGate": {
+    "exit": 1,
+    "formattedFiles": 1587,
+    "lintTypeFiles": 1380,
+    "knipConfigurationHints": 1,
+    "linkViolations": 891,
+    "worktreeLinkViolations": 891,
+    "testsBuildReached": false
+  },
+  "postReviewStatus": " M docs/designs/2026-11-22-session-owned-journals.md\n M docs/designs/SITEMAP.md\n?? daily-brief-2026-11-23.md\n?? docs/designs/reviews/2026-11-22-session-owned-journals/03/\n?? docs/designs/reviews/2026-11-22-session-owned-journals/04/\n",
+  "finalArtifactCheckAt": "2026-11-23T10:37:42.452Z",
+  "reportHashes": {
+    "intake.md": "c1f95c8e388270ad69a105ce8b8f8f077a4f69fc71c336e61ea9a4e667476ff5",
+    "zoom_out_report.md": "9b28a8af85cfa2ca22f875763675e4575a79d6e520ccb6481c9a5bb769e462f3",
+    "comprehension_report.md": "b8b7a8b3f49aa8a659e6332cb8e51bd4ae579eac48e4bf0bd396ddc3f62c482b",
+    "critic_report.md": "00a1bf282863763ef281b4680b796b55e63553bb4098f8ece07c6f4460f202ed",
+    "intermediate_zoom_out_report.md": "38f08b928ea524102d44c23913bc1cf6f903ffcec021843ed54cf3748fdca9a8",
+    "implementation_readiness_report.md": "c8dd4158a2b691884658ca68d8ed4e41739a6d2dfbae791c05f6def1b3f06a8c",
+    "consolidated_review_report.md": "2a3123effe52c815ac6e04732d70acaa4a5fffc9c0f6edbe26b5956035055469",
+    "resolution.md": "3f74886e805939289d107abde34b4b9f62861aae5b0edce43db1d0eced8f6b3c"
+  },
+  "contextHashes": {
+    "frozen-inputs.json": "9fe1c7bbd767330e8d0e4ccbfb6b366bb51f5d98d7b0de6d453e529600410ac9",
+    "issues-231-238.json": "fdfd7be404812438dbbb439f706d76fcacdebe7aaa56bf3217bf6155a17eaa92",
+    "target.md.txt": "6600033b3b6e6afd3ff858be0d155e9df7b6366e04d6ac9139326a40c8486e55",
+    "verify.log": "6e057ec03dfc27befebfb6b83c22d70c9c3b50242813ab2d2a29d8f8c407d361"
+  },
+  "finalFocused": {
+    "explicitMarkdownSources": 9,
+    "explicitLinkViolations": 0,
+    "primaryCheckoutSources": 255,
+    "primaryLinkViolations": 0,
+    "docsIndex": "pass",
+    "designs": "pass",
+    "diffCheck": "pass"
+  },
+  "statusUnchanged": true,
+  "approvalAmendment": {
+    "at": "2026-11-23T10:47:15.012Z",
+    "designSha256": "9b8b8e3eb38e855db99300474470687d1b658c7a2cdc296b8785904383202a48",
+    "resolutionSha256BeforeApproval": "3f74886e805939289d107abde34b4b9f62861aae5b0edce43db1d0eced8f6b3c",
+    "resolutionSha256AfterApproval": "6dacc65651db8bb71bb478993c4559d535983becdf25c5e1741cf9dee196e78b",
+    "reviewEvidenceCommit": "5d1dde6738367f01f71d953549549597fd8bb645",
+    "retention": "cycles 01-03 and raw 04 reports removed from the tree after the evidence commit; retained set is intake.md, consolidated_review_report.md, resolution.md plus context evidence"
+  }
+}

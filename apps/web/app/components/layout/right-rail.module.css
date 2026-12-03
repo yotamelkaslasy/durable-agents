@@ -1,0 +1,146 @@
+/* The right column is a column of the page, never a card: it paints the page
+   ground, sets the content type, and draws no border and no shadow. Its host
+   grid track decides whether the conversation makes room. Ported from the
+   reference sheet's panel rule (`right-rail.module.css:4-59` at the pinned
+   revision). */
+.panel {
+  position: absolute;
+  /* The center inset card's own 8px block gutter, so the rail sits in the same
+     band and reads as its sibling card. */
+  inset-block: var(--da-space-8);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  /* Rounded on the conversation side only: the right edge stays flush with the
+     frame, the way the center card's inner corners face the gutter. */
+  border-radius: var(--da-radius-xl) 0 0 var(--da-radius-xl);
+  /* The frame's inline style publishes the resolved track; this is the local's
+     own declaration so the sheet never reads an undeclared name. */
+  --da-rail-width: 420px;
+  width: var(--da-rail-width);
+  min-width: 0;
+  /* The panel clips its own occupants so the rounded conversation-side corners
+     are not painted square by a scrolling body. */
+  overflow: hidden;
+  color: var(--da-foreground);
+  background: var(--da-background);
+}
+
+/* A closed rail paints nothing and takes no pointer events. */
+.panel:not([data-sidebar-right-open]) {
+  pointer-events: none;
+}
+
+/* The tab strip's band. The reference's strip is the docking kit's 28px control
+   row; this rail has one fixed tab (Changes), so the band is the reference's 48px
+   header with the chips centred in it. The end padding reserves the close
+   control's box: 28px wide, 2px in from the panel's corner. */
+.header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--da-space-48);
+  padding-inline: var(--da-space-8) var(--da-space-40);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  min-width: 0;
+  /* A strip narrower than its chips scrolls them; it never wraps into a second
+     row and never pushes the close control. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* The chip: a 28px tab, ported from the docking kit's chip metrics
+   (`dockkit.module.css` `.tab`): bare text, accent hover, and the filled
+   `markdown-tag` fill for the selected one. */
+.tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--da-space-10);
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-sm);
+  line-height: 1;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--da-accent);
+}
+
+.tabActive {
+  color: var(--da-foreground);
+  background: var(--da-markdown-tag);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 2px;
+}
+
+/* The reference's close control: a 28px box in the panel's top-right corner,
+   2px in, carrying the `›` glyph. */
+.closeButton {
+  position: absolute;
+  top: var(--da-space-2);
+  right: var(--da-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--da-foreground-soft);
+  background: none;
+  border: none;
+  border-radius: var(--da-radius-sm);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  color: var(--da-foreground);
+  background: var(--da-accent);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 2px;
+}
+
+/* The tab's own scrollport: the panel is full-height and the body takes the
+   remaining rows, so a long changes list scrolls inside the tab. */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* The bodies are sections that size to their content; the body is what scrolls. */
+.tabBody {
+  flex: none;
+}
+
+/* A tab whose session has no data yet says so; the panel is a surface, not a
+   popover that can simply not open. */
+.state {
+  margin: 0;
+  padding: var(--da-space-12);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}

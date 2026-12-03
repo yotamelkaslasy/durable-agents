@@ -1,0 +1,317 @@
+#!/usr/bin/env bash
+# gitea-auth — provision, store, verify and remove the local Gitea token.
+#
+# The token is stored in ~/.config/gitea-local/token (mode 600) and is never
+# printed. `provision` generates it through the running Gitea container's admin
+# CLI, so no password and no browser round-trip is needed.
+
+set -euo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=_common.sh
+source "$SCRIPT_DIR/_common.sh"
+
+usage() {
+  cat <<'EOF'
+gitea-auth — manage the local Gitea API token used by this skill
+
+Usage: gitea-auth <command> [options]
+
+  check                 Verify the stored token against /api/v1/user
+  provision             Create a token through the Gitea container's admin CLI
+                        and store it in ~/.config/gitea-local/token (mode 600)
+      --name NAME       Token name (default: durable-agents-gitea-local)
+      --user USER       Gitea username (default: yotam)
+      --scopes SCOPES   Token scopes (default: all); comma-separated, e.g.
+                        read:repository,write:issue
+      --container NAME  Override the Gitea container name
+  save                  Read a token from stdin (or a hidden prompt) and store it
+  show                  Print the config paths and whether a token is present
+  remove [--yes]        Delete the local token file (does NOT revoke it server-side)
+  guide                 Print the token-creation and scope guidance
+
+Environment:
+  GITEA_URL, GITEA_CONFIG_DIR, GITEA_TOKEN (overrides the stored token)
+EOF
+}
+
+config_url() {
+  local url=""
+  [[ -r $GITEA_CONFIG_DIR/url ]] && { read -r url <"$GITEA_CONFIG_DIR/url" || true; }
+  printf '%s' "${url:-}"
+}
+
+store_token() {
+  local token=$1 url=$2
+  mkdir -p "$GITEA_CONFIG_DIR" 2>/dev/null || true
+  chmod 700 "$GITEA_CONFIG_DIR" 2>/dev/null || true
+  umask 077
+  local tmp_token tmp_url
+  tmp_token=$(mktemp "$GITEA_CONFIG_DIR/.token.XXXXXX" 2>/dev/null) ||
+    gitea_die "cannot write under $GITEA_CONFIG_DIR (permission or restricted sandbox); run this in your own terminal or use GITEA_TOKEN"
+  tmp_url=$(mktemp "$GITEA_CONFIG_DIR/.url.XXXXXX" 2>/dev/null) ||
+    { rm -f "$tmp_token"; gitea_die "cannot write under $GITEA_CONFIG_DIR"; }
+  printf '%s\n' "$token" >"$tmp_token"
+  printf '%s\n' "$url" >"$tmp_url"
+  chmod 600 "$tmp_token" "$tmp_url"
+  mv -f "$tmp_token" "$GITEA_CONFIG_DIR/token"
+  mv -f "$tmp_url" "$GITEA_CONFIG_DIR/url"
+}
+
+verify_token() { # token -> prints user JSON, exits non-zero on failure
+  local token=$1 url=$2 code body
+  body=$(mktemp)
+  code=$(curl -sS -m 10 -o "$body" -w '%{http_code}' \
+    -H "Authorization: token $token" -H "Accept: application/json" \
+    "$url/api/v1/user") || {
+    rm -f "$body"
+    gitea_die "cannot reach $url"
+  }
+  if [[ $code != 200 ]]; then
+    rm -f "$body"
+    gitea_die "token rejected by $url (HTTP $code)"
+  fi
+  cat "$body"
+  rm -f "$body"
+}
+
+read_token_interactive() {
+  local token=""
+  if [[ ! -t 0 ]]; then
+    token=$(cat)
+  else
+    printf 'Gitea token: ' >&2
+    IFS= read -rs token
+    printf '\n' >&2
+  fi
+  token="${token//[[:space:]]/}"
+  printf '%s' "$token"
+}
+
+cmd_check() {
+  local url token path mode user
+  url=$(gitea_url)
+  token=$(gitea_token)
+  path=$(gitea_token_file)
+  if [[ -r $path ]]; then
+    mode=$(stat -c '%a' "$path")
+    printf 'token file: %s (mode %s)\n' "$path" "$mode"
+    if [[ $mode != 600 && $mode != 400 ]]; then
+      gitea_note "warning: token file mode is $mode; run: chmod 600 $path"
+    fi
+  else
+    printf 'token file: not used (GITEA_TOKEN or keyring)\n'
+  fi
+  user=$(gitea_api GET /user)
+  printf 'url:        %s\n' "$url"
+  printf 'user:       %s (id %s, admin=%s)\n' \
+    "$(printf '%s' "$user" | jq -r '.login')" \
+    "$(printf '%s' "$user" | jq -r '.id')" \
+    "$(printf '%s' "$user" | jq -r '.is_admin')"
+  [[ $(gitea_http_code GET /admin/actions/runners) == 200 ]] \
+    && printf 'admin API:  reachable\n' \
+    || printf 'admin API:  not reachable (token lacks admin scope)\n'
+}
+
+find_gitea_container() {
+  local override=${1:-} c
+  if [[ -n $override ]]; then
+    gitea_container "$override" || gitea_die "container '$override' is not running"
+    return 0
+  fi
+  if c=$(gitea_container gitea_gitea_1 gitea_gitea); then
+    printf '%s' "$c"
+    return 0
+  fi
+  c=$(gitea_podman ps --format '{{.Names}}\t{{.Image}}' 2>/dev/null |
+    awk -F'\t' 'tolower($2) ~ /(^|\/)gitea:(latest|[0-9])/ && tolower($1) !~ /runner|db/ {print $1; exit}')
+  [[ -n $c ]] || gitea_die "no running Gitea container found; start the stack with gitea-stack up"
+  printf '%s' "$c"
+}
+
+cmd_provision() {
+  local name=durable-agents-gitea-local user=yotam scopes=all container=""
+  while (($#)); do
+    case $1 in
+      --name) name=${2:?--name needs a value}; shift 2 ;;
+      --user) user=${2:?--user needs a value}; shift 2 ;;
+      --scopes) scopes=${2:?--scopes needs a value}; shift 2 ;;
+      --container) container=${2:?--container needs a value}; shift 2 ;;
+      *) gitea_die "unknown provision option: $1" ;;
+    esac
+  done
+
+  local url container_name token user_json last8 count
+  url=$(gitea_url)
+  container_name=$(find_gitea_container "$container")
+  if [[ -r $GITEA_CONFIG_DIR/token ]]; then
+    gitea_note "note: a local token already exists at $GITEA_CONFIG_DIR/token; it will be replaced."
+    gitea_note "      the old token stays valid in Gitea until you delete it in Settings -> Applications."
+  fi
+
+  # Never create a server-side token that cannot be stored locally.
+  mkdir -p "$GITEA_CONFIG_DIR" 2>/dev/null || true
+  local probe
+  probe=$(mktemp "$GITEA_CONFIG_DIR/.probe.XXXXXX" 2>/dev/null) ||
+    gitea_die "cannot write to $GITEA_CONFIG_DIR (permissions or restricted sandbox); run provision in your own terminal"
+  rm -f "$probe"
+
+  if ! token=$(gitea_podman exec -u git "$container_name" \
+    gitea admin user generate-access-token \
+    --username "$user" --token-name "$name" --scopes "$scopes" --raw); then
+    gitea_die "could not create token '$name'. Gitea 28 enforces unique token names: delete the old one in Settings -> Applications, or pass a different --name."
+  fi
+  token="${token//[[:space:]]/}"
+  [[ $token =~ ^[0-9a-f]{40}$ ]] || gitea_die "token generation returned an unexpected value (no token stored)"
+
+  user_json=$(verify_token "$token" "$url")
+  store_token "$token" "$url"
+  last8="${token: -8}"
+
+  printf 'created token: %s (scope=%s, user=%s, last8=%s)\n' "$name" "$scopes" "$user" "$last8"
+  printf 'stored:        %s (mode %s)\n' "$GITEA_CONFIG_DIR/token" "$(stat -c '%a' "$GITEA_CONFIG_DIR/token")"
+  printf 'verified:      %s (admin=%s)\n' \
+    "$(printf '%s' "$user_json" | jq -r '.login')" \
+    "$(printf '%s' "$user_json" | jq -r '.is_admin')"
+}
+
+cmd_save() {
+  local url token user_json
+  url=$(gitea_url)
+  token=$(read_token_interactive)
+  [[ -n $token ]] || gitea_die "no token provided"
+  user_json=$(verify_token "$token" "$url")
+  store_token "$token" "$url"
+  printf 'stored %s (mode %s); verified as %s\n' \
+    "$GITEA_CONFIG_DIR/token" "$(stat -c '%a' "$GITEA_CONFIG_DIR/token")" \
+    "$(printf '%s' "$user_json" | jq -r '.login')"
+}
+
+cmd_show() {
+  local mode
+  printf 'config dir: %s\n' "$GITEA_CONFIG_DIR"
+  printf 'url:        %s\n' "$(config_url || true)"
+  if [[ -r $GITEA_CONFIG_DIR/token ]]; then
+    mode=$(stat -c '%a' "$GITEA_CONFIG_DIR/token")
+    printf 'token:      present (%s, mode %s, last8 %s)\n' \
+      "$GITEA_CONFIG_DIR/token" "$mode" "$(tail -c 8 "$GITEA_CONFIG_DIR/token")"
+  else
+    printf 'token:      absent\n'
+  fi
+  if [[ -n ${GITEA_TOKEN:-} ]]; then
+    printf 'override:   GITEA_TOKEN is set and takes precedence over the file\n'
+  fi
+}
+
+cmd_remove() {
+  local yes=0
+  while (($#)); do
+    case $1 in
+      --yes | -y) yes=1; shift ;;
+      *) gitea_die "unknown remove option: $1" ;;
+    esac
+  done
+  if [[ ! -e $GITEA_CONFIG_DIR/token ]]; then
+    printf 'no stored token at %s\n' "$GITEA_CONFIG_DIR/token"
+    return 0
+  fi
+  if ((!yes)); then
+    if [[ -t 0 ]]; then
+      local answer
+      printf 'Delete %s? [y/N] ' "$GITEA_CONFIG_DIR/token" >&2
+      read -r answer
+      [[ $answer == [yY]* ]] || gitea_die "aborted"
+    else
+      gitea_die "refusing to delete without --yes"
+    fi
+  fi
+  rm -f "$GITEA_CONFIG_DIR/token"
+  printf 'deleted local token; revoke it in Gitea (Settings -> Applications) if it is no longer needed\n'
+}
+
+cmd_guide() {
+  cat <<EOF
+Create a long-lived token for this skill
+========================================
+
+Gitea 28.x access tokens have no expiry field: a token stays valid until it is
+deleted. Treat it like a password.
+
+Option A (recommended) — no browser, generated inside the container:
+
+  $(printf '%q' "$SCRIPT_DIR/gitea-auth") provision
+
+  This creates a token named durable-agents-gitea-local for user yotam with scope "all"
+  and stores it at $GITEA_CONFIG_DIR/token (mode 600). The raw value is never
+  printed. Override with --name, --user, --scopes.
+
+Option B — through the web UI:
+
+  1. Open $(gitea_url)/user/settings/applications
+  2. Manage Access Tokens -> Generate New Token
+  3. Name it e.g. "agent-skill"; under Select permissions choose
+     "all" (or the granular set below); there is no expiry to set.
+  4. Copy the token once (it cannot be shown again), then run:
+       $(printf '%q' "$SCRIPT_DIR/gitea-auth") save
+     and paste it at the hidden prompt (or pipe it on stdin).
+
+Scopes
+------
+  all                                   everything, including admin endpoints
+                                        (runner admin, health, this homelab)
+  read:repository,write:repository      repo contents, PRs, Actions runs
+  read:issue,write:issue                issues and PR comments
+  read:user,write:user                  own profile, tokens, keys, gpg
+  read:organization,write:organization  orgs, teams, org runners/secrets
+  read:package,write:package            package registry
+  read:notification,write:notification  notification threads
+  activitypub, misc, admin              see API docs; rarely needed alone
+
+Package registry / CI publishing PAT
+-------------------------------------
+The Actions job token (GITEA_TOKEN) cannot publish packages. For npm/generic/OCI
+publishing, create a separate scoped PAT and store it as an Actions secret:
+
+  UI: $(gitea_url)/user/settings/applications
+      Generate New Token -> permissions "write:package" -> copy once.
+
+  CLI (generates the PAT and stores it as the org secret without printing it;
+  run it in your own terminal):
+
+    podman exec -u git gitea_gitea_1 gitea admin user generate-access-token \\
+      --username yotam --token-name packages-ci --scopes write:package --raw |
+      $(printf '%q' "$SCRIPT_DIR/gitea") secret set PACKAGES_TOKEN \\
+        --scope org --org yotamelkaslasy
+
+  Token names are unique per user in Gitea 28. To rotate, delete the old token
+  first (Settings -> Applications) or generate under a new --token-name.
+  Do NOT use "provision" for this: it replaces the skill's main token. Recipes for
+  generic/npm/container publishing are in reference/actions.md.
+
+Storage and override
+--------------------
+  File:      $GITEA_CONFIG_DIR/token (mode 600, never commit it)
+  Env:       GITEA_TOKEN=... overrides the file
+  Keyring:   secret-tool lookup service gitea-local username yotam
+
+Revoke / rotate
+---------------
+  UI:   Settings -> Applications -> delete the token
+  CLI:  re-run "provision" (creates a new token; delete the old one in the UI)
+  The local file can be removed with: gitea-auth remove --yes
+
+Verify at any time with: gitea doctor   (or gitea-auth check)
+EOF
+}
+
+cmd=${1:-check}
+if (($# > 0)); then shift; fi
+case $cmd in
+  help | -h | --help) usage ;;
+  check) cmd_check ;;
+  provision) cmd_provision "$@" ;;
+  save) cmd_save ;;
+  show) cmd_show ;;
+  remove) cmd_remove "$@" ;;
+  guide) cmd_guide ;;
+  *) gitea_die "unknown command '$cmd' (check|provision|save|show|remove|guide)" ;;
+esac

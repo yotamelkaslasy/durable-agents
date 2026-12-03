@@ -1,0 +1,45 @@
+.root {
+  position: relative;
+}
+
+.viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  outline: none;
+  transition:
+    color var(--da-transition-duration) var(--da-ease-in-out),
+    box-shadow var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.viewport:focus-visible {
+  outline: 1px solid var(--da-ring);
+}
+
+.scrollbar {
+  display: flex;
+  touch-action: none;
+  padding: 1px;
+  user-select: none;
+  transition: background-color var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.scrollbar[data-horizontal] {
+  height: 0.625rem;
+  flex-direction: column;
+  border-top: 1px solid transparent;
+}
+
+.scrollbar[data-vertical] {
+  height: 100%;
+  width: 0.625rem;
+  border-left: 1px solid transparent;
+}
+
+.thumb {
+  position: relative;
+  flex: 1;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-border);
+}

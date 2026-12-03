@@ -1,0 +1,15 @@
+# The issue chooser. Blank issues are off so every report names an area and a version; the contact
+# links point at the two documents a reporter should read first.
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation index
+    url: https://github.com/yotamelkaslasy/durable-agents/blob/main/docs/README.md
+    about: Architecture, reference, and the design record before you file an issue.
+  - name: Design process
+    url: https://github.com/yotamelkaslasy/durable-agents/blob/main/docs/designs/README.md
+    about: A non-trivial change starts as a design under docs/designs, not as an unprepped issue.
+  - name: Security report
+    url: https://github.com/yotamelkaslasy/durable-agents/security/advisories/new
+    about: Report a vulnerability privately instead of opening a public issue.

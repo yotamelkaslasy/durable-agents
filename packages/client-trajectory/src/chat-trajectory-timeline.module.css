@@ -1,0 +1,359 @@
+/* The lane chart, ported from the reference snapshot's TrajectoryTimeline sheet: a fixed
+   50px plot of three lanes, the drag/pan overlays and the
+   hover card. The renderer writes the geometry variables inline; this sheet declares their
+   defaults, so a mark that never got a write still lands inside the plot. */
+.timeline {
+  position: relative;
+  flex: none;
+  border-bottom: var(--da-hairline) solid var(--da-border);
+  background: var(--da-card);
+  user-select: none;
+  --da-timeline-lane-top: 7px;
+  --da-timeline-lane-pitch: 14px;
+  --da-timeline-lane-height: 8px;
+  --da-timeline-marker-width: 8px;
+  --da-timeline-domain-left: 0%;
+  --da-timeline-domain-width: 100%;
+  --da-timeline-mark-left: 0%;
+  --da-timeline-mark-width: 0%;
+  --da-timeline-mark-gap: 0px;
+  --da-timeline-mark-lane: 0;
+  --da-timeline-assistant-ttft: 0%;
+  --da-timeline-turn-left: 0%;
+  --da-timeline-selection-left: 0%;
+  --da-timeline-selection-width: 0%;
+  --da-timeline-hover-left: 0%;
+}
+
+.plot {
+  display: grid;
+  height: 50px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--da-background);
+}
+
+.labels {
+  position: relative;
+  border-right: var(--da-hairline) solid var(--da-border);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  line-height: 1;
+}
+
+.labels span {
+  position: absolute;
+  right: var(--da-space-4);
+  display: flex;
+  height: var(--da-timeline-lane-height);
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.labels span:nth-child(1) {
+  top: calc(var(--da-timeline-lane-top) + var(--da-timeline-lane-pitch) * 0);
+}
+
+.labels span:nth-child(2) {
+  top: calc(var(--da-timeline-lane-top) + var(--da-timeline-lane-pitch) * 1);
+}
+
+.labels span:nth-child(3) {
+  top: calc(var(--da-timeline-lane-top) + var(--da-timeline-lane-pitch) * 2);
+}
+
+.track {
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.track:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+.track[data-panning="true"] {
+  cursor: grabbing;
+}
+
+/* Upstream's earlier-history truncation control: a "…" at the left edge of the plot, with the
+   plot's own background fading over its first pixels (`TrajectoryTimeline.module.css`
+   `.earlierHistory`). It is drawn only while the loaded window still reaches the start. */
+.earlierHistory {
+  position: absolute;
+  z-index: var(--da-z-sticky);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: 28px;
+  align-items: center;
+  justify-content: flex-start;
+  appearance: none;
+  box-sizing: border-box;
+  padding-left: var(--da-space-2);
+  border: 0;
+  outline: none;
+  background: linear-gradient(
+    to right,
+    var(--da-background) 0,
+    var(--da-background) 38%,
+    transparent 100%
+  );
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  line-height: 1;
+  opacity: 0.72;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .earlierHistory:hover {
+    opacity: 1;
+  }
+}
+
+.earlierHistory[aria-disabled="true"] {
+  cursor: default;
+}
+
+.earlierHistory:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--da-focus-ring-color, var(--da-state-business-primary));
+}
+
+.lanes {
+  position: absolute;
+  z-index: var(--da-z-local);
+  top: var(--da-timeline-lane-top);
+  bottom: var(--da-timeline-lane-top);
+  left: var(--da-timeline-domain-left);
+  width: var(--da-timeline-domain-width);
+}
+
+.turnBoundaries {
+  position: absolute;
+  z-index: var(--da-z-local-raised);
+  top: 0;
+  bottom: 0;
+  left: var(--da-timeline-domain-left);
+  width: var(--da-timeline-domain-width);
+  pointer-events: none;
+}
+
+.turnBoundary {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--da-timeline-turn-left);
+  width: var(--da-hairline);
+  background: var(--da-border);
+}
+
+.mark {
+  position: absolute;
+  top: calc(var(--da-timeline-mark-lane) * var(--da-timeline-lane-pitch));
+  left: calc(var(--da-timeline-mark-left) + var(--da-timeline-mark-gap));
+  width: max(
+    2px,
+    calc(var(--da-timeline-mark-width) - var(--da-timeline-mark-gap) - var(--da-timeline-mark-gap))
+  );
+  height: var(--da-timeline-lane-height);
+  min-width: 2px;
+  /* Upstream's square-shouldered mark (`TrajectoryTimeline.module.css` `.span`: 1px). The
+     theme's `--da-radius-xs` is 4px, half this 8px lane height, so it rounds the block
+     into a pill — the "round step" upstream never draws. */
+  border-radius: 1px;
+  background: var(--trajectory-kind-color, var(--da-state-idle-primary));
+  opacity: 0.78;
+}
+
+/* Upstream's canvas draws the model and tool spans at full opacity and dims the rest
+   (`TrajectoryTimeline.module.css`: base `.span` opacity 0.78; message/tool/subtool 1). */
+.mark[data-timeline-kind="message"],
+.mark[data-timeline-kind="tool"],
+.mark[data-timeline-kind="subtool"] {
+  opacity: 1;
+}
+
+/* Upstream splits an assistant span at the request's first content event: the TTFT part is
+   the decoding colour mixed back toward the plot background, and the span's gradient
+   carries the boundary (`TrajectoryTimeline.module.css` `data-assistant-timing`).
+   The decoding colour is the kind palette's own assistant violet. */
+.mark[data-timeline-kind="message"] {
+  --da-timeline-assistant-decoding: var(--trajectory-kind-color, var(--da-state-idle-primary));
+  --da-timeline-assistant-ttft-color: color-mix(
+    in srgb,
+    var(--da-timeline-assistant-decoding) 54%,
+    var(--da-background)
+  );
+}
+
+.mark[data-timeline-kind="message"][data-assistant-timing="true"] {
+  background: linear-gradient(
+    to right,
+    var(--da-timeline-assistant-ttft-color) 0,
+    var(--da-timeline-assistant-ttft-color) var(--da-timeline-assistant-ttft),
+    var(--da-timeline-assistant-decoding) var(--da-timeline-assistant-ttft),
+    var(--da-timeline-assistant-decoding) 100%
+  );
+}
+
+/* A failed record's span is the error colour whatever its kind (`TrajectoryTimeline.module.css`
+   `.span[data-error='true']`). The repo's error token is `--da-destructive`. */
+.mark[data-error="true"] {
+  background: var(--da-destructive);
+}
+
+/* The time mode's hint promises equal-width blocks and its spans have no width of their own:
+   give them one, so the drawn block is the block that was promised rather than whatever
+   `min-width` happened to leave visible. */
+.mark[data-equal-duration="true"] {
+  width: var(--da-timeline-marker-width);
+  min-width: var(--da-timeline-marker-width);
+}
+
+/* Upstream's two independent dims: a range that excludes the record, and a search that does not
+   match it. The narrower search dim comes last so a non-match never reads as a selection. */
+.mark[data-selected="false"] {
+  opacity: 0.2;
+}
+
+.mark[data-search-match="false"] {
+  opacity: 0.14;
+}
+
+.mark[data-current="true"],
+.mark[data-hovered="true"] {
+  z-index: var(--da-z-local-raised);
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--da-card),
+    0 0 0 2px var(--da-state-business-primary);
+}
+
+.selection {
+  position: absolute;
+  z-index: var(--da-z-behind);
+  top: 0;
+  bottom: 0;
+  left: var(--da-timeline-selection-left);
+  width: var(--da-timeline-selection-width);
+  min-width: 1px;
+  background: color-mix(in srgb, var(--da-state-business-primary) 12%, transparent);
+  box-shadow:
+    -100vw 0 0 100vw color-mix(in srgb, var(--da-background) 58%, transparent),
+    100vw 0 0 100vw color-mix(in srgb, var(--da-background) 58%, transparent);
+  pointer-events: none;
+}
+
+.selection[data-drafting="true"] {
+  background: color-mix(in srgb, var(--da-state-business-primary) 18%, transparent);
+}
+
+.selectionEdges {
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  bottom: 0;
+  left: var(--da-timeline-selection-left);
+  width: var(--da-timeline-selection-width);
+  min-width: 1px;
+  pointer-events: none;
+}
+
+.selectionEdges::before,
+.selectionEdges::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--da-state-business-primary);
+  content: "";
+}
+
+.selectionEdges::before {
+  left: 0;
+}
+
+.selectionEdges::after {
+  right: 0;
+}
+
+.selectionEdges[data-drafting="true"]::before,
+.selectionEdges[data-drafting="true"]::after {
+  width: 2px;
+}
+
+.hoverLine {
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  bottom: 0;
+  left: clamp(0px, calc(var(--da-timeline-hover-left) - 1px), calc(100% - 2px));
+  width: 2px;
+  background: var(--da-state-business-primary);
+  pointer-events: none;
+}
+
+.empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  white-space: nowrap;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: var(--da-z-tooltip);
+  top: calc(100% + var(--da-space-4));
+  /* The card's centre inside the section, in px: the component clamps it to the pane
+     after measuring the card (`--da-timeline-tooltip-left`) so the pane's overflow clip
+     cannot cut it at the plot's ends. The fallback is the pre-measure frame, which never
+     paints — a layout effect writes the value before the browser does. */
+  left: var(--da-timeline-tooltip-left, 0px);
+  display: flex;
+  max-width: min(360px, 100%);
+  flex-direction: column;
+  gap: var(--da-space-2);
+  transform: translateX(-50%);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-md);
+  background: var(--da-background);
+  padding: var(--da-space-6) var(--da-space-8);
+  box-shadow: var(--da-elevation-soft);
+  pointer-events: none;
+}
+
+.tooltipHeading {
+  margin: 0;
+  color: var(--da-foreground);
+  font-size: var(--da-text-2xs);
+  font-weight: 600;
+}
+
+.tooltipLine {
+  overflow: hidden;
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  text-overflow: ellipsis;
+  white-space: pre-wrap;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--da-space-2) var(--da-space-8);
+  border-top: var(--da-hairline) solid var(--da-border);
+  background: var(--da-card);
+  padding: var(--da-space-4) var(--da-space-12);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+}

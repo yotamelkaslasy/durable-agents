@@ -1,0 +1,403 @@
+/**
+ * @durable-agents/ui-theme — the one token sheet.
+ *
+ * Tier 1 (`--da-static-*`) is the raw palette, declared once per flavor by the
+ * generated `themes/catppuccin.css`. Tier 2 (`--da-*`) is the semantic alias a
+ * feature consumes: the aliases here are `var()` references and resolve late, so
+ * a flavor repaints every one of them with no alias edit. This sheet keeps only
+ * what no flavor owns — the twelve base statics (geometry, the unflavored shadow
+ * recipes, the glass literals, the per-element elevation ladder) and the
+ * mode-independent ladders.
+ *
+ * Literal colours belong on a `--da-static-*` declaration, in this file or in the
+ * generated layer; `theme-contract.test.ts` enforces it.
+ */
+
+:root {
+  /* Native chrome (scrollbars, form controls, selection) follows this, not the
+     OS. One declaration per mode: both flavor blocks select on the same mode
+     attribute, so these two cover every reachable state. */
+  color-scheme: light;
+
+  /* ── base constants: the twelve statics no flavor repaints ─────────────
+     The Catppuccin layer redefines tier 1 for its flavors only, so these
+     fall through to this sheet in every state — geometry (the radius base),
+     the dc-only shadow recipes, upstream glass literals, and the per-element
+     elevation ladder on `body, body *` below. The shadow and glass recipes
+     are mode-dependent and the dark block restates them; the rest are
+     declared once, here. */
+  /* The 0.75rem base aligns the low radius steps with upstream's ladder
+     (4/8/12/16/20 at xs/sm/lg/xl/4xl): `--da-radius-lg` is upstream's radius-md
+     (12px, the session-row radius of plan 03 section 4.2). */
+  --da-static-radius: 0.75rem;
+
+  /* The thinnest line a display can draw: one physical pixel, not one CSS
+     pixel. `--da-dpr` is the unitless device-pixel ratio the shell paints on
+     <html> (1 here, so the SSR frame draws a 1px hairline and hydration
+     repaints it at the true ratio). Consumers read only `--da-hairline`,
+     never a literal `0.5px`. Geometry, so like `--da-static-radius` it is
+     declared once and never restated for dark. */
+  --da-dpr: 1;
+  --da-hairline: calc(1px / var(--da-dpr));
+  /* A shadow is mode-dependent: on a dark surface a light-tinted shadow reads
+     as a glow, which is why the app's `color-mix(foreground …)` shadows were
+     wrong in dark mode. Raw values, so dark restates them. */
+  --da-static-shadow-sm: 0 1px 2px 0 oklch(0.155 0.01 265 / 6%);
+  --da-static-shadow-md: 0 4px 6px -1px oklch(0.155 0.01 265 / 10%);
+  --da-static-shadow-lg: 0 12px 32px 0 oklch(0.155 0.01 265 / 8%);
+  --da-static-shadow-panel: 0 8px 24px -2px oklch(0.155 0.01 265 / 10%);
+  --da-static-glass-edge: inset 0 1px 0 #ffffff6b;
+  --da-static-glass-conversation-shadow: 0 0 1px rgba(0, 0, 0, 0.4);
+  --da-static-glass-drop: 0 10px 32px rgba(0, 0, 0, 0.076);
+
+  /* ── the stacking order (CSS-2) ───────────────────────────────────────
+     Every sheet resolves its layer from this ladder and never declares a raw
+     number; the order is stated once in README.md and pinned by
+     z-ladder.test.ts. The rungs below `surface` are local stacking inside a
+     component; the page tiers start at `surface`. */
+  --da-z-behind: -1;
+  --da-z-local: 0;
+  --da-z-local-raised: 1;
+  --da-z-local-top: 2;
+  --da-z-sticky: 6;
+  --da-z-edge: 8;
+  --da-z-surface: 10;
+  --da-z-surface-raised: 12;
+  --da-z-panel: 20;
+  --da-z-header: 40;
+  --da-z-overlay: 50;
+  --da-z-popover: 55;
+  --da-z-float: 60;
+  --da-z-menu: 70;
+  --da-z-tooltip: 80;
+  --da-z-toast: 90;
+
+  /* ── tier 2: semantic aliases (features read only these) ─────────── */
+  --da-background: var(--da-static-background);
+  --da-foreground: var(--da-static-foreground);
+  --da-foreground-soft: var(--da-static-foreground-soft);
+  --da-foreground-faint: var(--da-static-foreground-faint);
+  --da-card: var(--da-static-card);
+  --da-card-foreground: var(--da-static-card-foreground);
+  --da-popover: var(--da-static-popover);
+  --da-popover-foreground: var(--da-static-popover-foreground);
+  /* Upstream's hover card is opaque — it declares its own fill
+     (ui-primitives/src/HoverCard.module.css:10); dc rides the card static so
+     both flavors resolve it. */
+  --da-hovercard-bg: var(--da-static-card);
+  --da-surface-1: var(--da-static-surface-1);
+  --da-code-bg: var(--da-static-code-bg);
+  --da-code-fg: var(--da-static-code-fg);
+  --da-primary: var(--da-static-primary);
+  --da-primary-foreground: var(--da-static-primary-foreground);
+  --da-secondary: var(--da-static-secondary);
+  --da-secondary-foreground: var(--da-static-secondary-foreground);
+  --da-muted: var(--da-static-muted);
+  --da-muted-foreground: var(--da-static-muted-foreground);
+  --da-accent: var(--da-static-accent);
+  --da-accent-foreground: var(--da-static-accent-foreground);
+  --da-destructive: var(--da-static-destructive);
+  --da-destructive-foreground: var(--da-static-destructive-foreground);
+  --da-success: var(--da-static-success);
+  --da-warning: var(--da-static-warning);
+  --da-warning-soft: var(--da-static-warning-soft);
+  --da-warning-border: var(--da-static-warning-border);
+  --da-scrim: var(--da-static-scrim);
+  --da-border: var(--da-static-border);
+  --da-input: var(--da-static-input);
+  --da-ring: var(--da-static-ring);
+  --da-chart-1: var(--da-static-chart-1);
+  --da-chart-2: var(--da-static-chart-2);
+  --da-chart-3: var(--da-static-chart-3);
+  --da-chart-4: var(--da-static-chart-4);
+  --da-chart-5: var(--da-static-chart-5);
+  --da-sidebar: var(--da-static-sidebar);
+  --da-sidebar-foreground: var(--da-static-sidebar-foreground);
+  --da-sidebar-primary: var(--da-static-sidebar-primary);
+  --da-sidebar-primary-foreground: var(--da-static-sidebar-primary-foreground);
+  --da-sidebar-accent: var(--da-static-sidebar-accent);
+  --da-sidebar-accent-foreground: var(--da-static-sidebar-accent-foreground);
+  --da-sidebar-border: var(--da-static-sidebar-border);
+  --da-sidebar-ring: var(--da-static-sidebar-ring);
+  --da-sidebar-row-rest: var(--da-static-sidebar-row-rest);
+  --da-sidebar-group-header-rest: var(--da-static-sidebar-group-header-rest);
+  --da-sidebar-row-hover: var(--da-static-sidebar-row-hover);
+  --da-sidebar-row-active: var(--da-static-sidebar-row-active);
+  --da-sidebar-new-session: var(--da-static-sidebar-new-session);
+  --da-sidebar-new-session-hover: var(--da-static-sidebar-new-session-hover);
+  --da-shadow-sm: var(--da-static-shadow-sm);
+  --da-shadow-md: var(--da-static-shadow-md);
+  --da-shadow-lg: var(--da-static-shadow-lg);
+  --da-shadow-panel: var(--da-static-shadow-panel);
+  --da-context-swatch-1: var(--da-static-context-swatch-1);
+  --da-context-swatch-2: var(--da-static-context-swatch-2);
+  --da-context-swatch-3: var(--da-static-context-swatch-3);
+  --da-context-swatch-4: var(--da-static-context-swatch-4);
+  --da-context-swatch-5: var(--da-static-context-swatch-5);
+  --da-context-swatch-6: var(--da-static-context-swatch-6);
+  --da-context-swatch-7: var(--da-static-context-swatch-7);
+  --da-scrollbar-bg-l1: var(--da-static-scrollbar-bg-l1);
+  --da-scrollbar-hover-l1: var(--da-static-scrollbar-hover-l1);
+  --da-scrollbar-bg-l2: var(--da-static-scrollbar-bg-l2);
+  --da-scrollbar-hover-l2: var(--da-static-scrollbar-hover-l2);
+  --da-state-error-secondary: var(--da-static-state-error-secondary);
+  --da-state-idle-primary: var(--da-static-state-idle-primary);
+  --da-state-success-secondary: var(--da-static-state-success-secondary);
+  --da-state-success-tertiary: var(--da-static-state-success-tertiary);
+  --da-state-warn-secondary: var(--da-static-state-warn-secondary);
+  --da-state-warn-tertiary: var(--da-static-state-warn-tertiary);
+  --da-state-warn-label: var(--da-static-state-warn-label);
+  --da-state-business-primary: var(--da-static-state-business-primary);
+  --da-state-business-tertiary: var(--da-static-state-business-tertiary);
+  --da-border-l3: var(--da-static-border-l3);
+  --da-border-l4: var(--da-static-border-l4);
+  --da-border-inverted: var(--da-static-border-inverted);
+  --da-border-inverted2: var(--da-static-border-inverted2);
+  --da-label-caption: var(--da-static-label-caption);
+  --da-label-dimmed: var(--da-static-label-dimmed);
+  --da-label-shimmer: var(--da-static-label-shimmer);
+  --da-label-inverted: var(--da-static-label-inverted);
+  --da-bg-skeleton: var(--da-static-bg-skeleton);
+  --da-bg-multi-select: var(--da-static-bg-multi-select);
+  --da-bg-mask-drop: var(--da-static-bg-mask-drop);
+  --da-turn-trigger-bg: var(--da-static-turn-trigger-bg);
+  --da-turn-trigger-hover: var(--da-static-turn-trigger-hover);
+  --da-bubble: var(--da-static-bubble);
+  --da-bubble-highlight: var(--da-static-bubble-highlight);
+  --da-input-major: var(--da-static-input-major);
+  --da-selector: var(--da-static-selector);
+  --da-tip: var(--da-static-tip);
+  --da-sidebar-nav-item-active: var(--da-static-sidebar-nav-item-active);
+  --da-link: var(--da-static-link);
+  --da-markdown-citation: var(--da-static-markdown-citation);
+  --da-markdown-code-block-banner: var(--da-static-markdown-code-block-banner);
+  --da-markdown-code-segment-selected: var(--da-static-markdown-code-segment-selected);
+  --da-markdown-code-segment-unselected: var(--da-static-markdown-code-segment-unselected);
+  --da-markdown-inline-code: var(--da-static-markdown-inline-code);
+  --da-markdown-placeholder: var(--da-static-markdown-placeholder);
+  --da-markdown-tag: var(--da-static-markdown-tag);
+  --da-code-diff-added: var(--da-static-code-diff-added);
+  --da-code-diff-deleted: var(--da-static-code-diff-deleted);
+  /* The file-type glyph inks. Decorative category colours, so they are their own statics
+     rather than a state alias: a PDF is not an error and a spreadsheet is not a success.
+     code/html/markdown share one blue and image/video one violet, as upstream has them
+     (ui-primitives/src/FileTypeIcon.module.css:1-50). */
+  --da-file-code: var(--da-static-file-code);
+  --da-file-excel: var(--da-static-file-excel);
+  --da-file-folder: var(--da-static-file-folder);
+  --da-file-html: var(--da-static-file-code);
+  --da-file-image: var(--da-static-file-image);
+  --da-file-markdown: var(--da-static-file-code);
+  --da-file-other: var(--da-static-file-other);
+  --da-file-pdf: var(--da-static-file-pdf);
+  --da-file-ppt: var(--da-static-file-ppt);
+  --da-file-video: var(--da-static-file-image);
+  --da-file-word: var(--da-static-file-word);
+  --da-file-diff-added-bg: var(--da-static-file-diff-added-bg);
+  --da-file-diff-added-gutter: var(--da-static-file-diff-added-gutter);
+  --da-file-diff-added-marker: var(--da-static-file-diff-added-marker);
+  --da-file-diff-deleted-bg: var(--da-static-file-diff-deleted-bg);
+  --da-file-diff-deleted-gutter: var(--da-static-file-diff-deleted-gutter);
+  --da-file-diff-deleted-marker: var(--da-static-file-diff-deleted-marker);
+  --da-menu-surface: var(--da-static-menu-surface);
+  /* The flavor's menu surface before the glass layer rebinds `--da-menu-surface` to
+     the raised glass card. A panel that must keep the reference's stat-dialog fill
+     (`stat-dialog.module.css` `background: var(--dsw-specific-menu)`) reads this
+     alias; the glass layer deliberately leaves it alone (user decision 2026-10-26). */
+  --da-menu-surface-base: var(--da-static-menu-surface);
+  /* A menu group's sticky heading must occlude the rows scrolling under it, so
+     upstream restates the menu hue at 94% (ui-primitives/src/MenuGroup.module.css:32)
+     where the material itself is translucent. */
+  --da-menu-group-header-fill: var(--da-static-menu-group-header-fill);
+  --da-menu-icon: var(--da-static-menu-icon);
+  --da-button-primary-fill: var(--da-static-button-primary-fill);
+  --da-button-primary-hover: var(--da-static-button-primary-hover);
+  --da-button-primary-dimmed: var(--da-static-button-primary-dimmed);
+  --da-button-contrast-fill: var(--da-static-button-contrast-fill);
+  --da-button-floating-fill: var(--da-static-button-floating-fill);
+  --da-button-floating-hover: var(--da-static-button-floating-hover);
+  --da-button-ghost-active-fill: var(--da-static-button-ghost-active-fill);
+  --da-button-ghost-active-hover: var(--da-static-button-ghost-active-hover);
+  --da-button-ghost-active-border: var(--da-static-button-ghost-active-border);
+  --da-button-info-fill: var(--da-static-button-info-fill);
+  --da-button-info-hover: var(--da-static-button-info-hover);
+  --da-button-toolbar-fill: var(--da-static-button-toolbar-fill);
+  --da-button-toolbar-fill-invisible: var(--da-static-button-toolbar-fill-invisible);
+  --da-button-toolbar-hover: var(--da-static-button-toolbar-hover);
+  --da-tooltip-bg: var(--da-static-tooltip-bg);
+  --da-tooltip-key-bg: var(--da-static-tooltip-key-bg);
+  --da-toast-bg: var(--da-static-toast-bg);
+  --da-toast-label: var(--da-static-toast-label);
+  --da-switch-thumb: var(--da-static-switch-thumb);
+  /* Upstream base: menus blur over their backdrop; THEME-5's glass layer rebinds it. */
+  --da-menu-blur: blur(40px) saturate(150%);
+  /* Upstream glass ladder (07 §5, P6): the frost-mixed card fills derive from
+     the existing statics; edge/drop carry upstream literals (above); blur is
+     the compat recipe, rebindable by the glass layer and the theme. */
+  --da-glass-blur: 12px;
+  --da-glass-frost: 0.9;
+  --da-glass-brightness-white: 0;
+  --da-glass-brightness-black: 0;
+  --da-glass-card: color-mix(in srgb, var(--da-card) calc(52% * var(--da-glass-frost, 1)), transparent);
+  --da-glass-card-raised: color-mix(in srgb, var(--da-card) calc(64% * var(--da-glass-frost, 1)), transparent);
+  --da-glass-card-hover: color-mix(in srgb, var(--da-card) calc(76% * var(--da-glass-frost, 1)), transparent);
+  --da-glass-rim: color-mix(in srgb, var(--da-foreground) 18%, transparent);
+  --da-glass-rim-soft: color-mix(in srgb, var(--da-foreground) 12%, transparent);
+  --da-glass-edge: var(--da-static-glass-edge);
+  --da-glass-drop: var(--da-static-glass-drop);
+  --da-glass-settings-raised: calc(38% + 38% * var(--da-glass-frost, 1));
+  --da-glass-settings-soft: calc(30% + 30% * var(--da-glass-frost, 1));
+  --da-glass-conversation-shadow: var(--da-static-glass-conversation-shadow);
+
+  --da-radius: var(--da-static-radius);
+  --da-radius-xs: calc(var(--da-radius) - 8px);
+  --da-radius-sm: calc(var(--da-radius) - 4px);
+  --da-radius-md: calc(var(--da-radius) - 2px);
+  --da-radius-lg: var(--da-radius);
+  --da-radius-xl: calc(var(--da-radius) + 4px);
+  --da-radius-2xl: calc(var(--da-radius) + 6px);
+  --da-radius-4xl: calc(var(--da-radius) + 8px);
+  --da-radius-8xl: calc(var(--da-radius) + 16px);
+  --da-radius-16xl: calc(var(--da-radius) + 32px);
+  --da-radius-32xl: calc(var(--da-radius) + 64px);
+  /* Pills and avatars. Geometry, so it is declared once and never restated for
+     dark — the same reason `--da-static-radius` is exempt from the dark block. */
+  --da-radius-full: 9999px;
+  /* Panel radius: only the composer card and its decision-takeover seat read
+     this step. Raised from upstream's 28px to 2rem on 2026-10-26 (user decision) —
+     at 28px the `squircle` corner shape below was indistinguishable from the
+     round fallback on a full-width card. */
+  --da-radius-panel: 2rem;
+  /* The composer's continuous-curvature corner (a "squircle"). Native
+   `corner-shape`; a browser without it keeps the round `border-radius`. */
+  --da-corner-shape: squircle;
+  /* ── type ──────────────────────────────────────────────────────────
+     The scale the app already used, now named. `--da-text-*` is the only
+     place a font size may be written; `preflight.css` owns the families.
+     `2xs`/`3xs` exist because 11px and 10px are real, measured steps. */
+  --da-text-3xs: 0.625rem;
+  --da-text-2xs: 0.6875rem;
+  --da-text-xs: 0.75rem;
+  /* The reference's secondary row tier: one step under --da-text-sm, read by
+     transcript disclosure rows so a row recedes from the reply it sits beside. */
+  --da-text-row: 0.8125rem;
+  --da-text-sm: 0.875rem;
+  --da-text-base: 1rem;
+  --da-text-lg: 1.125rem;
+  --da-text-xl: 1.25rem;
+  --da-text-2xl: 1.5rem;
+  --da-text-3xl: 1.875rem;
+  --da-text-4xl: 2.25rem;
+  --da-text-5xl: 3rem;
+  --da-text-6xl: 3.75rem;
+
+  /* ── leading ──────────────────────────────────────────────────────
+     Named line-height steps. The measured values the converted sheets already
+     carried as unitless literals, now named so a text rework changes them in
+     one place. */
+  --da-leading-tight: 1.25;
+  --da-leading-snug: 1.375;
+  --da-leading-normal: 1.5;
+  --da-leading-relaxed: 1.625;
+  --da-leading-loose: 1.8;
+
+  /* ── spacing ───────────────────────────────────────────────────────
+     The suffix IS the pixel value, so `--da-space-12` is 12px. Covers the
+     measured grid; spacing properties read these, never a literal. 18 and 36
+     are upstream rail's own measured steps (SidebarRoot.module.css
+     `.root.collapsed`: an 18px top offset and 36x36 controls), so the
+     collapsed rail reads them instead of writing a literal. */
+  --da-space-2: 0.125rem;
+  --da-space-4: 0.25rem;
+  --da-space-6: 0.375rem;
+  --da-space-8: 0.5rem;
+  --da-space-10: 0.625rem;
+  --da-space-12: 0.75rem;
+  --da-space-14: 0.875rem;
+  --da-space-16: 1rem;
+  --da-space-18: 1.125rem;
+  --da-space-20: 1.25rem;
+  --da-space-24: 1.5rem;
+  --da-space-32: 2rem;
+  --da-space-36: 2.25rem;
+  --da-space-40: 2.5rem;
+  --da-space-48: 3rem;
+  --da-space-64: 4rem;
+  --da-space-80: 5rem;
+  --da-space-96: 6rem;
+
+  /* ── animation ─────────────────────────────────────────────────────
+     The transition tokens cannot reach a keyframe animation: an `animation:`
+     shorthand takes its own literal duration. These are what let the single
+     reduced-motion block cancel enter/exit animations instead of every
+     component repeating the query. */
+  --da-animation-duration-fast: 100ms;
+  --da-animation-duration: 200ms;
+  --da-animation-duration-slow: 300ms;
+  /* Spinner pacing. `-reduced` is the rate looping spinners fall back to under
+     reduced motion instead of freezing (`spinner.module.css` precedent). */
+  --da-spin-duration: 1s;
+  --da-spin-duration-reduced: 2.4s;
+}
+
+/* ONE dark selector for the whole mode. It lives on <html> so the <head>
+   anti-flash script can set it synchronously — a body attribute would not exist
+   yet, and an observer would land after the first paint. Only the mode-dependent
+   base constants are restated here: the aliases above are `var()` references and
+   resolve late, and the palette itself is the generated layer's per-flavor job.
+   Components never write a `dark:` branch. `--da-static-radius` is geometry and
+   is deliberately not restated. */
+/* The elevation stroke-colour default, and the only declaration of this property the
+   sheet makes for every element. It sits on `:root`, not beside the recipes below,
+   because a direct declaration on the element beats an inherited value: on
+   `body, body *` it shadowed the glass layer's `html[data-da-glass]` rim rebind on
+   every element, so the rim could paint nowhere (THEME-F1). From here the glass rebind
+   out-ranks it on the same element ((0,1,1) against (0,1,0)) and inherits down, while
+   a surface that states its own stroke still wins by being direct. */
+:root {
+  --da-elevation-stroke-color: var(--da-border-l3);
+}
+
+/* Base constants, the elevation group (the rest sit at the top of `:root`).
+   upstream 03 §1.5: the elevation aliases resolve their nested stroke-colour var() per
+   element. Declared on :root the inner `var(--da-elevation-stroke-color)` would be
+   substituted once, freezing every surface's stroke to :root's border-l3 and making a
+   per-surface rebind (the composer's border-l2, the menus' border-l1) inert.
+   `body, body *` recomputes the same aliases against each element's own
+   stroke colour. */
+body,
+body * {
+  --da-static-elevation-stroke: 0 0 0 0.5px var(--da-elevation-stroke-color);
+  /* The contract test requires the literal on the declaration line. */
+  /* prettier-ignore */
+  --da-static-elevation-panel: 0 0 0 0.5px var(--da-elevation-stroke-color), 0 3px 8px 0 rgba(0, 0, 0, 0.03), 0 0 16px 0 rgba(0, 0, 0, 0.02);
+  /* The contract test requires the literal on the declaration line. */
+  /* prettier-ignore */
+  --da-static-elevation-prominent: 0 0 0 0.5px var(--da-elevation-stroke-color), 0 3px 8px 0 rgba(0, 0, 0, 0.04), 0 0 20px 0 rgba(0, 0, 0, 0.05);
+  /* The contract test requires the literal on the declaration line. */
+  /* prettier-ignore */
+  --da-static-elevation-soft: 0 0 0 0.5px var(--da-elevation-stroke-color), 0 4px 16px 0 rgba(0, 0, 0, 0.03), 0 0 24px 0 rgba(0, 0, 0, 0.03);
+  --da-elevation-stroke: var(--da-static-elevation-stroke);
+  --da-elevation-panel: var(--da-static-elevation-panel);
+  --da-elevation-prominent: var(--da-static-elevation-prominent);
+  --da-elevation-soft: var(--da-static-elevation-soft);
+}
+
+html[data-da-dark-theme] {
+  color-scheme: dark;
+  /* Base constants: the shadow and glass recipes are mode-dependent, so the
+     values at the top of the file are restated here. The conversation shadow
+     carries the same value in both modes and is restated for a uniform set. */
+  --da-static-glass-edge: inset 0 1px 0 #ffffff14;
+  --da-static-glass-drop: 0 10px 32px #02060e73;
+  --da-static-glass-conversation-shadow: 0 0 1px rgba(0, 0, 0, 0.4);
+  --da-static-shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 40%);
+  --da-static-shadow-md: 0 4px 6px -1px oklch(0 0 0 / 50%);
+  --da-static-shadow-lg: 0 12px 32px 0 oklch(0 0 0 / 55%);
+  --da-static-shadow-panel: 0 8px 24px -2px oklch(0 0 0 / 55%);
+}
+
+body {
+  background: var(--da-background);
+  color: var(--da-foreground);
+}

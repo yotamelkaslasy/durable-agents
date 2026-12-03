@@ -1,0 +1,153 @@
+/* Flow-row shape: a 24px header line with a 16px leading glyph box, no border
+   and no card. Geometry is the source disclosure row: 24px row, 16px leading
+   box, 6px gap, 14px glyph, 24px title line. The trigger's label keeps the row's
+   tertiary ink at the reference's secondary type tier (--da-text-row), so a row
+   recedes from the reply beside it while the open body keeps the body size.
+   Only --da-* tokens are read here; dark is the single html[data-da-dark-theme]
+   selector, so no sheet writes a dark: branch. */
+
+/* A row spans the transcript column: its parent aligns items to flex-start, so
+   without this the row shrink-wraps its content and a nowrap preview can push
+   the whole column wider. */
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The accessory's own seat: a sibling of the target, so it has its own hit area and
+   its own focus stop (reference `DisclosureRow.module.css` `.header[data-has-accessory]`). */
+.header[data-has-accessory] {
+  gap: var(--da-space-6);
+}
+
+.accessory {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  /* The header is a row now, so the target takes the leftover width rather than
+     declaring its own 100%: the accessory (when present) keeps its own. */
+  flex: 1 1 auto;
+  min-width: 0;
+  /* The source row height is calc(24px + delta). Kept as a floor because the
+     trigger's content is one line in every mode. It has to come after
+     the font shorthand below, which resets line-height. */
+  min-height: 1.5rem;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: var(--da-text-row);
+  font-weight: 400;
+  /* Unitless, because the contract forbids a line-height that carries a unit.
+     The 24px row line stays the trigger's own min-height; the ladder's 1.5
+     gives the label a smaller box that centres inside it. */
+  line-height: var(--da-leading-normal);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--da-animation-duration-fast) ease;
+}
+
+.trigger:hover,
+.trigger:focus-visible {
+  color: var(--da-foreground-soft);
+}
+
+/* A forced-open row cannot be operated, so it must not advertise a pointer. A div
+   has no `:disabled`, so the row's own `aria-disabled` carries the state. */
+.trigger[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* One glyph box for every row: collapsed shows the kind glyph, open shows the
+   caret, and a row without a glyph keeps the same gutter so nested rows line
+   up. The svg is sized here rather than per call site. 16px wide, a full 24px
+   tall, so it rides the header line however tall the row grows. */
+.leading {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 1rem;
+  height: 1.5rem;
+  margin-right: var(--da-space-6);
+  color: inherit;
+}
+
+.leading svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.glyph {
+  display: inline-flex;
+  opacity: 1;
+  transition: opacity var(--da-animation-duration-fast) ease;
+}
+
+.caret,
+.caretPreview {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Hidden until the row opens: the closed row carries its kind glyph, and the
+   caret previews in that glyph's place only on hover or keyboard focus. */
+.caretPreview {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transition: opacity var(--da-animation-duration-fast) ease;
+}
+
+.trigger:hover .glyph,
+.trigger:focus-visible .glyph {
+  opacity: 0;
+}
+
+.trigger:hover .caretPreview,
+.trigger:focus-visible .caretPreview {
+  opacity: 1;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 0%;
+  gap: var(--da-space-6);
+}
+
+.body {
+  min-width: 0;
+  /* Indent under the kind text: the leading glyph box (16px) plus its own gap
+     (6px). The source think body indents by exactly calc(22px + delta). */
+  padding: var(--da-space-4) 0 var(--da-space-6) calc(var(--da-space-8) + var(--da-space-6));
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.body[data-body-indent="none"] {
+  border-left: 1px solid var(--da-border);
+  margin-left: var(--da-space-8);
+  padding-right: var(--da-space-8);
+}

@@ -1,0 +1,30 @@
+/* The trajectory host, ported from the reference snapshot's trajectory views
+   sheet: a full-bleed, FULL-HEIGHT column that owns the toolbar, the chart and
+   the ledger. The composer seat is the panel's elected overlay branch here — the
+   trajectory owns its own scrollers — so this host is never shortened by the
+   composer: the ledger and the inspector reserve the seat's measured height
+   (`--chat-overlay-height`, published by the panel's ResizeObserver, upstream's 152px
+   first-paint fallback) inside their own scrollers, and their rows scroll out from
+   under the composer exactly as the transcript does behind the same seat. */
+.view {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--da-background);
+}
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+/* The ledger and the inspector share the row: the ledger takes what is left,
+   the inspector is as wide as its own pane. */
+.body > [data-trajectory-ledger] {
+  min-width: 0;
+  flex: 1 1 auto;
+}

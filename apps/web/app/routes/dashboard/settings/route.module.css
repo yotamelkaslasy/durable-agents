@@ -1,0 +1,21 @@
+/* Converted from Tailwind utilities: one class per former className string or
+   cn() argument, declarations merged. Class names are generated from the
+   utilities, so rename them for meaning when you next touch this component.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+.settingsColumn {
+  margin-inline: auto;
+  display: flex;
+  min-height: 0;
+  width: 100%;
+  max-width: 56rem;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-content: center;
+  padding: var(--da-space-16);
+}
+@media (min-width: 80rem) {
+  .settingsColumn {
+    max-width: 72rem;
+  }
+}

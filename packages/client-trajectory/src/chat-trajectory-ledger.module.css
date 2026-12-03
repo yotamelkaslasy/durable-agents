@@ -1,0 +1,563 @@
+/* The turn/request ledger, ported from upstream's `TrajectoryTable.module.css`:
+   a fixed-height two-column table under the sticky toolbar, with upstream's in-row turn
+   label, kind slot, request boundary control, fold summary row and load-earlier row.
+   The row contract is 30px content / 20px collapsed summary / 30px load-earlier row,
+   mirrored by `LEDGER_RECORD_PX` / `LEDGER_SUMMARY_PX` and `LEDGER_HISTORY_ROW_PX`
+   because the virtualizer's spacer widths and the sheet must agree.
+
+   Not ported because this host has no producer for them: upstream's `requestOnly`
+   zero-height separator rows and the terminal half-marker (a request with no message
+   cannot exist here), the request-group header rows and merged assistant cell (one
+   record per transcript item), and the icon-only narrow-pane kind tag (no user /
+   information / sparkle glyph families in `packages/ui-primitives`). */
+
+.scroller {
+  position: relative;
+  /* Upstream's narrow-pane breakpoints are container queries on the table pane
+     (`TrajectoryTable.module.css:12, 523`); the ledger scroller is our pane. */
+  container-name: trajectory-ledger;
+  container-type: inline-size;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  /* The product-wide 2px scrollbar offset the chat scrollport and the sidebar list
+     share: the bar sits 2px clear of the column's edge, not flush against it. */
+  margin-right: 2px;
+  /* The ledger runs to the view's bottom edge and the composer overlay's measured
+     height is reserved INSIDE the scroller, so the newest rows scroll out from under
+     the composer instead of the whole ledger ending above it. `--chat-overlay-height`
+     is written by the panel's seat ResizeObserver; 152px is upstream's first-paint fallback
+     (composer-and-layout.md, ResizeObserver). */
+  padding-bottom: calc(var(--chat-overlay-height, 152px) + var(--da-space-12));
+}
+
+/* The bar also stops 2px short of the scroller's ends, matching the 2px offset above
+   (upstream pair: scroller offset + track inset). WebKit-only; the standard `thin`
+   path has no track to inset. */
+.scroller::-webkit-scrollbar-track {
+  margin: 2px;
+}
+
+/* Upstream's initial-history status: a sticky 30px bar above the table, out of the readable
+   flow (`position:sticky; height:0`), while the first scroll position settles. */
+.historyLoading {
+  position: sticky;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.historyLoadingBar {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  border-bottom: var(--da-hairline) solid var(--da-border);
+  background: var(--da-card);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Until the ledger has scrolled to its newest row, upstream hides the table rather than
+   showing the top of the transcript and then jumping (`TrajectoryTable.module.css:72-75`). */
+.table:not([data-scroll-ready="true"]) {
+  visibility: hidden;
+}
+
+.eventColumn {
+  width: 122px;
+}
+
+.table tbody td {
+  position: relative;
+  box-sizing: border-box;
+  height: 30px;
+  overflow: hidden;
+  border-bottom: var(--da-hairline) solid var(--da-border);
+  padding: 0 8px;
+  text-align: start;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody tr:not([data-collapsed-summary]):not([data-virtual-spacer]):not([data-history-load]) {
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--da-transition-duration-fast) var(--da-ease-in-out);
+}
+
+@media (hover: hover) {
+  .table
+    tbody
+    tr:not([data-collapsed-summary]):not([data-virtual-spacer]):not([data-history-load]):not(
+      [data-selected="true"]
+    ):hover
+    td {
+    background: var(--da-muted);
+  }
+}
+
+.table tbody tr[data-selected="true"] td {
+  background: var(--da-state-business-tertiary);
+}
+
+.table tbody tr:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+/* Virtual spacers hold the scroll range above and below the mounted window; upstream sizes
+   them with a custom property so the height never becomes a React layout style. */
+.table tbody tr[data-virtual-spacer] {
+  pointer-events: none;
+}
+
+.table tbody tr[data-virtual-spacer] td {
+  height: var(--trajectory-virtual-spacer-height);
+  padding: 0;
+  border: 0;
+}
+
+/* A turn's first row adds a 2px line at its top edge; the ledger's very first row has
+   none, exactly as upstream skips it (`TrajectoryTable.module.css:351-367`). With rows
+   virtualized, the first MOUNTED row is not necessarily the first logical row, so the
+   renderer marks the logical first row instead of relying on `:first-child`. The
+   load-earlier row sits above the range and never creates a turn boundary. */
+.table tbody tr[data-turn-start] td {
+  overflow: visible;
+}
+
+.table tbody tr[data-turn-start]:not([data-first-row]) td::before {
+  content: "";
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--da-border);
+  transform: translateY(-50%);
+}
+
+/* The chart's selected range marks rows, never filters them (upstream dims to 0.24). */
+tr[data-timeline-focus="outside"] {
+  opacity: 0.24;
+}
+
+tr[data-timeline-focus="inside"] td:first-child {
+  box-shadow: inset 2px 0 0 var(--da-state-business-primary);
+}
+
+/* The event column: request boundary control, continuous turn rail, selection rail,
+   turn label and kind tag, exactly upstream's cell composition
+   (`TrajectoryTable.tsx:2783-2912`). */
+.table tbody td.event {
+  overflow: visible;
+  padding-right: 4px;
+  padding-left: 36px;
+}
+
+.turnRail,
+.selectionRail {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+
+.turnRail {
+  z-index: var(--da-z-local-top);
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: color-mix(in srgb, var(--da-state-business-primary) 22%, var(--da-card));
+}
+
+/* The rail stops at its turn's last kept row instead of bleeding into the next turn. */
+.table tbody tr[data-turn-end] .turnRail {
+  bottom: 0;
+}
+
+.selectionRail {
+  z-index: var(--da-z-local-top);
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--da-state-business-primary);
+}
+
+.table tbody tr[data-error="true"] .turnRail {
+  background: color-mix(in srgb, var(--da-destructive) 22%, var(--da-card));
+}
+
+.table tbody tr[data-error="true"] .selectionRail {
+  background: var(--da-destructive);
+}
+
+.turnLabel {
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: 0;
+  left: 0;
+  display: inline-grid;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 1px 5px;
+  border-radius: 0 0 2px;
+  color: var(--da-muted-foreground);
+  background: var(--da-muted);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 10px;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.turnLabelFull,
+.turnLabelCompact {
+  grid-area: 1 / 1;
+  max-width: 64px;
+  overflow: hidden;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+.turnLabelCompact {
+  max-width: 0;
+  opacity: 0;
+}
+
+.turnLabelActive {
+  color: color-mix(in srgb, var(--da-state-business-primary) 55%, var(--da-muted-foreground));
+  background: color-mix(in srgb, var(--da-state-business-primary) 22%, var(--da-card));
+}
+
+/* Upstream's narrow pane shows `#N` instead of the full `Turn N`
+   (`TrajectoryTable.module.css:523-620`). */
+@container trajectory-ledger (max-width: 620px) {
+  .turnLabelFull {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .turnLabelCompact {
+    max-width: 64px;
+    opacity: 1;
+  }
+}
+
+.eventInner {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.kindSlot {
+  display: flex;
+  flex: none;
+  width: 76px;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.kindTag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 19px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: var(--da-radius-xs);
+  background: var(--trajectory-kind-surface, var(--da-muted));
+  color: var(--trajectory-kind-color, var(--da-foreground-soft));
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  line-height: 16px;
+  user-select: none;
+}
+
+.kindTagLabel {
+  display: inline-block;
+  max-width: 72px;
+  overflow: hidden;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+/* The request boundary control is a 16px hit target whose visible mark is a 5px dot
+   straddling the row's top edge; the label is a hover/focus pill fed by `data-label`.
+   Ported geometry: `TrajectoryTable.module.css:220-342`. */
+.requestBoundary {
+  --request-boundary-base-left: 12px;
+
+  position: absolute;
+  z-index: var(--da-z-local-top);
+  top: -8px;
+  left: calc(var(--request-boundary-base-left) + var(--request-boundary-offset, 0px));
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.requestBoundary::before {
+  position: absolute;
+  top: 5.5px;
+  left: 5.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--da-muted-foreground);
+  box-shadow:
+    0 0 0 2px var(--da-card),
+    0 0 0 3px transparent;
+  content: "";
+  transition:
+    background var(--da-transition-duration-fast) var(--da-ease-in-out),
+    box-shadow var(--da-transition-duration-fast) var(--da-ease-in-out);
+}
+
+.requestBoundary::after {
+  position: absolute;
+  top: 2px;
+  left: 17px;
+  width: max-content;
+  padding: 0 4px;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: 2px;
+  background: var(--da-card);
+  box-shadow: var(--da-shadow-sm);
+  color: var(--da-muted-foreground);
+  content: attr(data-label);
+  font-family: var(--da-font-mono, monospace);
+  font-size: 9px;
+  line-height: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-2px);
+  transition:
+    opacity var(--da-transition-duration-fast) var(--da-ease-in-out),
+    transform var(--da-transition-duration-fast) var(--da-ease-in-out);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.requestBoundary:focus-visible {
+  outline: none;
+}
+
+.requestBoundary:focus-visible::before,
+.requestBoundary:hover::before {
+  background: var(--da-state-business-primary);
+}
+
+.requestBoundaryActive::before,
+.requestBoundaryActive:focus-visible::before,
+.requestBoundaryActive:hover::before {
+  background: color-mix(in srgb, var(--da-state-business-primary) 18%, var(--da-card));
+  box-shadow: 0 0 0 1.5px var(--da-state-business-primary);
+}
+
+.requestBoundary[data-request-status="error"]::before,
+.requestBoundary[data-request-status="error"]:focus-visible::before,
+.requestBoundary[data-request-status="error"]:hover::before {
+  background: var(--da-destructive);
+}
+
+.requestBoundary:focus-visible::after,
+.requestBoundary:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (hover: hover) {
+  .table tbody tr:has(.requestBoundary:hover):not([data-selected="true"]) td {
+    background: transparent;
+  }
+}
+
+/* The content column: one-line list text, upstream's `→ result` inline preview, the
+   `(tool call only)` copy, and the fold summary content. */
+.table tbody td.content {
+  padding-left: 4px;
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.contentText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolCallOnly {
+  color: var(--da-muted-foreground);
+}
+
+.resultPreview {
+  display: grid;
+  grid-template-columns:
+    clamp(180px, calc(36cqw - 56px), 480px)
+    minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.resultRequest,
+.inlineResultText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inlineResult {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--da-muted-foreground);
+}
+
+.arrow {
+  flex: none;
+  margin-right: 8px;
+  color: var(--da-muted-foreground);
+}
+
+.noOutputText {
+  color: var(--da-muted-foreground);
+  opacity: 0.7;
+}
+
+.error {
+  color: var(--da-destructive);
+}
+
+.table tbody tr[data-kind="tool"] .contentText,
+.table tbody tr[data-kind="subtool"] .contentText,
+.table tbody tr[data-kind="tool"] .resultPreview,
+.table tbody tr[data-kind="subtool"] .resultPreview {
+  font-family: var(--da-font-mono, monospace);
+}
+
+.table tbody tr[data-kind="subtool"] td.content {
+  padding-left: 26px;
+}
+
+/* The collapsed summary row: 20px, upstream's content-column start, a hover/focus target
+   that toggles its fold back open. It carries no kind tag, no turn chip and no request
+   dot (`TrajectoryTable.module.css:757-800`). */
+.table tbody tr[data-collapsed-summary] {
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--da-transition-duration-fast) var(--da-ease-in-out);
+}
+
+.table tbody tr[data-collapsed-summary] td {
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .table tbody tr[data-collapsed-summary]:hover td {
+    background: var(--da-muted);
+  }
+}
+
+.table tbody tr[data-collapsed-summary]:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -1px;
+}
+
+.collapsedTurnContent {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+  line-height: 16px;
+}
+
+.collapsedTurnEllipsis {
+  flex: none;
+  margin-right: 6px;
+  color: var(--da-muted-foreground);
+  font-weight: 600;
+  user-select: none;
+}
+
+.collapsedTurnText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Upstream's load-earlier row: a 30px full-width button above the virtual range. */
+.table tbody tr[data-history-load] td {
+  height: 30px;
+  padding: 0;
+}
+
+.historyLoadButton {
+  display: flex;
+  width: 100%;
+  height: 29px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+  font-size: var(--da-text-2xs);
+}
+
+@media (hover: hover) {
+  .historyLoadButton:hover:not(:disabled) {
+    background: var(--da-muted);
+    color: var(--da-foreground);
+  }
+}
+
+.historyLoadButton:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: -2px;
+}
+
+.historyLoadButton:disabled {
+  cursor: default;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,58 @@
+/* Transcript width lanes. Each lane reaches inward from its own pane edge.
+   Colours come from the --da-* token sheet. */
+
+.handle {
+  --chat-lane-column: var(--chat-user-width, var(--chat-content, 30rem));
+  --chat-lane-gutter: max(0px, calc((100% - min(100%, var(--chat-lane-column))) / 2));
+  --chat-lane-left: max(0px, calc(var(--chat-lane-gutter) - 40px));
+  --chat-lane-right: var(--chat-lane-gutter);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: var(--da-z-edge);
+  width: min(40px, max(12px, calc(var(--chat-lane-gutter) - 24px)));
+  cursor: col-resize;
+}
+
+.handle[data-width-handle="left"] {
+  left: var(--chat-lane-left);
+}
+
+.handle[data-width-handle="right"] {
+  right: var(--chat-lane-right);
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(var(--da-width-handle-pointer-y, 50%) - 52px),
+    var(--da-muted-foreground) calc(var(--da-width-handle-pointer-y, 50%) - 12px),
+    var(--da-muted-foreground) calc(var(--da-width-handle-pointer-y, 50%) + 12px),
+    transparent calc(var(--da-width-handle-pointer-y, 50%) + 52px)
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.handle[data-width-handle="left"]::after {
+  right: 50%;
+}
+
+.handle[data-width-handle="right"]::after {
+  left: 50%;
+}
+
+.handle:hover::after,
+.handle[data-dragging]::after,
+/* The lane also announces itself to a reader who arrived by keyboard: the ring
+   says which control has focus, and this says which edge it moves. */
+.handle:focus-visible::after {
+  opacity: 1;
+}

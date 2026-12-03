@@ -1,0 +1,48 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-4);
+}
+
+.rail {
+  display: flex;
+  gap: var(--da-space-4);
+  overflow-x: auto;
+  /* The rail pages by arrows and wheel; a visible scrollbar would read as a
+   * second control for the same movement. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex: none;
+}
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--da-space-24);
+  height: var(--da-space-24);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-secondary);
+  color: var(--da-foreground-soft);
+  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--da-muted);
+  color: var(--da-foreground);
+}
+
+.arrow svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}

@@ -1,0 +1,67 @@
+name: Bug report
+description: The host, the page, or a package does not behave as documented.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Never paste provider keys, `.env` contents, or a session journal that
+        holds private data; redact paths and tokens first.
+
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened
+      description: The observed behaviour, with the exact error text or the UI state.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the host with `pnpm dev`.
+        2. Open …
+        3. …
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The app version from Settings > General, and the Node version.
+      placeholder: "1.0.0 / Node 26.13.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Host (apps/backend)
+        - Page (apps/web)
+        - A package
+        - Toolchain or CI
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Output from `~/.durable-agents/logs/` or the terminal, with secrets redacted.
+      render: text
+    validations:
+      required: false

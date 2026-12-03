@@ -1,0 +1,27 @@
+/**
+ * Focus feedback: one rule, plus the pointer-modality suppression.
+ *
+ * `:focus-visible` alone still rings on click in some browsers, so the shell
+ * publishes `data-input-modality="pointer"` on <html> while the pointer is the
+ * input device. Only ring paint is suppressed — never elevation or a selected
+ * border. Components own their own ring offsets; dense tables and toolbars may
+ * keep the 1px ring by overriding `--da-focus-ring-width`.
+ */
+
+:root {
+  --da-focus-ring-width: 2px;
+}
+
+/* The fallback names the colour and the standard width, never the style: a
+   control that disables its outline keeps `none` and paints nothing. Without a
+   declared width, Chromium's unnamed ring stays at `auto 1px` while every
+   declared ring uses the standard geometry. */
+:focus-visible {
+  outline-color: var(--da-focus-ring-color, var(--da-ring));
+  outline-width: var(--da-focus-ring-width);
+}
+
+html[data-input-modality='pointer'] body :focus-visible:not(:read-write) {
+  --da-focus-ring-color: transparent;
+  outline-color: transparent;
+}

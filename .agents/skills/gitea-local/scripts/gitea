@@ -1,0 +1,1202 @@
+#!/usr/bin/env bash
+# gitea — thin authenticated CLI for the local Gitea instance.
+#
+# This is the agent-facing interface used by the gitea-local skill. It wraps the
+# REST API v1 exposed at $GITEA_URL/api/v1 and defaults the repository from the
+# current git checkout's `origin` remote.
+#
+# Run `gitea help` for the command list, or `gitea api ...` for anything not
+# wrapped here.
+
+set -euo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=_common.sh
+source "$SCRIPT_DIR/_common.sh"
+
+usage() {
+  cat <<'EOF'
+gitea — CLI for the local Gitea (gitea.example.com, http://localhost:3000)
+
+Usage: gitea <group> <command> [options]
+       gitea help
+
+Instance
+  version                          Server version and API URL
+  whoami                           The authenticated user (GET /user)
+  doctor                           Token, repo, Actions and runner health check
+  open [repo|issue N|pr N|run N]   Print the matching web URL
+  api METHOD PATH [JSON]           Raw API escape hatch
+        [--data JSON] [--data-file F] [--paginate] [--jq EXPR]
+
+Repositories
+  repo list [--org ORG] [--search Q] [--limit N]
+  repo get [owner/repo]
+  repo create NAME [--org ORG] [--private] [--description TEXT] [--init]
+  repo branches [owner/repo] [--limit N]
+  repo clone [owner/repo] [DIR]
+  repo delete [owner/repo] --yes
+
+Issues
+  issue list [--state open|closed|all] [--labels a,b] [--type issues|pulls] [--limit N]
+  issue get N [--comments]
+  issue create --title T [--body B | --body-file F] [--labels a,b] [--assignees u1,u2]
+  issue comment N (--body B | --body-file F)
+  issue close N        issue reopen N        issue delete N --yes
+  issue labels                              issue search Q [--state S] [--type T]
+
+Pull requests
+  pr list [--state open|closed|all] [--limit N]
+  pr get N [--comments]
+  pr create --title T --head BRANCH [--base BRANCH] [--body B | --body-file F]
+  pr merge N [--method merge|squash|rebase|rebase-merge|fast-forward-only]
+             [--delete-branch] [--title T] [--message M]
+  pr diff N                                 pr checks N
+  pr commits N                              pr review N --event EVENT [--body B]
+  pr comment N (--body B | --body-file F)
+
+CI / Actions
+  run list [--branch B] [--status S] [--event E] [--limit N]
+  run latest [--branch B] [--id-only]
+  run get RUN_ID                            run jobs RUN_ID
+  run logs RUN_ID [--tail N]                job logs JOB_ID [--tail N]
+  run watch RUN_ID [--interval 10] [--timeout 1800]
+  run rerun RUN_ID [--failed]               run cancel RUN_ID
+  run artifacts RUN_ID
+  workflow list
+  workflow dispatch FILE [--ref main] [--input key=value]...
+  runner list [--scope admin|user|org|repo] [--org ORG]
+  artifact list RUN_ID                      artifact download ID OUT_FILE
+  secret list|set NAME|delete NAME [--scope repo|org|user] [--org ORG]
+  variable list|set NAME|delete NAME [--scope repo|org|user] [--org ORG]
+
+Releases and packages
+  release list [--limit N]
+  release create --tag TAG [--name NAME] [--body B | --body-file F] [--draft] [--prerelease]
+  package list [--owner OWNER] [--type TYPE] [--limit N]
+
+Notifications
+  notify list [--all] [--limit N]
+  notify read ID                            notify read-all
+
+Environment
+  GITEA_URL          Override the base URL (default: first reachable of
+                     http://gitea.example.com, http://localhost:3000)
+  GITEA_TOKEN        Token; otherwise ~/.config/gitea-local/token or keyring
+  GITEA_REPO         Override the owner/repo detected from `origin`
+  GITEA_CONFIG_DIR   Config/token directory (default ~/.config/gitea-local)
+EOF
+}
+
+# --- small helpers -----------------------------------------------------------
+
+repo_path_of() { # [owner/repo] -> /repos/...
+  local slug=${1:-}
+  if [[ -n $slug ]]; then
+    printf '/repos/%s' "$slug"
+  else
+    gitea_repo_path
+  fi
+}
+
+repo_slug_of() { # [owner/repo] -> owner/repo
+  local slug=${1:-}
+  if [[ -n $slug ]]; then
+    printf '%s' "$slug"
+  else
+    gitea_repo
+  fi
+}
+
+read_body_option() { # body, body_file
+  local body=$1 file=$2
+  if [[ -n $file ]]; then
+    if [[ $file == - ]]; then
+      cat
+    else
+      [[ -r $file ]] || gitea_die "cannot read body file: $file"
+      cat "$file"
+    fi
+  else
+    printf '%s' "$body"
+  fi
+}
+
+label_ids_json() { # "bug,docs" -> [1,2]  (label ids, because the API wants ids)
+  local names=$1 labels raw name id
+  local -a arr out=()
+  labels=$(gitea_api GET "$(gitea_repo_path)/labels?limit=50")
+  IFS=',' read -r -a arr <<<"$names"
+  for raw in "${arr[@]}"; do
+    name="${raw#"${raw%%[![:space:]]*}"}"
+    name="${name%"${name##*[![:space:]]}"}"
+    [[ -z $name ]] && continue
+    id=$(printf '%s' "$labels" | jq -r --arg n "$name" '.[] | select(.name == $n) | .id' | head -n1)
+    if [[ -z $id ]]; then
+      gitea_die "unknown label '$name'; available: $(printf '%s' "$labels" | jq -r '[.[].name] | join(", ")')"
+    fi
+    out+=("$id")
+  done
+  if ((${#out[@]} == 0)); then
+    printf '[]'
+  else
+    printf '%s\n' "${out[@]}" | jq -s 'map(tonumber)'
+  fi
+}
+
+assignees_json() { # "a, b" -> ["a","b"]
+  jq -nc --arg s "$1" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))'
+}
+
+default_branch() {
+  gitea_api GET "$(gitea_repo_path)" | jq -r '.default_branch // "main"'
+}
+
+actions_scope_path() { # scope, org -> /repos/x/actions | /orgs/y/actions | /user/actions
+  local scope=$1 org=${2:-}
+  case $scope in
+    repo) printf '%s/actions' "$(gitea_repo_path)" ;;
+    org)
+      [[ -n $org ]] || gitea_die "--org is required for --scope org"
+      printf '/orgs/%s/actions' "$org"
+      ;;
+    user) printf '/user/actions' ;;
+    *) gitea_die "unknown scope '$scope' (repo|org|user)" ;;
+  esac
+}
+
+# --- instance ----------------------------------------------------------------
+
+cmd_version() {
+  local url version
+  url=$(gitea_url)
+  version=$(curl -fsS -m 5 "$url/api/v1/version" | jq -r '.version')
+  printf 'Gitea %s  %s\n' "$version" "$url"
+}
+
+cmd_whoami() {
+  gitea_api GET /user | jq -c '{login, id, is_admin, email, created}'
+}
+
+cmd_doctor() {
+  local url version login admin repo branch token_file mode latest runs
+  url=$(gitea_url)
+  printf 'URL:      %s\n' "$url"
+  printf 'Server:   %s\n' "$(curl -fsS -m 5 "$url/api/v1/version" | jq -r '.version')"
+  login=$(gitea_api GET /user | jq -r '.login')
+  admin=$(gitea_api GET /user | jq -r '.is_admin')
+  token_file=$(gitea_token_file)
+  if [[ -r $token_file ]]; then
+    mode=$(stat -c '%a' "$token_file")
+    printf 'Token:    %s (admin=%s), %s mode %s\n' "$login" "$admin" "$token_file" "$mode"
+    if [[ $mode != 600 && $mode != 400 ]]; then
+      gitea_note "warning: $token_file is mode $mode; run: chmod 600 $token_file"
+    fi
+  else
+    printf 'Token:    %s (admin=%s) from GITEA_TOKEN/keyring\n' "$login" "$admin"
+  fi
+  if repo=$(gitea_repo 2>/dev/null); then
+    branch=$(gitea_api GET "$(repo_path_of "$repo")" | jq -r '.default_branch')
+    printf 'Repo:     %s (default branch %s)\n' "$repo" "$branch"
+    if [[ $(gitea_http_code GET /admin/actions/runners) == 200 ]]; then
+      printf 'Runner:   %s\n' "$(gitea_api GET /admin/actions/runners |
+        jq -r '[.runners[] | "\(.name) \(.status)\(if .busy then " busy" else "" end)"] | join(", ")')"
+    else
+      printf 'Runner:   token lacks admin scope (runner status needs it)\n'
+    fi
+    runs=$(gitea_api GET "$(repo_path_of "$repo")/actions/runs?limit=1")
+    printf 'Actions:  %s workflow(s); latest: %s\n' \
+      "$(gitea_api GET "$(repo_path_of "$repo")/actions/workflows" | jq '.workflows | length')" \
+      "$(printf '%s' "$runs" | jq -r '.workflow_runs[0] // empty | "run #\(.run_number) \(.conclusion // .status) (\(.event), \(.head_branch // "-"))"')"
+  else
+    printf 'Repo:     (not inside a Gitea checkout; set GITEA_REPO)\n'
+  fi
+}
+
+cmd_open() {
+  local base repo what=${1:-} num=${2:-}
+  base=$(gitea_url)
+  repo=$(gitea_repo)
+  case $what in
+    '') printf '%s/%s\n' "$base" "$repo" ;;
+    issue) [[ -n $num ]] || gitea_die "usage: gitea open issue N"; printf '%s/%s/issues/%s\n' "$base" "$repo" "$num" ;;
+    pr) [[ -n $num ]] || gitea_die "usage: gitea open pr N"; printf '%s/%s/pulls/%s\n' "$base" "$repo" "$num" ;;
+    run) [[ -n $num ]] || gitea_die "usage: gitea open run N"; printf '%s/%s/actions/runs/%s\n' "$base" "$repo" "$num" ;;
+    *) gitea_die "unknown target '$what' (repo|issue N|pr N|run N)" ;;
+  esac
+}
+
+cmd_api() {
+  local method=${1:-} path=${2:-} data="" data_file="" paginate=0 filter=""
+  [[ -n $method && -n $path ]] || gitea_die "usage: gitea api METHOD PATH [JSON] [--paginate] [--jq EXPR]"
+  shift 2
+  # Optional positional JSON body, as advertised in the usage line.
+  if (($#)) && [[ $1 != --* ]]; then
+    data=$1
+    shift
+  fi
+  while (($#)); do
+    case $1 in
+      --data | -d) data=${2:?--data needs a value}; shift 2 ;;
+      --data-file) data_file=${2:?--data-file needs a value}; shift 2 ;;
+      --paginate) paginate=1; shift ;;
+      --jq) filter=${2:?--jq needs an expression}; shift 2 ;;
+      *) gitea_die "unexpected api argument: $1" ;;
+    esac
+  done
+  [[ -n $data_file ]] && data=$(<"$data_file")
+  [[ $path == http* || $path == /* ]] || path="/$path"
+
+  if ((paginate == 0)); then
+    local out
+    out=$(gitea_api "$method" "$path" "$data")
+    if [[ -n $filter ]]; then printf '%s' "$out" | jq -c "$filter"; else printf '%s\n' "$out"; fi
+    return 0
+  fi
+
+  [[ $method == GET ]] || gitea_die "--paginate only supports GET"
+  local body sep='?' page=1 count first=1 line tmp
+  tmp=$(mktemp)
+  [[ $path == *\?* ]] && sep='&'
+  printf '[' >"$tmp"
+  while :; do
+    body=$(gitea_api GET "${path}${sep}page=${page}&limit=50")
+    if ! printf '%s' "$body" | jq -e 'type == "array"' >/dev/null 2>&1; then
+      if ((first)); then
+        # Endpoint is not list-shaped: hand back the raw object untouched.
+        rm -f "$tmp"
+        printf '%s\n' "$body"
+        return 0
+      fi
+      break
+    fi
+    count=$(printf '%s' "$body" | jq 'length')
+    while IFS= read -r line; do
+      ((first)) || printf ',' >>"$tmp"
+      first=0
+      printf '%s' "$line" >>"$tmp"
+    done < <(printf '%s' "$body" | jq -c '.[]')
+    ((count < 50)) && break
+    page=$((page + 1))
+  done
+  printf ']' >>"$tmp"
+  if [[ -n $filter ]]; then jq -c "$filter" "$tmp"; else cat "$tmp"; fi
+  rm -f "$tmp"
+}
+
+# --- repositories ------------------------------------------------------------
+
+cmd_repo() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local org="" search="" limit=30
+      while (($#)); do
+        case $1 in
+          --org) org=${2:?--org needs a value}; shift 2 ;;
+          --search | -q) search=${2:?--search needs a value}; shift 2 ;;
+          --limit) limit=${2:?--limit needs a value}; shift 2 ;;
+          *) gitea_die "unknown repo list option: $1" ;;
+        esac
+      done
+      if [[ -n $org ]]; then
+        gitea_api GET "/orgs/$(gitea_encode "$org")/repos?limit=$limit" |
+          jq -c '[.[] | {full_name, private, description, updated_at, html_url}]'
+      else
+        gitea_api GET "/repos/search?q=$(gitea_encode "$search")&limit=$limit" |
+          jq -c '[.data[] | {full_name, private, description, updated_at, html_url}]'
+      fi
+      ;;
+    get)
+      gitea_api GET "$(repo_path_of "${1:-}")" |
+        jq -c '{full_name, default_branch, private, empty, description, html_url, ssh_url, clone_url}'
+      ;;
+    create)
+      local name="" org="" private=false description="" init=false
+      [[ -n ${1:-} && ${1:-} != --* ]] && { name=$1; shift; }
+      while (($#)); do
+        case $1 in
+          --org) org=${2:?--org needs a value}; shift 2 ;;
+          --private) private=true; shift ;;
+          --description) description=${2:?--description needs a value}; shift 2 ;;
+          --init) init=true; shift ;;
+          --name) name=${2:?--name needs a value}; shift 2 ;;
+          *) gitea_die "unknown repo create option: $1" ;;
+        esac
+      done
+      [[ -n $name ]] || gitea_die "repo create needs a NAME"
+      local payload path
+      payload=$(jq -nc --arg n "$name" --arg d "$description" --argjson p "$private" --argjson i "$init" \
+        '{name: $n, private: $p, description: $d, auto_init: $i}')
+      if [[ -n $org ]]; then path="/orgs/$(gitea_encode "$org")/repos"; else path=/user/repos; fi
+      gitea_api POST "$path" "$payload" | jq -c '{full_name, private, html_url, ssh_url}'
+      ;;
+    branches)
+      local slug="" limit=30
+      if [[ -n ${1:-} && ${1:-} != --* ]]; then slug=$1; shift; fi
+      while (($#)); do
+        case $1 in
+          --limit) limit=${2:?--limit needs a value}; shift 2 ;;
+          *) gitea_die "unknown repo branches option: $1" ;;
+        esac
+      done
+      gitea_api GET "$(repo_path_of "$slug")/branches?limit=$limit" |
+        jq -c '[.[] | {name, protected, commit: .commit.id}]'
+      ;;
+    clone)
+      local slug="" dir=""
+      if [[ -n ${1:-} && ${1:-} != --* ]]; then slug=$1; shift; fi
+      [[ -n ${1:-} ]] && { dir=$1; shift; }
+      slug=$(repo_slug_of "$slug")
+      gitea_require git
+      [[ -n $dir ]] || dir=${slug##*/}
+      gitea_git_ssh_setup
+      git clone "${GITEA_SSH_BASE}/${slug}.git" "$dir"
+      ;;
+    delete)
+      local slug="" yes=0
+      if [[ -n ${1:-} && ${1:-} != --* ]]; then slug=$1; shift; fi
+      while (($#)); do
+        case $1 in
+          --yes | -y) yes=1; shift ;;
+          *) gitea_die "unknown repo delete option: $1" ;;
+        esac
+      done
+      ((yes)) || gitea_die "refusing to delete a repository without --yes"
+      gitea_api DELETE "$(repo_path_of "$slug")" >/dev/null
+      printf 'deleted %s\n' "$(repo_slug_of "$slug")"
+      ;;
+    *) gitea_die "unknown repo command '$sub' (list|get|create|branches|clone|delete)" ;;
+  esac
+}
+
+# --- issues ------------------------------------------------------------------
+
+cmd_issue() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local state=open labels="" type=issues limit=30
+      while (($#)); do
+        case $1 in
+          --state) state=${2:?}; shift 2 ;;
+          --labels) labels=${2:?}; shift 2 ;;
+          --type) type=${2:?}; shift 2 ;;
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown issue list option: $1" ;;
+        esac
+      done
+      local path
+      path="$(gitea_repo_path)/issues?state=$state&type=$type&limit=$limit"
+      [[ -n $labels ]] && path+="&labels=$(gitea_encode "$labels")"
+      gitea_api GET "$path" |
+        jq -c '[.[] | {number, title, state, user: .user.login,
+          labels: [(.labels // [])[].name], assignees: [(.assignees // [])[].login],
+          comments, updated_at, html_url}]'
+      ;;
+    get)
+      local n=${1:?usage: gitea issue get N} comments=0
+      shift
+      while (($#)); do
+        case $1 in
+          --comments) comments=1; shift ;;
+          *) gitea_die "unknown issue get option: $1" ;;
+        esac
+      done
+      local issue
+      issue=$(gitea_api GET "$(gitea_repo_path)/issues/$n")
+      if ((comments)); then
+        local list
+        list=$(gitea_api GET "$(gitea_repo_path)/issues/$n/comments" |
+          jq -c '[.[] | {id, user: .user.login, body, created_at}]')
+        printf '%s' "$issue" | jq -c --argjson c "$list" '. + {comment_list: $c}'
+      else
+        printf '%s' "$issue" | jq -c '{number, title, state, body, user: .user.login,
+          labels: [(.labels // [])[].name], assignees: [(.assignees // [])[].login], comments,
+          created_at, updated_at, html_url}'
+      fi
+      ;;
+    create)
+      local title="" body="" body_file="" labels="" assignees=""
+      while (($#)); do
+        case $1 in
+          --title | -t) title=${2:?}; shift 2 ;;
+          --body | -b) body=${2:?}; shift 2 ;;
+          --body-file | -F) body_file=${2:?}; shift 2 ;;
+          --labels | -l) labels=${2:?}; shift 2 ;;
+          --assignees | -a) assignees=${2:?}; shift 2 ;;
+          *) gitea_die "unknown issue create option: $1" ;;
+        esac
+      done
+      [[ -n $title ]] || gitea_die "issue create needs --title"
+      body=$(read_body_option "$body" "$body_file")
+      local payload
+      payload=$(jq -nc --arg t "$title" --arg b "$body" '{title: $t, body: $b}')
+      [[ -n $labels ]] && payload=$(jq -c --argjson ids "$(label_ids_json "$labels")" '.labels = $ids' <<<"$payload")
+      [[ -n $assignees ]] && payload=$(jq -c --argjson a "$(assignees_json "$assignees")" '.assignees = $a' <<<"$payload")
+      gitea_api POST "$(gitea_repo_path)/issues" "$payload" |
+        jq -c '{number, title, state, html_url}'
+      ;;
+    comment)
+      local n=${1:?usage: gitea issue comment N}; shift
+      local body="" body_file=""
+      while (($#)); do
+        case $1 in
+          --body | -b) body=${2:?}; shift 2 ;;
+          --body-file | -F) body_file=${2:?}; shift 2 ;;
+          *) gitea_die "unknown issue comment option: $1" ;;
+        esac
+      done
+      body=$(read_body_option "$body" "$body_file")
+      [[ -n $body ]] || gitea_die "issue comment needs --body or --body-file"
+      local payload
+      payload=$(jq -nc --arg b "$body" '{body: $b}')
+      gitea_api POST "$(gitea_repo_path)/issues/$n/comments" "$payload" |
+        jq -c '{id, user: .user.login, body, created_at, html_url}'
+      ;;
+    close | reopen)
+      local n=${1:?usage: gitea issue $sub N}; shift
+      local state=closed
+      [[ $sub == reopen ]] && state=open
+      local payload
+      payload=$(jq -nc --arg s "$state" '{state: $s}')
+      gitea_api PATCH "$(gitea_repo_path)/issues/$n" "$payload" |
+        jq -c '{number, title, state, html_url}'
+      ;;
+    edit)
+      local n=${1:?usage: gitea issue edit N}; shift
+      local title="" body="" body_file="" state=""
+      while (($#)); do
+        case $1 in
+          --title | -t) title=${2:?}; shift 2 ;;
+          --body | -b) body=${2:?}; shift 2 ;;
+          --body-file | -F) body_file=${2:?}; shift 2 ;;
+          --state) state=${2:?}; shift 2 ;;
+          *) gitea_die "unknown issue edit option: $1" ;;
+        esac
+      done
+      local payload='{}'
+      [[ -n $title ]] && payload=$(jq -c --arg v "$title" '.title = $v' <<<"$payload")
+      if [[ -n $body || -n $body_file ]]; then
+        body=$(read_body_option "$body" "$body_file")
+        payload=$(jq -c --arg v "$body" '.body = $v' <<<"$payload")
+      fi
+      [[ -n $state ]] && payload=$(jq -c --arg v "$state" '.state = $v' <<<"$payload")
+      [[ $payload == '{}' ]] && gitea_die "issue edit needs at least one of --title/--body/--state"
+      gitea_api PATCH "$(gitea_repo_path)/issues/$n" "$payload" |
+        jq -c '{number, title, state, html_url}'
+      ;;
+    delete)
+      local n=${1:?usage: gitea issue delete N}; shift
+      local yes=0
+      while (($#)); do
+        case $1 in
+          --yes | -y) yes=1; shift ;;
+          *) gitea_die "unknown issue delete option: $1" ;;
+        esac
+      done
+      ((yes)) || gitea_die "refusing to delete an issue without --yes"
+      gitea_api DELETE "$(gitea_repo_path)/issues/$n" >/dev/null
+      printf 'deleted issue #%s\n' "$n"
+      ;;
+    labels)
+      gitea_api GET "$(gitea_repo_path)/labels?limit=50" |
+        jq -c '[.[] | {id, name, color, description}]'
+      ;;
+    search)
+      local q=${1:?usage: gitea issue search QUERY}; shift
+      local state=open type=issues limit=30
+      while (($#)); do
+        case $1 in
+          --state) state=${2:?}; shift 2 ;;
+          --type) type=${2:?}; shift 2 ;;
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown issue search option: $1" ;;
+        esac
+      done
+      gitea_api GET "/repos/issues/search?q=$(gitea_encode "$q")&state=$state&type=$type&limit=$limit" |
+        jq -c '[.[] | {number, title, state, repository: .repository.full_name,
+          user: .user.login, labels: [.labels[].name], updated_at, html_url}]'
+      ;;
+    *) gitea_die "unknown issue command '$sub' (list|get|create|comment|close|reopen|edit|delete|labels|search)" ;;
+  esac
+}
+
+# --- pull requests -----------------------------------------------------------
+
+cmd_pr() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local state=open limit=30
+      while (($#)); do
+        case $1 in
+          --state) state=${2:?}; shift 2 ;;
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown pr list option: $1" ;;
+        esac
+      done
+      gitea_api GET "$(gitea_repo_path)/pulls?state=$state&limit=$limit" |
+        jq -c '[.[] | {number, title, state, user: .user.login, head: .head.ref,
+          base: .base.ref, merged, mergeable, updated_at, html_url}]'
+      ;;
+    get)
+      local n=${1:?usage: gitea pr get N} comments=0
+      shift
+      while (($#)); do
+        case $1 in
+          --comments) comments=1; shift ;;
+          *) gitea_die "unknown pr get option: $1" ;;
+        esac
+      done
+      local pr
+      pr=$(gitea_api GET "$(gitea_repo_path)/pulls/$n")
+      if ((comments)); then
+        local list
+        list=$(gitea_api GET "$(gitea_repo_path)/issues/$n/comments" |
+          jq -c '[.[] | {id, user: .user.login, body, created_at}]')
+        printf '%s' "$pr" | jq -c --argjson c "$list" '. + {comment_list: $c}'
+      else
+        printf '%s' "$pr" | jq -c '{number, title, state, merged, mergeable, body,
+          user: .user.login, head: .head.ref, base: .base.ref, head_sha: .head.sha,
+          additions, deletions, changed_files, created_at, updated_at, html_url}'
+      fi
+      ;;
+    create)
+      local title="" head="" base="" body="" body_file=""
+      while (($#)); do
+        case $1 in
+          --title | -t) title=${2:?}; shift 2 ;;
+          --head | -H) head=${2:?}; shift 2 ;;
+          --base | -B) base=${2:?}; shift 2 ;;
+          --body | -b) body=${2:?}; shift 2 ;;
+          --body-file | -F) body_file=${2:?}; shift 2 ;;
+          *) gitea_die "unknown pr create option: $1" ;;
+        esac
+      done
+      [[ -n $title ]] || gitea_die "pr create needs --title"
+      [[ -n $head ]] || gitea_die "pr create needs --head BRANCH"
+      [[ -n $base ]] || base=$(default_branch)
+      body=$(read_body_option "$body" "$body_file")
+      local payload
+      payload=$(jq -nc --arg t "$title" --arg h "$head" --arg b "$base" --arg d "$body" \
+        '{title: $t, head: $h, base: $b, body: $d}')
+      gitea_api POST "$(gitea_repo_path)/pulls" "$payload" |
+        jq -c '{number, title, state, head: .head.ref, base: .base.ref, html_url}'
+      ;;
+    merge)
+      local n=${1:?usage: gitea pr merge N}; shift
+      local method=merge delete_branch=false title="" message=""
+      while (($#)); do
+        case $1 in
+          --method) method=${2:?}; shift 2 ;;
+          --delete-branch) delete_branch=true; shift ;;
+          --title) title=${2:?}; shift 2 ;;
+          --message) message=${2:?}; shift 2 ;;
+          *) gitea_die "unknown pr merge option: $1" ;;
+        esac
+      done
+      case $method in
+        merge | squash | rebase | rebase-merge | fast-forward-only | manually-merged) ;;
+        *) gitea_die "invalid --method '$method'" ;;
+      esac
+      local payload
+      payload=$(jq -nc --arg m "$method" --argjson d "$delete_branch" \
+        --arg t "$title" --arg msg "$message" \
+        '{do: $m, delete_branch_after_merge: $d}
+         + (if $t != "" then {merge_title_field: $t} else {} end)
+         + (if $msg != "" then {merge_message_field: $msg} else {} end)')
+      local out
+      out=$(gitea_api POST "$(gitea_repo_path)/pulls/$n/merge" "$payload")
+      if [[ -n $out ]]; then
+        printf '%s' "$out" | jq -c '.'
+      else
+        printf 'merged PR #%s (%s)\n' "$n" "$method"
+      fi
+      ;;
+    diff)
+      local n=${1:?usage: gitea pr diff N}
+      gitea_api_text "$(gitea_repo_path)/pulls/$n.diff"
+      ;;
+    checks)
+      local n=${1:?usage: gitea pr checks N} sha
+      sha=$(gitea_api GET "$(gitea_repo_path)/pulls/$n" | jq -r '.head.sha')
+      gitea_api GET "$(gitea_repo_path)/commits/$sha/status" |
+        jq -c --arg sha "$sha" '{sha: $sha, state, total_count,
+          statuses: [(.statuses // [])[] | {context, status, description}]}'
+      ;;
+    commits)
+      local n=${1:?usage: gitea pr commits N}
+      gitea_api GET "$(gitea_repo_path)/pulls/$n/commits" |
+        jq -c '[.[] | {sha, message: .commit.message, author: .commit.author.name}]'
+      ;;
+    review)
+      local n=${1:?usage: gitea pr review N}; shift
+      local event="" body=""
+      while (($#)); do
+        case $1 in
+          --event | -e) event=${2:?}; shift 2 ;;
+          --body | -b) body=${2:?}; shift 2 ;;
+          *) gitea_die "unknown pr review option: $1" ;;
+        esac
+      done
+      case $event in
+        APPROVED | PENDING | COMMENT | REQUEST_CHANGES | REQUEST_REVIEW) ;;
+        *) gitea_die "pr review needs --event APPROVED|COMMENT|REQUEST_CHANGES|..." ;;
+      esac
+      local payload
+      payload=$(jq -nc --arg e "$event" --arg b "$body" '{event: $e, body: $b}')
+      gitea_api POST "$(gitea_repo_path)/pulls/$n/reviews" "$payload" |
+        jq -c '{id, state, body, submitted_at, html_url}'
+      ;;
+    comment)
+      local n=${1:?usage: gitea pr comment N}; shift
+      local body="" body_file=""
+      while (($#)); do
+        case $1 in
+          --body | -b) body=${2:?}; shift 2 ;;
+          --body-file | -F) body_file=${2:?}; shift 2 ;;
+          *) gitea_die "unknown pr comment option: $1" ;;
+        esac
+      done
+      body=$(read_body_option "$body" "$body_file")
+      [[ -n $body ]] || gitea_die "pr comment needs --body or --body-file"
+      local payload
+      payload=$(jq -nc --arg b "$body" '{body: $b}')
+      gitea_api POST "$(gitea_repo_path)/issues/$n/comments" "$payload" |
+        jq -c '{id, user: .user.login, body, created_at, html_url}'
+      ;;
+    *) gitea_die "unknown pr command '$sub' (list|get|create|merge|diff|checks|commits|review|comment)" ;;
+  esac
+}
+
+# --- Actions / CI ------------------------------------------------------------
+
+format_run_list() {
+  jq -c '[.[] | {id, run_number, status, conclusion, event, head_branch,
+    display_title, created_at, html_url}]'
+}
+
+cmd_run() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  local repo
+  repo=$(gitea_repo)
+  case $sub in
+    list)
+      local branch="" status="" event="" limit=10
+      while (($#)); do
+        case $1 in
+          --branch) branch=${2:?}; shift 2 ;;
+          --status) status=${2:?}; shift 2 ;;
+          --event) event=${2:?}; shift 2 ;;
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown run list option: $1" ;;
+        esac
+      done
+      local path="/repos/$repo/actions/runs?limit=$limit"
+      [[ -n $branch ]] && path+="&branch=$(gitea_encode "$branch")"
+      [[ -n $status ]] && path+="&status=$(gitea_encode "$status")"
+      [[ -n $event ]] && path+="&event=$(gitea_encode "$event")"
+      gitea_api GET "$path" | jq -c '.workflow_runs' | format_run_list
+      ;;
+    latest)
+      local branch="" id_only=0
+      while (($#)); do
+        case $1 in
+          --branch) branch=${2:?}; shift 2 ;;
+          --id-only) id_only=1; shift ;;
+          *) gitea_die "unknown run latest option: $1" ;;
+        esac
+      done
+      local path="/repos/$repo/actions/runs?limit=1"
+      [[ -n $branch ]] && path+="&branch=$(gitea_encode "$branch")"
+      local run
+      run=$(gitea_api GET "$path" | jq -c '.workflow_runs[0] // empty')
+      [[ -n $run ]] || gitea_die "no workflow runs found"
+      if ((id_only)); then
+        printf '%s' "$run" | jq -r '.id'
+      else
+        printf '%s' "$run" | jq -c '{id, run_number, status, conclusion, event,
+          head_branch, head_sha, display_title, created_at, html_url}'
+      fi
+      ;;
+    get)
+      local id=${1:?usage: gitea run get RUN_ID}
+      gitea_api GET "/repos/$repo/actions/runs/$id" | jq -c '.'
+      ;;
+    jobs)
+      local id=${1:?usage: gitea run jobs RUN_ID}
+      gitea_api GET "/repos/$repo/actions/runs/$id/jobs" |
+        jq -c '[.jobs[] | {id, name, status, conclusion, runner_name,
+          started_at, completed_at, html_url}]'
+      ;;
+    logs)
+      local id=${1:?usage: gitea run logs RUN_ID}; shift
+      local job="" tail=80
+      while (($#)); do
+        case $1 in
+          --job) job=${2:?}; shift 2 ;;
+          --tail) tail=${2:?}; shift 2 ;;
+          *) gitea_die "unknown run logs option: $1" ;;
+        esac
+      done
+      if [[ -n $job ]]; then
+        gitea_api_text "/repos/$repo/actions/jobs/$job/logs" | tail -n "$tail"
+        return 0
+      fi
+      local jobs
+      jobs=$(gitea_api GET "/repos/$repo/actions/runs/$id/jobs")
+      local job_id job_name
+      while IFS=$'\t' read -r job_id job_name; do
+        printf '\n=== job %s (id %s) ===\n' "$job_name" "$job_id"
+        gitea_api_text "/repos/$repo/actions/jobs/$job_id/logs" | tail -n "$tail" || true
+      done < <(printf '%s' "$jobs" | jq -r '.jobs[] | [.id, .name] | @tsv')
+      ;;
+    watch)
+      local id=${1:?usage: gitea run watch RUN_ID}; shift
+      local interval=10 timeout=1800
+      while (($#)); do
+        case $1 in
+          --interval) interval=${2:?}; shift 2 ;;
+          --timeout) timeout=${2:?}; shift 2 ;;
+          *) gitea_die "unknown run watch option: $1" ;;
+        esac
+      done
+      local start now run status conclusion
+      start=$(date +%s)
+      while :; do
+        run=$(gitea_api GET "/repos/$repo/actions/runs/$id")
+        status=$(printf '%s' "$run" | jq -r '.status')
+        conclusion=$(printf '%s' "$run" | jq -r '.conclusion // ""')
+        gitea_note "run #$(printf '%s' "$run" | jq -r '.run_number') [${id}] status=$status${conclusion:+ conclusion=$conclusion}"
+        if [[ $status == completed || -n $conclusion ]] || [[ $status == success || $status == failure || $status == cancelled || $status == skipped ]]; then
+          break
+        fi
+        now=$(date +%s)
+        if ((now - start >= timeout)); then
+          gitea_note "watch timed out after ${timeout}s"
+          exit 2
+        fi
+        sleep "$interval"
+      done
+      local result
+      result=$(gitea_api GET "/repos/$repo/actions/runs/$id/jobs" |
+        jq -c --argjson run "$run" \
+          '{run: {id: $run.id, run_number: $run.run_number, status: $run.status,
+             conclusion: $run.conclusion, event: $run.event,
+             head_branch: $run.head_branch, html_url: $run.html_url},
+            jobs: [.jobs[] | {name, status, conclusion}]}')
+      printf '%s\n' "$result"
+      case $conclusion in
+        success | skipped | neutral | "") return 0 ;;
+        *) return 1 ;;
+      esac
+      ;;
+    rerun)
+      local id=${1:?usage: gitea run rerun RUN_ID}; shift
+      local failed=0
+      while (($#)); do
+        case $1 in
+          --failed) failed=1; shift ;;
+          *) gitea_die "unknown run rerun option: $1" ;;
+        esac
+      done
+      local path="/repos/$repo/actions/runs/$id/rerun"
+      ((failed)) && path="/repos/$repo/actions/runs/$id/rerun-failed-jobs"
+      local out
+      out=$(gitea_api POST "$path")
+      if [[ -n $out ]]; then
+        printf '%s' "$out" | jq -c '{id, run_number, status, html_url}'
+      else
+        printf 'queued rerun for run %s\n' "$id"
+      fi
+      ;;
+    cancel)
+      local id=${1:?usage: gitea run cancel RUN_ID}
+      local out
+      out=$(gitea_api POST "/repos/$repo/actions/runs/$id/cancel")
+      if [[ -n $out ]]; then printf '%s' "$out" | jq -c '{id, run_number, status}'; else printf 'cancel requested for run %s\n' "$id"; fi
+      ;;
+    artifacts)
+      local id=${1:?usage: gitea run artifacts RUN_ID}
+      gitea_api GET "/repos/$repo/actions/runs/$id/artifacts" |
+        jq -c '[.artifacts[] | {id, name, size_in_bytes, expired, created_at}]'
+      ;;
+    *) gitea_die "unknown run command '$sub' (list|latest|get|jobs|logs|watch|rerun|cancel|artifacts)" ;;
+  esac
+}
+
+cmd_job() {
+  local sub=${1:-logs}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    logs)
+      local id=${1:?usage: gitea job logs JOB_ID}; shift
+      local tail=""
+      while (($#)); do
+        case $1 in
+          --tail) tail=${2:?}; shift 2 ;;
+          *) gitea_die "unknown job logs option: $1" ;;
+        esac
+      done
+      local repo
+      repo=$(gitea_repo)
+      if [[ -n $tail ]]; then
+        gitea_api_text "/repos/$repo/actions/jobs/$id/logs" | tail -n "$tail"
+      else
+        gitea_api_text "/repos/$repo/actions/jobs/$id/logs"
+      fi
+      ;;
+    *) gitea_die "unknown job command '$sub' (logs)" ;;
+  esac
+}
+
+cmd_workflow() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  local repo
+  repo=$(gitea_repo)
+  case $sub in
+    list)
+      gitea_api GET "/repos/$repo/actions/workflows" |
+        jq -c '[.workflows[] | {id, name, path, state, badge_url, html_url}]'
+      ;;
+    dispatch)
+      local file=${1:-} ref=main
+      [[ -n ${1:-} && ${1:-} != --* ]] && { file=$1; shift; }
+      [[ -n $file ]] || gitea_die "usage: gitea workflow dispatch FILE [--ref main] [--input k=v]"
+      local inputs='{}'
+      while (($#)); do
+        case $1 in
+          --ref) ref=${2:?}; shift 2 ;;
+          --input)
+            local pair=${2:?} key value
+            key=${pair%%=*}
+            value=${pair#*=}
+            [[ $pair == *=* && -n $key ]] || gitea_die "--input expects key=value"
+            inputs=$(jq -c --arg k "$key" --arg v "$value" '. + {($k): $v}' <<<"$inputs")
+            shift 2
+            ;;
+          *) gitea_die "unknown workflow dispatch option: $1" ;;
+        esac
+      done
+      if [[ $ref != refs/* && ! $ref =~ ^[0-9a-f]{40}$ ]]; then
+        ref="refs/heads/$ref"
+      fi
+      local payload
+      payload=$(jq -nc --arg r "$ref" --argjson i "$inputs" '{ref: $r, inputs: $i}')
+      local out
+      out=$(gitea_api POST "/repos/$repo/actions/workflows/$file/dispatches?return_run_details=true" "$payload")
+      if [[ -n $out ]]; then
+        # RunDetails = {workflow_run_id, run_url, html_url}
+        printf '%s' "$out" | jq -c '{workflow_run_id, run_url, html_url}'
+      else
+        printf 'dispatched %s on %s\n' "$file" "$ref"
+      fi
+      ;;
+    enable | disable)
+      local file=${1:?usage: gitea workflow $sub FILE}
+      local action=enable
+      [[ $sub == disable ]] && action=disable
+      gitea_api PUT "/repos/$repo/actions/workflows/$file/$action" >/dev/null
+      printf '%s %s\n' "$action" "$file"
+      ;;
+    *) gitea_die "unknown workflow command '$sub' (list|dispatch|enable|disable)" ;;
+  esac
+}
+
+cmd_runner() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local scope=admin org=""
+      while (($#)); do
+        case $1 in
+          --scope) scope=${2:?}; shift 2 ;;
+          --org) org=${2:?}; shift 2 ;;
+          *) gitea_die "unknown runner list option: $1" ;;
+        esac
+      done
+      local path
+      case $scope in
+        admin) path=/admin/actions/runners ;;
+        user) path=/user/actions/runners ;;
+        repo) path="/repos/$(gitea_repo)/actions/runners" ;;
+        org)
+          [[ -n $org ]] || gitea_die "--org is required for --scope org"
+          path="/orgs/$org/actions/runners"
+          ;;
+        *) gitea_die "unknown scope '$scope' (admin|user|org|repo)" ;;
+      esac
+      gitea_api GET "$path" |
+        jq -c '{total_count, runners: [.runners[] | {id, name, status, busy, disabled,
+          ephemeral, labels: [.labels[].name]}]}'
+      ;;
+    *) gitea_die "unknown runner command '$sub' (list)" ;;
+  esac
+}
+
+cmd_artifact() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  local repo
+  repo=$(gitea_repo)
+  case $sub in
+    list)
+      local run=${1:?usage: gitea artifact list RUN_ID}
+      gitea_api GET "/repos/$repo/actions/runs/$run/artifacts" |
+        jq -c '[.artifacts[] | {id, name, size_in_bytes, expired, created_at}]'
+      ;;
+    download)
+      local id=${1:?usage: gitea artifact download ARTIFACT_ID OUT_FILE} out=${2:?usage: gitea artifact download ARTIFACT_ID OUT_FILE}
+      gitea_api_download "/repos/$repo/actions/artifacts/$id/zip" "$out"
+      printf 'wrote %s\n' "$out"
+      ;;
+    *) gitea_die "unknown artifact command '$sub' (list|download)" ;;
+  esac
+}
+
+cmd_secret() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  local scope=repo org=""
+  local -a rest=()
+  # --scope/--org can appear anywhere after the command name
+  while (($#)); do
+    case $1 in
+      --scope) scope=${2:?}; shift 2 ;;
+      --org) org=${2:?}; shift 2 ;;
+      *) rest+=("$1"); shift ;;
+    esac
+  done
+  set -- "${rest[@]}"
+  local base
+  base=$(actions_scope_path "$scope" "$org")
+  case $sub in
+    list)
+      # Gitea 28.x exposes PUT/DELETE for user secrets but no list endpoint.
+      if [[ $scope == user ]]; then
+        gitea_die "Gitea 28.x has no API to list user-scoped secrets (only repository and organization scopes)"
+      fi
+      gitea_api GET "$base/secrets" | jq -c '[.[] | {name, description, created_at}]'
+      ;;
+    set)
+      local name=${1:?usage: gitea secret set NAME [--value V]}; shift
+      local value="" description=""
+      while (($#)); do
+        case $1 in
+          --value | -v) value=${2:?}; gitea_note "warning: --value puts the secret in shell history; prefer stdin"; shift 2 ;;
+          --description) description=${2:?}; shift 2 ;;
+          *) gitea_die "unknown secret set option: $1" ;;
+        esac
+      done
+      if [[ -z $value && ! -t 0 ]]; then value=$(cat); fi
+      if [[ -z $value && -t 0 ]]; then
+        printf 'secret value: ' >&2
+        IFS= read -rs value
+        printf '\n' >&2
+      fi
+      [[ -n $value ]] || gitea_die "secret set needs a value (--value, pipe on stdin, or tty prompt); if you piped a token generator, it produced no output — check the left side of the pipe"
+      local payload
+      payload=$(jq -nc --arg d "$value" --arg desc "$description" '{data: $d} + (if $desc != "" then {description: $desc} else {} end)')
+      gitea_api PUT "$base/secrets/$name" "$payload" >/dev/null
+      printf 'set secret %s (scope=%s)\n' "$name" "$scope"
+      ;;
+    delete)
+      local name=${1:?usage: gitea secret delete NAME}
+      gitea_api DELETE "$base/secrets/$name" >/dev/null
+      printf 'deleted secret %s (scope=%s)\n' "$name" "$scope"
+      ;;
+    *) gitea_die "unknown secret command '$sub' (list|set|delete)" ;;
+  esac
+}
+
+cmd_variable() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  local scope=repo org=""
+  local -a rest=()
+  while (($#)); do
+    case $1 in
+      --scope) scope=${2:?}; shift 2 ;;
+      --org) org=${2:?}; shift 2 ;;
+      *) rest+=("$1"); shift ;;
+    esac
+  done
+  set -- "${rest[@]}"
+  local base
+  base=$(actions_scope_path "$scope" "$org")
+  case $sub in
+    list)
+      gitea_api GET "$base/variables" | jq -c '[.[] | {name, data, description}]'
+      ;;
+    set)
+      local name=${1:?usage: gitea variable set NAME [--value V]}; shift
+      local value="" description=""
+      while (($#)); do
+        case $1 in
+          --value | -v) value=${2:?}; shift 2 ;;
+          --description) description=${2:?}; shift 2 ;;
+          *) gitea_die "unknown variable set option: $1" ;;
+        esac
+      done
+      if [[ -z $value && ! -t 0 ]]; then value=$(cat); fi
+      if [[ -z $value && -t 0 ]]; then
+        printf 'variable value: ' >&2
+        IFS= read -r value
+      fi
+      [[ -n $value ]] || gitea_die "variable set needs a value (--value, stdin, or tty prompt)"
+      local payload method=POST
+      payload=$(jq -nc --arg v "$value" --arg desc "$description" '{value: $v} + (if $desc != "" then {description: $desc} else {} end)')
+      # Gitea creates variables with POST and updates them with PUT.
+      [[ $(gitea_http_code GET "$base/variables/$name") == 200 ]] && method=PUT
+      gitea_api "$method" "$base/variables/$name" "$payload" >/dev/null
+      printf 'set variable %s (scope=%s)\n' "$name" "$scope"
+      ;;
+    delete)
+      local name=${1:?usage: gitea variable delete NAME}
+      gitea_api DELETE "$base/variables/$name" >/dev/null
+      printf 'deleted variable %s (scope=%s)\n' "$name" "$scope"
+      ;;
+    *) gitea_die "unknown variable command '$sub' (list|set|delete)" ;;
+  esac
+}
+
+# --- releases / packages -----------------------------------------------------
+
+cmd_release() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local limit=20
+      while (($#)); do
+        case $1 in
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown release list option: $1" ;;
+        esac
+      done
+      gitea_api GET "$(gitea_repo_path)/releases?limit=$limit" |
+        jq -c '[.[] | {id, tag_name, name, draft, prerelease, published_at, html_url}]'
+      ;;
+    create)
+      local tag="" name="" body="" body_file="" draft=false prerelease=false
+      while (($#)); do
+        case $1 in
+          --tag | -t) tag=${2:?}; shift 2 ;;
+          --name | -n) name=${2:?}; shift 2 ;;
+          --body | -b) body=${2:?}; shift 2 ;;
+          --body-file | -F) body_file=${2:?}; shift 2 ;;
+          --draft) draft=true; shift ;;
+          --prerelease) prerelease=true; shift ;;
+          *) gitea_die "unknown release create option: $1" ;;
+        esac
+      done
+      [[ -n $tag ]] || gitea_die "release create needs --tag"
+      body=$(read_body_option "$body" "$body_file")
+      local payload
+      payload=$(jq -nc --arg t "$tag" --arg n "$name" --arg b "$body" \
+        --argjson d "$draft" --argjson p "$prerelease" \
+        '{tag_name: $t, name: $n, body: $b, draft: $d, prerelease: $p}')
+      gitea_api POST "$(gitea_repo_path)/releases" "$payload" |
+        jq -c '{id, tag_name, name, draft, prerelease, html_url}'
+      ;;
+    *) gitea_die "unknown release command '$sub' (list|create)" ;;
+  esac
+}
+
+cmd_package() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local owner="" type="" limit=30
+      while (($#)); do
+        case $1 in
+          --owner) owner=${2:?}; shift 2 ;;
+          --type) type=${2:?}; shift 2 ;;
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown package list option: $1" ;;
+        esac
+      done
+      # owner defaults to the repository owner
+      if [[ -z $owner ]]; then
+        owner=$(repo_slug_of "")
+        owner=${owner%%/*}
+      fi
+      local path="/packages/$(gitea_encode "$owner")?limit=$limit"
+      [[ -n $type ]] && path+="&type=$(gitea_encode "$type")"
+      gitea_api GET "$path" |
+        jq -c '[.[] | {id, name, version, type, html_url, created_at}]'
+      ;;
+    *) gitea_die "unknown package command '$sub' (list)" ;;
+  esac
+}
+
+# --- notifications -----------------------------------------------------------
+
+cmd_notify() {
+  local sub=${1:-list}
+  if (($# > 0)); then shift; fi
+  case $sub in
+    list)
+      local all=false limit=30
+      while (($#)); do
+        case $1 in
+          --all) all=true; shift ;;
+          --limit) limit=${2:?}; shift 2 ;;
+          *) gitea_die "unknown notify list option: $1" ;;
+        esac
+      done
+      gitea_api GET "/notifications?limit=$limit&all=$all" |
+        jq -c '[.[] | {id, unread, pinned, repository: .repository.full_name,
+          subject: {title: .subject.title, type: .subject.type, url: .subject.url},
+          updated_at}]'
+      ;;
+    read)
+      local id=${1:?usage: gitea notify read ID}
+      gitea_api PATCH "/notifications/threads/$id" >/dev/null
+      printf 'marked notification %s read\n' "$id"
+      ;;
+    read-all)
+      gitea_api PUT "/notifications?all=true&to-status=read" >/dev/null
+      printf 'marked all notifications read\n'
+      ;;
+    *) gitea_die "unknown notify command '$sub' (list|read|read-all)" ;;
+  esac
+}
+
+# --- dispatch ----------------------------------------------------------------
+
+main() {
+  local cmd=${1:-help}
+  if (($# > 0)); then shift; fi
+  case $cmd in
+    help | -h | --help) usage ;;
+    version) cmd_version ;;
+    whoami) cmd_whoami ;;
+    doctor) cmd_doctor ;;
+    open) cmd_open "$@" ;;
+    api) cmd_api "$@" ;;
+    repo) cmd_repo "$@" ;;
+    issue) cmd_issue "$@" ;;
+    pr) cmd_pr "$@" ;;
+    run) cmd_run "$@" ;;
+    job) cmd_job "$@" ;;
+    workflow) cmd_workflow "$@" ;;
+    runner) cmd_runner "$@" ;;
+    artifact) cmd_artifact "$@" ;;
+    secret) cmd_secret "$@" ;;
+    variable) cmd_variable "$@" ;;
+    release) cmd_release "$@" ;;
+    package) cmd_package "$@" ;;
+    notify) cmd_notify "$@" ;;
+    *) gitea_die "unknown command '$cmd' (run 'gitea help')" ;;
+  esac
+}
+
+main "$@"

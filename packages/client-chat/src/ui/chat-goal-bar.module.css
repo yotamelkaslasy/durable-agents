@@ -1,0 +1,84 @@
+/* The GoalBar: the reference's goal strip above the composer
+   (`ui-goal/src/client/GoalBar.module.css`), adapted to this sheet's tokens. The bar
+   sits in the composer stack before the queue dock (upstream's dock order 10 then 20). */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  min-width: 0;
+  padding-block: var(--da-space-4);
+  padding-inline: var(--da-space-8);
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-xl);
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  --da-elevation-stroke-color: transparent;
+  box-shadow: var(--da-elevation-panel);
+}
+.bar[data-goal-phase="blocked"] {
+  border-color: var(--da-warning-soft);
+}
+.glyph {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+.bar[data-goal-phase="blocked"] .glyph {
+  color: var(--da-warning);
+}
+.label {
+  flex: none;
+  font-weight: 600;
+  color: var(--da-foreground);
+}
+.objective {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--da-muted-foreground);
+}
+.rounds {
+  flex: none;
+  color: var(--da-foreground-faint);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-2);
+}
+.actions button[data-size="icon-xs"] {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.editBar {
+  gap: var(--da-space-6);
+}
+.editBar button[data-size="icon-xs"] {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.editInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+}
+.error {
+  margin: 0;
+  padding-inline: var(--da-space-8);
+  color: var(--da-state-error-secondary);
+  font-size: var(--da-text-2xs);
+}

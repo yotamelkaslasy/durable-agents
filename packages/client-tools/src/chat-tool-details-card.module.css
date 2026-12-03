@@ -1,0 +1,221 @@
+/* The recorded-entity card on the --da-* sheet: one vocabulary for the goal, job
+   and terminal result fields, the todo list and the settled question. Ported from
+   the reference's `ui/chat-tool-details-card.module.css` onto this repo's token
+   sheet. Dark is the single html[data-da-dark-theme] selector, so no sheet writes a
+   dark: branch. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-code-bg);
+  padding: var(--da-space-8);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex: none;
+  border-radius: var(--da-radius-sm);
+  padding: 0 var(--da-space-6);
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+.badgeNeutral {
+  color: var(--da-muted-foreground);
+}
+
+.badgeBusiness {
+  color: var(--da-state-business-primary);
+}
+
+.badgeSuccess {
+  color: var(--da-success);
+}
+
+.badgeWarning {
+  color: var(--da-warning);
+}
+
+.badgeError {
+  color: var(--da-destructive);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  overflow-wrap: break-word;
+}
+
+/* The 5.5em label column: wide enough for the longest control label, narrow enough
+   that the value keeps the row. */
+.fields {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: var(--da-space-4) var(--da-space-8);
+  margin: 0;
+  min-width: 0;
+}
+
+.fieldRow {
+  display: contents;
+}
+
+.fieldLabel {
+  color: var(--da-muted-foreground);
+  overflow-wrap: break-word;
+}
+
+.fieldValue {
+  margin: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* A recorded code/blob value keeps its own whitespace and reads monospace. */
+.fieldCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+/* The todo checklist: one 16px mark slot on each item's first line, with the item's
+   words taking the rest. The completed row keeps the sheet's muted treatment rather
+   than a strike, matching the composer's To-do's panel. */
+.todos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.todoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--da-space-10);
+  min-width: 0;
+}
+
+.todoMarker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: var(--da-space-20);
+}
+
+.todoContent {
+  min-width: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+.todoCompleted {
+  color: var(--da-muted-foreground);
+}
+
+.line {
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The entity list (deliveries, schedules, skill operations): one block per entity,
+   separated by a hairline instead of nested cards. */
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-10);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  min-width: 0;
+  padding-top: var(--da-space-10);
+  border-top: 1px solid var(--da-border);
+}
+
+.item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.itemTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* The long recorded body: bounded, scrollable, and never the card's first paint. */
+.bodyText {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--da-space-8);
+  border-radius: var(--da-radius-sm);
+  background-color: var(--da-surface-1);
+  color: var(--da-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown {
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--da-space-2) 0;
+  min-width: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  overflow-wrap: break-word;
+}

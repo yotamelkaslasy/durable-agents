@@ -1,0 +1,43 @@
+/* The blank New Session workspace chip and its menu: the hero row's one control
+   (upstream's EmptyHero `WorkspaceChip`). A ghost-outline chip over the composer column,
+   centered under the headline; the menu lists the existing workspace groups and the
+   one browse row. Colours come from the --da-* token sheet; dark is the single
+   `html[data-da-dark-theme]` selector, so this sheet writes no dark branch. */
+
+.chip {
+  gap: var(--da-space-6);
+}
+
+.chip .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+.label {
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.chevron {
+  color: var(--da-muted-foreground);
+}
+
+/* The workspace menu: wide enough for a directory label, with the same 4px item
+   rhythm the session row menus use. */
+.menu {
+  min-width: 14rem;
+}
+
+.row {
+  gap: var(--da-space-8);
+}
+
+.row .icon {
+  color: var(--da-muted-foreground);
+}
+
+.rowLabel {
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+}

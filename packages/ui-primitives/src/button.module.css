@@ -1,0 +1,183 @@
+/* Variants and sizes are data-* selectors, per the plan's UI rules: the
+   stylesheet owns the variant, the component only publishes which one it is.
+   Every value comes from a --da-* alias; the primitives contract spec fails on
+   a literal colour. The `:where()` around each hover rule's variant attribute
+   keeps that rule at [0,3,0] instead of [0,4,0]; it still beats the variant's
+   own base rule at [0,2,0], and each variant matches a different element. */
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-6);
+  /* Upstream's control ladder: the default (`md`) is H36/R12 beside `sm`'s H28/R8
+     (ui-primitives/README.md:119; Button.module.css:23-34). `--da-radius-lg` is
+     upstream's radius-md, 12px. */
+  height: 2.25rem;
+  padding-inline: var(--da-space-10);
+  border: 1px solid transparent;
+  border-radius: var(--da-radius-lg);
+  background-clip: padding-box;
+  font: inherit;
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--da-transition-duration) var(--da-ease-in-out),
+    border-color var(--da-transition-duration) var(--da-ease-in-out),
+    color var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.button > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.button:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.button[aria-invalid='true'] {
+  border-color: var(--da-destructive);
+}
+
+.button[data-variant='default'] {
+  /* The primary ladder (07 §5): fill, hover, and the dimmed pressed fill. */
+  background-color: var(--da-button-primary-fill);
+  color: var(--da-primary-foreground);
+}
+
+.button:where([data-variant='default']):hover:not(:disabled) {
+  background-color: var(--da-button-primary-hover);
+}
+
+.button[data-variant='default']:active:not(:disabled) {
+  background-color: var(--da-button-primary-dimmed);
+}
+
+.button[data-variant='outline'] {
+  border-color: var(--da-border);
+  background-color: var(--da-background);
+  color: var(--da-foreground);
+}
+
+.button:where([data-variant='outline']):hover:not(:disabled),
+.button[data-variant='outline'][aria-expanded='true'] {
+  background-color: var(--da-muted);
+}
+
+.button[data-variant='secondary'] {
+  /* The raised surface: upstream's floating fills. */
+  background-color: var(--da-button-floating-fill);
+  color: var(--da-secondary-foreground);
+}
+
+.button:where([data-variant='secondary']):hover:not(:disabled),
+.button[data-variant='secondary'][aria-expanded='true'] {
+  background-color: var(--da-button-floating-hover);
+}
+
+.button[data-variant='ghost'] {
+  background-color: transparent;
+  color: var(--da-foreground);
+}
+
+/* 07 §5: the ghost-active ladder — hover wash, the open fill and its border. */
+.button:where([data-variant='ghost']):hover:not(:disabled) {
+  background-color: var(--da-button-ghost-active-hover);
+}
+
+.button[data-variant='ghost'][aria-expanded='true'] {
+  background-color: var(--da-button-ghost-active-fill);
+  border-color: var(--da-button-ghost-active-border);
+}
+
+.button[data-variant='destructive'] {
+  background-color: color-mix(in oklch, var(--da-destructive) 10%, transparent);
+  color: var(--da-destructive);
+}
+
+.button:where([data-variant='destructive']):hover:not(:disabled) {
+  background-color: color-mix(in oklch, var(--da-destructive) 20%, transparent);
+}
+
+.button[data-variant='link'] {
+  background-color: transparent;
+  color: var(--da-primary);
+  text-underline-offset: 4px;
+}
+
+.button:where([data-variant='link']):hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.button[data-size='xs'] {
+  height: 1.5rem;
+  gap: var(--da-space-4);
+  padding-inline: var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  font-size: var(--da-text-xs);
+}
+
+.button[data-size='xs'] > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.button[data-size='sm'] {
+  height: 1.75rem;
+  padding-inline: var(--da-space-10);
+  border-radius: var(--da-radius-md);
+  font-size: var(--da-text-xs);
+}
+
+.button[data-size='sm'] > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.button[data-size='lg'] {
+  height: 2.25rem;
+  padding-inline: var(--da-space-10);
+}
+
+.button[data-size='icon'] {
+  width: 2rem;
+  padding-inline: 0;
+}
+
+.button[data-size='icon-xs'] {
+  width: 1.5rem;
+  padding-inline: 0;
+  border-radius: var(--da-radius-md);
+}
+
+.button[data-size='icon-xs'] > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.button[data-size='icon-sm'] {
+  width: 1.75rem;
+  padding-inline: 0;
+  border-radius: var(--da-radius-md);
+}
+
+.button[data-size='icon-lg'] {
+  width: 2.25rem;
+  padding-inline: 0;
+}
+
+.button[data-size='icon-circle'] {
+  width: 2rem;
+  padding-inline: 0;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}

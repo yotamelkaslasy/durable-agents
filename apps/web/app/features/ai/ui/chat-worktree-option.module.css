@@ -1,0 +1,45 @@
+/* The empty session hero's branch fact and first-send checkbox. */
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-12);
+}
+
+.branch {
+  padding: var(--da-space-4) var(--da-space-8);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-muted);
+  overflow-wrap: anywhere;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  cursor: pointer;
+}
+
+.option input {
+  accent-color: var(--da-primary);
+}
+
+.option:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.reason {
+  font-size: var(--da-text-xs);
+  text-align: center;
+}

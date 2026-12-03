@@ -1,0 +1,309 @@
+/* One row in the session header's jobs popover: the reference's live card, its settled line, the
+   two-press stop square and the retained-output panel, moved rule for rule (with declarations
+   unchanged) out of `chat-jobs-popover.module.css`. The trigger, the card/section shell and the
+   shared `.chevron` base stay in the popover's own sheet; `.chevronOpen` is the row's expansion
+   modifier on that base. */
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Row plus its optional stop button; the row button keeps its full-width hit
+   area by flexing (`:124-130`). */
+.rowLine {
+  display: flex;
+  gap: var(--da-space-6);
+  align-items: stretch;
+}
+
+/* Live rows read as filled cards so running work outranks the settled tail
+   (`:132-167`): the inner padding frames the row and both trailing controls on
+   the fill, and the hover wash sits on the card so the controls never escape it. */
+.rowLineLive {
+  padding: var(--da-space-4);
+  margin: 0 var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  margin-bottom: var(--da-space-8);
+}
+
+.rowLineLive:hover {
+  background: color-mix(in srgb, var(--da-foreground) 9%, transparent);
+}
+
+/* The kind badge shares the card fill, so it pops on the menu surface instead. */
+.rowLineLive .kind {
+  background: var(--da-menu-surface);
+}
+
+.rowLine .row {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The card carries the hover wash; the inner row stays transparent so the two
+   washes never stack, keeping keyboard focus its own visible state. */
+.rowLineLive .row:hover {
+  background: transparent;
+}
+
+.rowLineLive .row {
+  border-radius: var(--da-radius-sm);
+}
+
+.rowLineLive .row:focus-visible {
+  background: color-mix(in srgb, var(--da-foreground) 6%, transparent);
+}
+
+/* The expand affordance on live rows: a persistent bordered square, so the
+   control reads as a button before hover (it lives inside the row toggle). */
+.chevronBox {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: var(--da-hairline) solid var(--da-input);
+  border-radius: var(--da-radius-sm);
+  background: var(--da-menu-surface);
+}
+
+/* Two-press stop affordance on running job rows: same persistent square
+   (`:184-228`). */
+.stop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: var(--da-hairline) solid var(--da-input);
+  border-radius: var(--da-radius-sm);
+  background: var(--da-menu-surface);
+  color: var(--da-foreground-soft);
+  cursor: pointer;
+}
+
+.stop:hover,
+.stop:focus-visible {
+  border-color: color-mix(in srgb, var(--da-destructive) 45%, transparent);
+  color: var(--da-destructive);
+}
+
+/* The armed press widens into a labelled danger pill so the confirm step is
+   legible without hover; the destructive token is the one StateDot uses. */
+.stopArmed,
+.stopArmed:hover,
+.stopArmed:focus-visible {
+  gap: var(--da-space-4);
+  width: auto;
+  padding: 0 var(--da-space-6);
+  border-color: color-mix(in srgb, var(--da-destructive) 45%, transparent);
+  background: color-mix(in srgb, var(--da-destructive) 12%, transparent);
+  color: var(--da-destructive);
+}
+
+.stopLabel {
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  white-space: nowrap;
+}
+
+.stopFailed {
+  color: var(--da-destructive);
+}
+
+/* One row (`:230-264`). */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 28px;
+  padding: var(--da-space-4) var(--da-space-6);
+  border: 0;
+  border-radius: var(--da-radius-md);
+  background: transparent;
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--da-muted);
+}
+
+.rowSettled {
+  color: var(--da-muted-foreground);
+}
+
+/* A settled row whose ring retained nothing is a static line, not a control: it keeps
+   the settled row geometry but states no click (upstream rowStatic). */
+.rowStatic {
+  cursor: default;
+}
+
+/* Live rows align the dot with the first text line, not the row center. */
+.row .rowDot {
+  flex: none;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  min-width: 0;
+}
+
+.primary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.secondary {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  min-width: 0;
+}
+
+.kind {
+  flex: none;
+  padding: 0 var(--da-space-4);
+  border-radius: var(--da-radius-xs);
+  background: var(--da-muted);
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-3xs);
+  line-height: var(--da-leading-normal);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--da-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A failed task's detail is the producer's raw text, so it has no bound;
+   without this it widens the row past the menu instead of eliding like .label. */
+.status {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-3xs);
+  line-height: var(--da-leading-normal);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.duration {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* The expansion's facts: what the job is, when it started, how it ended and how much it
+   wrote. The row above already states the description, so the panel never repeats it. */
+.details {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-6);
+  margin: 0 var(--da-space-8) var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+}
+
+.facts {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--da-space-2) var(--da-space-8);
+  min-width: 0;
+}
+
+.fact {
+  white-space: nowrap;
+}
+
+/* The panel's Copy control: a quiet text button, since the terminal head that carried
+   upstream's control no longer draws. */
+.copy {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+  font: inherit;
+}
+
+.copy:hover,
+.copy:focus-visible {
+  color: var(--da-foreground-soft);
+}
+
+/* The complete-output file a trimmed ring named: one quiet line above the retained window. */
+.spill {
+  display: flex;
+  gap: var(--da-space-4);
+  margin: 0 var(--da-space-8) var(--da-space-6);
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  white-space: nowrap;
+}
+
+.spillLabel {
+  flex: none;
+}
+
+.spillPath {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The retained-output panel's upstream geometry (`:342-368`): an 8px inset below its
+   row and a 288px output window. Upstream also rebinds its terminal whitespace and
+   gutter vars here; the local TerminalBlock's own sheet owns those, so this
+   sheet states only the two measures the panel owns. */
+.panel {
+  margin: 0 var(--da-space-8) var(--da-space-8);
+}
+
+.panel :global(pre[data-terminal-scroll]) {
+  max-height: 288px;
+}
+
+.notice {
+  margin: 0 var(--da-space-8) var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+}
+
+.noticeError {
+  color: var(--da-destructive);
+}

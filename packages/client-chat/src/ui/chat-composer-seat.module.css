@@ -1,0 +1,26 @@
+/* The composer seat's own box, ported from the reference
+   `chat-composer-seat.module.css`: the card the input row would have sat in, with
+   the same rim the composer card writes, so the takeover reads as the same surface.
+   Only --da-* tokens; dark is the single `html[data-da-dark-theme]` selector. */
+
+.seat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  width: 100%;
+  min-width: 0;
+  padding: var(--da-space-12) var(--da-space-14);
+  border-width: 0;
+  border-radius: var(--da-radius-panel);
+  corner-shape: var(--da-corner-shape);
+  --da-elevation-stroke-color: var(--da-input);
+  background-color: var(--da-input-major);
+  box-shadow: var(--da-elevation-soft);
+}
+
+/* The families behind the seated one: a quiet line, never a second card. */
+.waiting {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+}

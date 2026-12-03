@@ -1,0 +1,66 @@
+/* The frame's grid tracks are the only owner of column widths: the sidebar and
+   the right column read their resolved width from these tracks, so nothing
+   inside a column sets its own total width. */
+
+.frame {
+  position: relative; /* anchors the drag handles, which straddle column borders */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  /* Sole flex child of the sidebar wrapper. A flex item defaults to
+     shrink-wrap, so without a definite width the leftover row paints as the
+     sidebar wash beside the inset card. */
+  width: 100%;
+  min-width: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* The wash the columns sit in: the inset content card and the sidebar rail
+     prove their insets against it. */
+  background: var(--da-sidebar);
+  /* Tracks are geometry, not motion: a collapse, an expand, a drag and a window
+     resize all land in the paint that changed them, so the center never chases
+     a track edge. */
+}
+
+.sidebarCol {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--da-sidebar);
+}
+
+.mainColumn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* A flex child defaults to `min-height: auto`, so the center occupant grew to its
+   content instead of its track and the column's own clip swallowed the page's
+   scroller: at 1280x720 the column was 720px, the inset card 1255px, and the
+   settings route could not scroll at all. */
+.mainColumn > * {
+  min-height: 0;
+}
+
+/* The right column never clips: its occupant anchors a panel to the frame's
+   right edge and lets the track decide whether the center makes room. With no
+   track the panel hangs over the center from a zero-width column. */
+.rightbarCol {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+}
+
+/* An 8px hit strip centered on the column border via its inline left; no handle
+   draws a visible pill. It rides one rung above the panel (`--da-z-surface` ->
+   `--da-z-surface-raised`) so it stays grabbable when the panel hangs over the center. */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  z-index: var(--da-z-surface-raised);
+  touch-action: none;
+}

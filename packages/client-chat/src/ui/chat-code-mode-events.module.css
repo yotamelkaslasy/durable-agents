@@ -1,0 +1,106 @@
+/* Code Mode's activity rows on the --da-* token sheet. The disclosure chrome
+   (glyph gutter, hidden caret, no border) is chat-accordion.module.css; this sheet
+   carries the nested event rows. Ported from the reference's
+   `ui/chat-code-mode-events.module.css`; every token here is already on the --da-* sheet. Dark is the
+   single html[data-da-dark-theme] selector, so no sheet writes a dark: branch. */
+
+.root {
+  min-width: 0;
+}
+
+.kind {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: color-mix(in oklch, var(--da-muted-foreground) 60%, transparent);
+}
+
+.summary {
+  flex: none;
+  color: var(--da-foreground);
+}
+
+.state {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  color: var(--da-muted-foreground);
+}
+
+/* The nested rows: a bounded scroll so a chatty program cannot own the panel. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  max-height: 8rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: var(--da-space-6);
+}
+
+.eventGlyph {
+  display: inline-flex;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--da-muted-foreground);
+}
+
+.eventGlyph svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.eventKind {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+.eventSep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  align-self: center;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: color-mix(in oklch, var(--da-muted-foreground) 60%, transparent);
+}
+
+.eventText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.neutral {
+  color: var(--da-foreground);
+}
+
+.success {
+  color: var(--da-success);
+}
+
+.error {
+  color: var(--da-destructive);
+}

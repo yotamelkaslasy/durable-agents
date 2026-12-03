@@ -1,0 +1,154 @@
+/* The composer dock's readings — session statistics, token usage, and context
+   occupancy — as the reference renders them: small tertiary pills under the
+   card, each opening its own panel above the trigger. The context pill's own
+   skin lives in chat-context-ring.module.css; the metrics here are the ones
+   both sheets share. Colours come from the --da-* token sheet
+   (@durable-agents/ui-theme); dark is the single `html[data-da-dark-theme]`
+   selector, so this sheet writes no dark branch. */
+
+.icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+
+/* The pill and the static reading are the same box: a pill that cannot open a
+   panel is not a control, so it keeps the resting tone and no hover. The
+   `reading` member is also what the pre-dock flat session reading used; it is
+   kept until that component is removed. */
+.pill,
+.reading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  max-width: 100%;
+  padding: 1px var(--da-space-8);
+  border: none;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  color: var(--da-muted-foreground);
+  font: inherit;
+  /* Upstream StatsPills.module.css:10-11 — `font-size: calc(secondary - 1px)` (12px
+     at the default axis) over a 20px line. */
+  font-size: var(--da-text-xs);
+  line-height: 1.7;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill {
+  cursor: pointer;
+}
+
+/* Upstream StatsPills.module.css:44-48 lifts the reading one step in the label
+   ladder (tertiary -> secondary). The fill is not the reference's flat
+   `--dsw-alias-interactive-bg-hover` wash: that wash assumes the 36px fade mask
+   upstream paints behind its sticky seat (ConversationRoot.module.css:519-531),
+   which this repo's seat leaves commented out to keep the glass effect
+   (ecbf9e6, 2026-10-19). The transcript therefore scrolls behind the dock with
+   nothing marking it, and a flat wash let the message text show through the
+   chip unfiltered (user report 2026-10-30). The active pill takes the app's
+   frosted surface instead — `--da-menu-surface` (the raised glass card while
+   glass is on) over `--da-menu-blur`, the material every popover, menu and the
+   queue dock already use — so the reading stays legible over whatever scrolls
+   behind it. Named deviation from the reference, which paints no glass surface
+   on its pills. */
+.pill:hover,
+.pill:focus-visible,
+.pill[aria-expanded="true"] {
+  background-color: var(--da-background);
+  color: var(--da-foreground-soft);
+}
+
+.pillLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Upstream's two-reading join: a dimmed separator glyph with the 6px gap
+   (`StatsPills.module.css:60-63`). */
+.sep {
+  color: var(--da-muted-foreground);
+  margin: 0 6px;
+}
+
+/* The panel measures to its widest row (a row's value is the figure that must
+   not wrap) inside a cap, and both bounds yield to a narrow viewport. */
+.panel {
+  width: max-content;
+  min-width: min(17rem, calc(100vw - var(--da-space-24)));
+  max-width: min(26rem, calc(100vw - var(--da-space-24)));
+  gap: 0;
+  border-radius: var(--da-radius-xl);
+  padding: var(--da-space-12);
+  font-size: var(--da-text-xs);
+  line-height: 1.6;
+  color: var(--da-muted-foreground);
+}
+
+/* Upstream draws both dock stat dialogs on the flavor's menu fill — `stat-dialog.module.css`
+   `background: var(--dsw-specific-menu)` plus the 40px menu filter — not on the glass
+   card its platform menus take, and its glass layer only rebinds the fill on the
+   translucent MenuSurface primitive. On 2026-10-26 the user asked for these popovers to
+   keep that same background, so the shared panel (the statistics and usage pills open
+   the same dialog, `StatsPills.tsx`) reads the base menu surface the glass layer leaves
+   alone instead of the rebound `--da-menu-surface`. Doubling the class outranks the
+   primitive's single-class `.content` fill without depending on sheet order. The
+   literal filter is upstream's base `--dsw-menu-backdrop-filter`
+   (gradient-shadow-text.css:18-20), which the local glass layer would otherwise
+   rebind to 12px. */
+.panel.panel {
+  background-color: var(--da-menu-surface-base);
+  backdrop-filter: blur(40px) saturate(150%);
+}
+
+/* Heading row: the section's name left with its glyph, its headline figure
+   right, both at the primary weight. */
+.panelTitle {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--da-space-16);
+  margin-bottom: var(--da-space-8);
+  color: var(--da-foreground);
+  font-weight: 500;
+}
+
+.panelTitleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  min-width: 0;
+}
+
+.panelTitleValue {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rule under the heading, above the rows. */
+.panelRule {
+  margin-bottom: var(--da-space-10);
+  border-top: 1px solid var(--da-border);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr);
+  gap: var(--da-space-6) var(--da-space-16);
+  margin: 0;
+  color: var(--da-muted-foreground);
+}
+
+.rowLabel,
+.rowValue {
+  min-width: 0;
+}
+
+.rowValue {
+  margin: 0;
+  color: var(--da-foreground);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

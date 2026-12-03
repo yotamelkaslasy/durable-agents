@@ -1,0 +1,62 @@
+{
+  "name": "durable-agents",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first durable coding agent harness: one Node host, one browser, no accounts.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yotamelkaslasy/durable-agents.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vpr --no-cache --filter './apps/*' --parallel dev",
+    "selfdev": "vpr --no-cache --filter './apps/*' --parallel selfdev",
+    "start": "vpr --filter './apps/*' --parallel start",
+    "telemetry": "pnpm --filter @durable-agents/backend run telemetry --",
+    "reset": "pnpm --filter @durable-agents/backend run reset --",
+    "sessions": "pnpm --filter @durable-agents/backend run sessions --",
+    "skills": "pnpm --filter @durable-agents/backend run skills --",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r --if-present typecheck",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "knip": "knip",
+    "perf": "vpx scripts/perf.ts",
+    "perf:browser": "vpx scripts/perf-browser.ts",
+    "census": "vpx scripts/census.ts",
+    "pty-smoke": "vpx scripts/pty-smoke.ts",
+    "test:real-lsp": "LSP_REAL_SERVER=1 vpx --test apps/backend/src/tools/lsp.test.ts",
+    "test:sandbox": "vpx --test --test-name-pattern=\"the real runner denies an outside write and allows an inside one|the real local runner denies an outside write and allows an inside one|workspace-write lets the confined shell write inside the workspace root only|read-only refuses even a workspace write\" packages/host-terminal/src/pty-confinement.integration.test.ts apps/backend/src/jail.test.ts apps/backend/src/host-sandbox.test.ts",
+    "verify-md-links": "vpx scripts/verify-md-links.ts",
+    "verify-egm": "vpx scripts/verify-egm.ts",
+    "check-lsp-docs": "vpx scripts/check-lsp-docs.ts",
+    "check-lsp-tuples": "vpx scripts/check-lsp-tuples.ts",
+    "check-workspace-constraints": "vpx scripts/check-workspace-constraints.ts",
+    "generate-layout": "vpx scripts/generate-layout.ts",
+    "verify-docs-index": "vpx scripts/verify-docs-index.ts",
+    "verify": "vp check && pnpm knip && pnpm verify-md-links && pnpm verify-egm && pnpm check-workspace-constraints && pnpm verify-docs-index && pnpm verify-designs && pnpm check-lsp-docs && pnpm check-lsp-tuples && vp run test && pnpm test:sandbox && vp run build",
+    "prepare": "vp config",
+    "verify-designs": "vpx scripts/verify-designs.ts",
+    "update-design-sitemap": "vpx scripts/verify-designs.ts --write-sitemap",
+    "census:journals": "vpx scripts/session-journal-census.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "knip": "^6.42.1",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=26.13.0"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

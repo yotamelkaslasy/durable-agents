@@ -1,0 +1,23 @@
+/* The transcript's markdown chrome. The document typography lives in the
+   renderer's own sheet (@durable-agents/ui-primitives); this file owns only the
+   streaming caret the wrapper mounts beside it. Dark is the single
+   html[data-da-dark-theme] selector, so no sheet writes a dark: branch. */
+
+/* The streaming caret: a TextShimmer whose child is one space. The decorative
+   copy becomes CSS generated content, so the caret is never a second markdown
+   parse, and the sweep's moving mask makes the bar shimmer. */
+.caretShimmer {
+  display: inline-block;
+  margin-left: var(--da-space-4);
+  color: var(--da-primary);
+  line-height: 1;
+  vertical-align: text-bottom;
+}
+
+.caretGlyph {
+  display: inline-block;
+  width: 0.125rem;
+  height: 1em;
+  background: currentColor;
+  border-radius: var(--da-radius-xs);
+}

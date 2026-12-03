@@ -1,0 +1,420 @@
+{
+  "$comment": "Every glyph family packages/ui-primitives/src/icons/glyphs.tsx declares: the weights this package ships and the surface that names it. `covers` is why the family is in the set - `shipped` is a name the shipped web surface or this package reads, `transcript-rows`, `workspaces-jail` and `composer-inputs` are the phase areas. `uses` is the family's rendered call-site count in the pinned reference at 2026-10-15, where the reference carries one. The table must match the module in both directions: a declared family with no row here, a row for a family that is not declared, or a weight mismatch all fail src/icons/icons.test.tsx.",
+  "entries": [
+    {
+      "family": "IconArchive",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Archived sessions (lucide Archive -> IconArchive)."
+    },
+    {
+      "family": "IconArrowUp",
+      "weights": ["Regular"],
+      "covers": ["workspaces-jail"],
+      "uses": 1,
+      "note": "Directory-picker parent row (the map keeps a plain arrow beside IconSend's submit)."
+    },
+    {
+      "family": "IconBranch",
+      "weights": ["Regular"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 2,
+      "note": "Branch and fork controls (lucide GitBranch -> IconBranch); the header's git-changes chip uses IconGitGraph."
+    },
+    {
+      "family": "IconCheck",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 15,
+      "note": "Selection marks: the select menu, the state dot's step ring, and the web's check rows."
+    },
+    {
+      "family": "IconCheckCircle",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 3,
+      "note": "Success marks: completed rows and the workspace-bound confirmation (lucide CircleCheck and BadgeCheck)."
+    },
+    {
+      "family": "IconChecklist",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Plan-mode control (lucide ClipboardList -> IconChecklist)."
+    },
+    {
+      "family": "IconChevronDown",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 16,
+      "note": "Collapsible headers, the select menu, and the web's disclosure rows."
+    },
+    {
+      "family": "IconChevronLeft",
+      "weights": ["Regular", "Medium"],
+      "covers": ["workspaces-jail"],
+      "uses": 1,
+      "note": "Directory-picker back and up navigation (map: ChevronLeft -> IconChevronLeft)."
+    },
+    {
+      "family": "IconChevronRight",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped", "transcript-rows"],
+      "uses": 10,
+      "note": "Row chevrons at the Medium weight; the transcript's turn folds take the Regular weight."
+    },
+    {
+      "family": "IconChevronUp",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 5,
+      "note": "Select and collapse controls that fold upward."
+    },
+    {
+      "family": "IconChevronsUpDown",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 1,
+      "note": "Sort and view options in the session list."
+    },
+    {
+      "family": "IconClock",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Timestamps and durations (lucide Clock)."
+    },
+    {
+      "family": "IconClose",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 7,
+      "note": "Dismiss affordance (lucide X -> IconClose). The dialog's built-in close button renders the Regular weight, which is the reference's own choice; the Medium weight serves the shipped row actions."
+    },
+    {
+      "family": "IconCloseCircle",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 5,
+      "note": "Failure marks (lucide CircleX -> IconCloseCircle)."
+    },
+    {
+      "family": "IconCode",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 2,
+      "note": "Code-mode control and the tool-call row map (lucide Braces and Code2 -> IconCode)."
+    },
+    {
+      "family": "IconCompact",
+      "weights": ["Regular"],
+      "covers": ["shipped", "transcript-rows"],
+      "uses": 4,
+      "note": "The compaction row (lucide Minimize2 -> IconCompact)."
+    },
+    {
+      "family": "IconCompareSplit",
+      "weights": ["Regular"],
+      "covers": ["workspaces-jail"],
+      "note": "Git changes and diff rows (map: FileDiff -> IconCompareSplit)."
+    },
+    {
+      "family": "IconCopy",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 4,
+      "note": "Copy affordance on transcript rows and code cards (lucide Copy and ClipboardCopy)."
+    },
+    {
+      "family": "IconDark",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Dark theme option (lucide Moon -> IconDark)."
+    },
+    {
+      "family": "IconDatabase",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 2,
+      "note": "Storage surfaces (lucide Database)."
+    },
+    {
+      "family": "IconDeliverDoc",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Deliverable card (lucide FileText -> IconDeliverDoc)."
+    },
+    {
+      "family": "IconDownload",
+      "weights": ["Regular"],
+      "covers": ["composer-inputs"],
+      "note": "Attachment-rail and lightbox download affordance (lucide Download -> IconDownload).",
+      "uses": 1
+    },
+    {
+      "family": "IconEdit",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Edit affordance; lucide Pencil, FileEdit and FilePen collapse onto it. The Medium weight arrives with the transcript's row actions."
+    },
+    {
+      "family": "IconEllipsis",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Overflow menus; lucide Ellipsis and MoreHorizontal collapse onto it."
+    },
+    {
+      "family": "IconFileSearch",
+      "weights": ["Regular"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 1,
+      "note": "File-search rows and the file tree's search (lucide FileSearch -> IconFileSearch)."
+    },
+    {
+      "family": "IconFolderClose",
+      "weights": ["Regular"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 6,
+      "note": "Closed folder: the file tree, the workspace list, and the web's project rows (lucide Folder)."
+    },
+    {
+      "family": "IconFolderOpen",
+      "weights": ["Regular"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 2,
+      "note": "Open folder and the working-directory bind (lucide FolderOpen)."
+    },
+    {
+      "family": "IconFolderSearch",
+      "weights": ["Regular"],
+      "covers": ["workspaces-jail"],
+      "note": "File-tree search row (map: FolderSearch -> IconFolderSearch, new)."
+    },
+    {
+      "family": "IconGauge",
+      "weights": ["Regular"],
+      "covers": ["shipped", "transcript-rows"],
+      "uses": 2,
+      "note": "TPS metric, live-job count, and turn usage (lucide Activity -> IconGauge)."
+    },
+    {
+      "family": "IconGitGraph",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "note": "The header's git-changes chip: three commit nodes joined by the working-tree path."
+    },
+    {
+      "family": "IconHome",
+      "weights": ["Regular"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 1,
+      "note": "Directory-picker root; lucide Home and House collapse onto it."
+    },
+    {
+      "family": "IconImage",
+      "weights": ["Regular"],
+      "covers": ["composer-inputs"],
+      "note": "Image attachment kind in the rail and the lightbox (lucide Image -> IconImage, new).",
+      "uses": 1
+    },
+    {
+      "family": "IconKey",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Provider-key and authenticator prompts (lucide KeyRound -> IconKey)."
+    },
+    {
+      "family": "IconLayers",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 8,
+      "note": "Organization surfaces and the turn-process header (lucide Layers -> IconLayers)."
+    },
+    {
+      "family": "IconLight",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Light theme option (lucide Sun -> IconLight)."
+    },
+    {
+      "family": "IconLoading",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 4,
+      "note": "The spinner primitive and every streaming row (lucide Loader2)."
+    },
+    {
+      "family": "IconLock",
+      "weights": ["Regular"],
+      "covers": ["workspaces-jail"],
+      "note": "The jail's read-only mode (map: Lock -> new IconLock)."
+    },
+    {
+      "family": "IconMail",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 5,
+      "note": "Invitation and verification surfaces (lucide Mail)."
+    },
+    {
+      "family": "IconMessage",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 1,
+      "note": "Message and console event rows (lucide MessageSquare -> IconMessage)."
+    },
+    {
+      "family": "IconMinus",
+      "weights": ["Regular"],
+      "covers": ["shipped", "workspaces-jail"],
+      "uses": 3,
+      "note": "OTP separator and the deleted-line total in the changes view (lucide Minus)."
+    },
+    {
+      "family": "IconMonitor",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 4,
+      "note": "System theme option and session device (lucide Monitor)."
+    },
+    {
+      "family": "IconPanelLeft",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Sidebar toggle (lucide PanelLeft)."
+    },
+    {
+      "family": "IconPlus",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 12,
+      "note": "New session and add actions (lucide Plus)."
+    },
+    {
+      "family": "IconProjectAdd",
+      "weights": ["Regular", "Medium"],
+      "covers": ["workspaces-jail"],
+      "uses": 1,
+      "note": "Add-workspace action (map: FolderPlus -> IconProjectAdd, \"New-session-folder action\"). The session list's Add workspace button renders the Medium weight; the directory picker renders the Regular one."
+    },
+    {
+      "family": "IconSearch",
+      "weights": ["Regular"],
+      "covers": ["workspaces-jail"],
+      "uses": 2,
+      "note": "Directory-picker and file-tree filter (map: Search -> IconSearch)."
+    },
+    {
+      "family": "IconSend",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped"],
+      "uses": 2,
+      "note": "Composer submit (lucide ArrowUp on submit)."
+    },
+    {
+      "family": "IconSettings",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 2,
+      "note": "Settings surface."
+    },
+    {
+      "family": "IconShield",
+      "weights": ["Regular"],
+      "covers": ["workspaces-jail"],
+      "uses": 2,
+      "note": "Permission posture in the workspace dialog (map: Shield -> IconShield)."
+    },
+    {
+      "family": "IconShieldCheck",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Two-factor, OTP and role rows (lucide ShieldCheck, a `mixed` map entry)."
+    },
+    {
+      "family": "IconSlidersTwo",
+      "weights": ["Regular"],
+      "covers": ["transcript-rows"],
+      "uses": 1,
+      "note": "Work-details mode control (map: SlidersHorizontal -> IconSlidersTwo)."
+    },
+    {
+      "family": "IconSort",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 2,
+      "note": "Session-list view options (lucide ArrowUpDown -> IconSort)."
+    },
+    {
+      "family": "IconStack",
+      "weights": ["Regular"],
+      "covers": ["transcript-rows"],
+      "uses": 2,
+      "note": "Turn process group header (map: Boxes -> IconStack, \"Turn process group header\")."
+    },
+    {
+      "family": "IconStop",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 1,
+      "note": "Composer stop (lucide Square -> IconStop)."
+    },
+    {
+      "family": "IconTerminal",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped", "transcript-rows"],
+      "uses": 5,
+      "note": "Terminal surfaces; the Medium weight arrives with the transcript's command row (lucide TerminalSquare)."
+    },
+    {
+      "family": "IconThink",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "uses": 3,
+      "note": "Reasoning row (lucide Brain -> IconThink)."
+    },
+    {
+      "family": "IconTrash",
+      "weights": ["Medium"],
+      "covers": ["shipped"],
+      "uses": 6,
+      "note": "Destructive row action (lucide Trash2 -> IconTrash)."
+    },
+    {
+      "family": "IconUpload",
+      "weights": ["Regular"],
+      "covers": ["composer-inputs"],
+      "note": "Drop overlay and the composer's add-file affordance (lucide Upload -> IconUpload, new).",
+      "uses": 1
+    },
+    {
+      "family": "IconWarning",
+      "weights": ["Regular", "Medium"],
+      "covers": ["workspaces-jail", "transcript-rows"],
+      "uses": 4,
+      "note": "Circular warning for jail refusals, the alert atom (map: CircleAlert -> IconWarning), and Code Mode's external-error row (reference chat-code-mode-events.tsx:21)."
+    },
+    {
+      "family": "IconWarningTriangle",
+      "weights": ["Regular", "Medium"],
+      "covers": ["shipped", "transcript-rows"],
+      "uses": 4,
+      "note": "Rounded-triangle warning: tool-error rows, and the alert atom's warning variant (lucide TriangleAlert)."
+    },
+    {
+      "family": "IconWrench",
+      "weights": ["Regular"],
+      "covers": ["shipped"],
+      "note": "Tool-call row map (lucide Wrench)."
+    }
+  ]
+}

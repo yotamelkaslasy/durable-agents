@@ -1,0 +1,84 @@
+/* A disclosure row: a compact summary line over the shared Collapsible. Colour,
+   spacing, radius and type read the --da-* sheet; the open state is the
+   trigger's own aria-expanded, so the sheet needs no second state flag.
+
+   Geometry is upstream's shared 24px row (DisclosureRow.module.css:16-25,38-39,54-57),
+   the same model the chat accordion took at chat-accordion.module.css:29,68-85:
+   a fixed 24px line, a 16px leading box, and a 14px glyph inside it. The row
+   owns no inline padding — the leading box is the gutter. */
+
+.disclosureRow {
+  display: block;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  width: 100%;
+  min-width: 0;
+  /* The row clips its own content instead of widening the column. */
+  overflow: hidden;
+  min-height: var(--da-space-24);
+  border-radius: var(--da-radius-md);
+  padding: 0;
+  font-size: var(--da-text-sm);
+  /* Tertiary at rest, secondary on hover: the two lower steps of the one ink
+     ladder (06-scope-foundation.md, "One ink ladder, three steps"). */
+  color: var(--da-muted-foreground);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.trigger:hover {
+  background-color: var(--da-muted);
+  color: var(--da-foreground-soft);
+}
+
+.leading {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--da-space-16);
+  height: var(--da-space-24);
+  color: inherit;
+}
+
+/* The glyph renders at 14px inside the 16px box, so every icon scales without a
+   per-callsite size prop. */
+.leading svg {
+  width: var(--da-space-14);
+  height: var(--da-space-14);
+}
+
+.chevron {
+  flex: none;
+  width: var(--da-space-14);
+  height: var(--da-space-14);
+  transition: transform var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trailing {
+  margin-left: auto;
+  flex: none;
+}
+
+.content {
+  padding: var(--da-space-6) 0 0 var(--da-space-20);
+  min-width: 0;
+}

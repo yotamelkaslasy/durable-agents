@@ -1,0 +1,77 @@
+.positioner {
+  z-index: var(--da-z-tooltip);
+  isolation: isolate;
+}
+
+.content {
+  z-index: var(--da-z-tooltip);
+  width: fit-content;
+  max-width: 20rem;
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-foreground);
+  color: var(--da-background);
+  padding: var(--da-space-6) var(--da-space-12);
+  font-size: var(--da-text-xs);
+  transform-origin: var(--transform-origin);
+}
+
+.content[data-open] {
+  animation: tooltipIn var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.content[data-closed] {
+  animation: tooltipOut var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.arrow {
+  z-index: var(--da-z-tooltip);
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--da-radius-xs);
+  background-color: var(--da-foreground);
+  fill: var(--da-foreground);
+  transform: rotate(45deg) translateY(calc(-50% - 2px));
+  display:none;
+}
+
+/* The arrow rides the edge the popup sits on, so the two never overlap. */
+.content[data-side='top'] + .arrow {
+  bottom: -0.625rem;
+}
+
+.content[data-side='bottom'] + .arrow {
+  top: 0.25rem;
+}
+
+.content[data-side='left'] + .arrow {
+  right: -0.25rem;
+  top: 50%;
+  transform: rotate(45deg) translateY(-50%);
+}
+
+.content[data-side='right'] + .arrow {
+  left: -0.25rem;
+  top: 50%;
+  transform: rotate(45deg) translateY(-50%);
+}
+
+@keyframes tooltipIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes tooltipOut {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* A key inside tooltip content inverts: the popup is the foreground colour, so
+   the chip takes the background tone instead of the muted one. */
+.content [data-slot='kbd'] {
+  background-color: color-mix(in oklch, var(--da-background) 20%, transparent);
+  color: var(--da-background);
+}

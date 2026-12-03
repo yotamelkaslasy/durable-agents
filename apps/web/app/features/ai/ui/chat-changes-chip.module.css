@@ -1,0 +1,71 @@
+/* The header's git chip — branch, working-tree mark, and the lines this tree
+   changed. Rule for rule the reference's chip sheet, with --da-* tokens; the box it
+   rides (height, radius, ghost hover, type) is the Button primitive's own. */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  /* The one thing that can give without changing what the chip says. */
+  padding-inline: var(--da-space-6);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The commit-graph mark keeps the muted tone of the name beside it; the button's own
+   size rule sets the box, so this sheet only colours it. */
+.icon {
+  color: var(--da-muted-foreground);
+}
+
+.branch {
+  /* The branch gives when the header runs out of room; the counts never do. */
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--da-muted-foreground);
+}
+
+/* The working-tree mark: a small amber swatch, decorative — the counts beside it
+   are what say how much changed, and the chip's own name says there are changes
+   at all. */
+.dirty {
+  width: 0.325rem;
+  height: 0.325rem;
+  flex-shrink: 0;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-warning);
+}
+
+/* Git's own tones: additions read green, deletions red — the roles the diff and the
+   review surface already use. */
+.added,
+.deleted {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.added {
+  color: var(--da-success);
+}
+
+.deleted {
+  color: var(--da-destructive);
+}
+
+.plusMinus {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* A failed read is a mark, not a count: the tone is set on the mark itself, so it
+   does not have to out-specify the button's own variant rules. */
+.alert {
+  color: var(--da-destructive);
+  font-weight: 600;
+}

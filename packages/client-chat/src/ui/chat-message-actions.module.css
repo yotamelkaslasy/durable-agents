@@ -1,0 +1,40 @@
+/* The user message's own action row: the recorded local clock, then Copy, then the shared
+   fork control. Ported from upstream
+   `packages/client/ui-chat/src/client/chat/MessageIconActions.module.css` with `clock="start"`.
+   Only --da-* tokens paint ink; upstream px measurements are ported literally because the
+   type scale has no 13px step and the 24px line is the row's own measured line. The
+   hover/focus reveal is the transcript row's (that sheet reads `data-chat-user-actions`);
+   this sheet paints and never hides. The fork button's own sheet is
+   `chat-branch-button.module.css`, shared with the Turn cluster. */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  /* The user column is end-aligned (chat-message-list.module.css `.userColumn`); the
+     row stays content-sized and hugs its right edge. */
+  align-self: flex-end;
+  /* The local row's own gap and 6px top margin, kept from the row this replaces
+     (`.messageActions` in chat-message-list.module.css); upstream's parent row owns the 6px
+     as a flex gap (MessageItem.module.css:3-8) and the 28px action height
+     (MessageIconActions.module.css:5-10). */
+  gap: var(--da-space-4);
+  margin-top: var(--da-space-6);
+  min-height: 1.75rem;
+}
+
+/* The user clock keeps upstream's secondary tier: 13px over a 24px line, tertiary label ink,
+   and 12px right padding so Copy follows it (MessageIconActions.module.css:12-19).
+   `--da-muted-foreground` is this sheet's label-tertiary ink: the sibling assistant
+   clock and the Copy glyph already read it. */
+.clock {
+  padding-right: 7px;
+  color: var(--da-muted-foreground);
+  font-size: 11px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.copyWrapper {
+  margin-top: -5px;
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    // The schema tests import node:test and node:assert, like every host package's.
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,24 @@
+/* The chat column geometry. These were Tailwind class strings, so the
+   variables they set never reached the DOM once the utility layer was gone. */
+
+.widthVars {
+  --chat-content-inset: 1rem;
+  --chat-composer: 48rem;
+  --chat-content: calc(var(--chat-composer) - var(--chat-content-inset));
+}
+@media (min-width: 80rem) {
+  .widthVars {
+    --chat-composer: 64rem;
+  }
+}
+
+.composerCol {
+  width: min(
+    100%,
+    calc(var(--chat-user-width, var(--chat-content, 30rem)) + var(--chat-content-inset, 1rem))
+  );
+}
+
+.contentColumn {
+  width: min(100%, var(--chat-user-width, var(--chat-content, 30rem)));
+}

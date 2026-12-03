@@ -1,0 +1,32 @@
+/* Converted from Tailwind utilities. Colours come from the --da-* token sheet
+   (see @durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.sidebarSlot {
+  height: 100%;
+}
+
+.dashboardMain {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+.mainChat {
+  overflow: hidden;
+}
+.scrollerOverflow {
+  overflow-y: auto;
+}
+
+/* The section sits inside the inset, whose rounded bottom corners are part of
+   its design. Its children — the chat panel and the metrics footer — paint
+   `--da-background` right up to the inset's bottom edge, and a square paint
+   over a rounded corner reads as no radius at all. Clipping the section to the
+   same radius keeps the corner visible; the section already had the
+   `overflow: hidden` that makes the clip effective. */
+.mainChat,
+.scrollerOverflow {
+  border-bottom-left-radius: var(--da-radius-xl);
+  border-bottom-right-radius: var(--da-radius-xl);
+}

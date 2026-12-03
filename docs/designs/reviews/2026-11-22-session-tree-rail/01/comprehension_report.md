@@ -1,0 +1,60 @@
+**What this proposes**
+
+This design adds a third, client-only sidebar ("rail") grouping mode called `Session tree` (`"session-tree"`) alongside the existing `WorkSpace` and `Workspace Tree` modes. Rather than grouping sessions into flat workspace buckets, `Session tree` renders sessions that have descendants—branched forks and delegated subagent workers—as collapsible workflow trees, while keeping childless sessions as plain rows. In `Session tree` mode only, subagent-origin sessions become visible as read-only child navigation rows under their creator, forks render nested with an explicit fork marker, fixed-target schedules appear as both clock markers and connected schedule rows inside expanded workflows, and multi-step leads display a workflow summary strip with status counts, token totals, and a token-weighted segmented color bar. Resting workflow trees default to collapsed (auto-expanding for running/waiting descendants or the active route session) and cap visible children at 5 rows per parent; separately, across all grouping modes, completed unread sessions gain a `Mark as read` row-menu action wired to the existing `acknowledgeRun` wire method.
+
+**How the existing system works, per this document**
+
+The web UI's session rail currently offers two workspace-grouped modes (`WorkSpace` / `"workspace"` and `Workspace Tree` / `"workspace-tree"`), persisted in a `da-view-options` record and mirrored to a `view_options` cookie read by the dashboard loader to avoid first-paint flashes. Under both existing modes, forks appear as flat siblings and subagent-origin sessions are hidden from the rail (per workspace registry deviation D12) and only reachable through a session-header catalog after opening the lead session. The client receives `SessionSummary` objects (including `parentId`, `origin`, `runStatus`, `completionUnread`, `usageTokens`, `updatedAt`, and `workspace`) plus a host-global `schedules` feed without creator ownership, though fixed-target schedules can be mapped to a target session via `targetSessionIdOf`. Today, `resolveSessionRailMark` draws a single aggregate status dot on a resting lead when a direct subagent is running, unread completions are tracked via host-owned `completionUnread`, and an `acknowledgeRun` wire method already exists, but the rail's session action menu has no option to mark a completed session as read without opening it.
+
+---
+
+### Stage 6 Metadata & Retry Note
+
+- Target: `docs/designs/2026-11-22-session-tree-rail.md` (FeatureRange: lines 1–174; DetailedRange: lines 175–219; target alone, no standard, no `GoldfishContext`).
+- Initial dispatch `egm-comprehension` (`f6acfa3a-07ac-4f13-a837-641d74bb7c51`) hit the empty-response `read` anomaly on whole-file reads and returned `not run` (Incomplete Review).
+- Single retry `egm-comprehension` (`30743bfc-d211-4692-bad9-04e1f28a58e5`) with chunked-read fallback read 218 of 219 lines (1–161 and 163–219) and reported the same read-tool anomaly on line 162 only.
+
+---
+
+### Findings
+
+1. **Severity**: Blocker
+   **Affected Scope**: `### Read/unread seam`, Line 162 (Incomplete Review Notice)
+   **Discrepancy Description & Rationale**: Per the review contract, line 162 could not be read—both multi-line reads spanning it and a single-line read (`offset=162, limit=1`) returned an empty response from the `read` tool. Because line 162 of the target document could not be inspected, this review is incomplete with respect to line 162; the remaining 218 lines (1–161 and 163–219) were audited in full below.
+
+2. **Severity**: Blocker
+   **Affected Scope**: `## Overview` (lines 18–20), `### Pure derivation (session-tree.ts)` (lines 125–133), `### Component seam` (line 147)
+   **Discrepancy Description & Rationale**: Two core rules of `deriveSessionTree` are undefined or internally conflicting:
+   - **Unstated lineage classification**: The document states the tree is derived from `SessionSummary` (`parentId`, `origin`, ...) and assigns a `lineageKind` (mentioning `"fork"` on line 132), but never defines the possible values of `origin` or `lineageKind`, nor the exact predicate distinguishing a `lead`, a `fork`, and a `subagent` (e.g., whether both forks and subagents have `parentId` set and `origin` is the sole discriminator, and what happens for other `origin` values).
+   - **Conflicting subagent archive/orphan rules**: Lines 127–129 state that subagent sessions "follow their nearest surviving non-subagent ancestor so workers neither orphan under `only` nor disappear from an archived lead being inspected," while lines 130–132 state that "Missing or filtered-out parents promote the child to a root." It is unclear what happens to a subagent whose lead (and all non-subagent ancestors) is deleted/missing or excluded by `archivedFilter`: is the subagent dropped, or promoted to a root? Additionally, the three `archivedFilter` values (`default`, `show`, `only`) are never explicitly defined.
+
+3. **Severity**: Major
+   **Affected Scope**: `## The Problem` (line 45), `## Goals` (lines 63–68), `### Pure derivation (session-tree.ts)` (lines 138–142), `### Component seam` (lines 150–156)
+   **Discrepancy Description & Rationale**: Several core UI behaviors for workflow expansion, summary strips, and the segmented bar are underspecified:
+   - **Auto-expansion and "resting" criteria**: Lines 63–64 collapse "resting" workflows by default and auto-expand workflows with "running or waiting descendants" or the active route session. Neither "resting" nor "waiting" is mapped to `runStatus` values, and the document does not state whether a workflow auto-expands when the **lead itself** is running/waiting or when a descendant is `failed` (even though `failedDescendantCount` is tracked on line 139).
+   - **Expand/collapse override precedence**: Line 150–152 notes that `ChatSessionTree` owns explicit user expand/collapse overrides and auto-expands ancestors of the active route session during render, but never specifies precedence—for example, whether a user can collapse a running workflow, whether navigating to an active session or search hit overrides a prior manual collapse, or whether a collapsed resting workflow auto-expands if a descendant later starts running.
+   - **Summary strip placement and visibility**: Line 66 says the summary strip appears "on multi-step leads," whereas line 138 computes workflow metrics and `WorkflowSegment[]` on "each node." It is unclear whether nested parents (e.g., a fork with workers) also render summary strips, and whether the strip appears when collapsed, expanded, or both.
+   - **Segmented bar encoding**: Lines 141–142 and 154–156 state segments are "weighted by `usageTokens` when present, otherwise equal weights, mapped to existing `--da-*` theme tokens by status and kind," without specifying the status/kind-to-token mapping (when a swatch `--da-context-swatch-1..7` is used vs `--da-primary`/`--da-warning`/`--da-destructive`), how mixed nodes (some with `usageTokens`, some without) are weighted, or the ordering/capping of segments for large trees.
+
+4. **Severity**: Major
+   **Affected Scope**: `## Overview` (line 14), `## Goals` (lines 64–66), `## Non-Goals` (lines 76–78), `## Critical User Journeys` (lines 111–116), `### Pure derivation` (line 140), `### Component seam` (line 151)
+   **Discrepancy Description & Rationale**: Fixed-target schedule attachment and the 5-row watermark lack concrete behavioral definitions:
+   - **Fixed-target schedules**: The term "fixed-target schedule" (and `new`, unmaterialized `new_once`, and `targetSessionIdOf`) is not defined inline (only a link to `2026-11-20-schedule-page.md` is provided on line 77). More importantly, the document does not specify: (a) whether a fixed-target schedule on a *childless* session turns it into a collapsible group so the connected schedule row can render, or leaves it as a plain row with only a clock marker; (b) whether schedules targeting a *nested descendant* render under that descendant or roll up to the root (and whether `scheduleCount` on line 140 is direct or subtree-aggregated); and (c) whether paused/disabled schedules render as connected rows or only active ones (CUJ 3 mentions "an active daily schedule").
+   - **5-row watermark interaction**: "Watermark" (`SESSION_WATERMARK_BASE = 5`) is described as a per-parent cap that can be raised on active-session or search reveal, but the document never explains the manual overflow UI (e.g., a "Show more" control and its step size) or whether connected schedule sub-rows count against the 5-row cap.
+
+5. **Severity**: Major
+   **Affected Scope**: `### Component seam` (lines 146–147, 152–153), `## Detailed Implementation Plan` (lines 183–187)
+   **Discrepancy Description & Rationale**: Implementation steps introduce behavior that is absent from or undecided in the upstream design sections:
+   - **Undescribed hover details and `chat-session-status.tsx` changes**: Step 3 (lines 183–187) modifies `chat-session-status.tsx` and adds "optional lineage/token/workspace hover details" (hinted at only by `parentTitle` and `workspaceName` props on line 147), yet neither `chat-session-status.tsx` nor any hover detail UI is described in Goals, CUJs, or the Technical Plan.
+   - **Undecided search reveal seam**: Lines 152–153 state `ChatSessionTree` "exposes an imperative or state-driven reveal path for search hits," leaving the actual interface undecided and omitting how rail search itself behaves in `session-tree` mode (whether search filters the tree in place or presents a separate hit list that reveals the target upon selection).
+
+6. **Severity**: Major
+   **Affected Scope**: `## Goals` (lines 55–56), `## Non-Goals` (line 82), `### Pure derivation (session-tree.ts)` (lines 134–137)
+   **Discrepancy Description & Rationale**: `session-tree` persists a `manual` ordering mode (`session-tree.manual`), and lines 134–136 specify sorting top-level roots by "workspace registry order under `manual`," yet drag-and-drop reordering in `session-tree` mode is an explicit Non-Goal (line 82). The document never explains what "workspace registry order" is, how it defines a total order across top-level roots from different workspaces when workspace buckets are not displayed, or how a user can meaningfully use `manual` mode without drag-and-drop. Similarly, line 134 partitions pinned top-level roots first while line 136 sorts direct children purely by recency—leaving unclear whether pinning a nested fork has any effect in `session-tree` mode.
+
+7. **Severity**: Nit
+   **Affected Scope**: `## Overview` (lines 9–20), `## The Problem` (line 44), `## Goals` (lines 55, 60), `## Open Questions` (lines 88–98), `## Critical User Journeys` (lines 104, 108), `### Read/unread seam` (line 161), `## Alternatives Considered` (line 172), `## Verification Plan` (line 200)
+   **Discrepancy Description & Rationale**: Several project-specific terms, minor inconsistencies, and dangling references reduce self-containment:
+   - **Undefined or unlinked project jargon**: `WorkSpace` vs `Workspace Tree` (line 10—the document contrasts `Session tree` with "flat workspace buckets" without explaining how `Workspace Tree` differs from `WorkSpace`); `resolveSessionRailMark` (line 44, unlinked); storage medium of `da-view-options` (line 55—why both a record and a cookie mirror exist); "shared-team subagent workers" (line 60); "`present` files" (line 98); "the rail's refusal line" (line 161); "the repo's state seam" (line 172); and "Sheet & token contracts" / `sheets.test.ts` (line 200).
+   - **Dangling option labels**: Lines 90–92 record decisions as "Option A" for Forks and Schedules, but unlike Grouping (whose Options B and C appear in `## Alternatives Considered`), Options B/C for Forks and Schedules are never mentioned.
+   - **Minor factual/naming inconsistencies**: The mode label alternates between `Session tree` (lines 9, 12, 88) and `Session Tree` (lines 104, 108); lines 18–20 state the tree is derived "solely" from seven listed `SessionSummary` fields, while lines 133–136 and 147 also rely on `createdAt`, `id`, and session titles.

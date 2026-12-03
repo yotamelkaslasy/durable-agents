@@ -1,0 +1,16 @@
+/* The collapsed tool row's failure line, shared by the generic row and the shell
+   row so the two cannot drift. Ported from the reference's
+   `ui/chat-tool-row-line.module.css`, with ported to this repo's token sheet.
+   The contract: the failure takes one line, ellipsizes at the row's edge and never
+   widens the row. `flex: 0 1 auto` with `min-width: 0` is what lets it shrink below
+   its content; the width it shrinks against comes from the row's column
+   (chat-message-list.module.css `.toolRow`, the ancestor that would otherwise let a
+   nowrap line set the row's width). */
+.failureLine {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-destructive);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

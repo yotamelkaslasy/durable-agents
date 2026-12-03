@@ -1,0 +1,152 @@
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-24);
+  min-width: 0;
+  padding: var(--da-space-24);
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-normal);
+}
+
+.header,
+.section,
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--da-space-12);
+}
+
+.header,
+.sectionHeader {
+  gap: var(--da-space-4);
+}
+
+.titleRow,
+.receiptHeader,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--da-text-xl);
+  font-weight: 500;
+  line-height: var(--da-leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.taskId,
+.muted,
+.summary {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.taskId {
+  font-size: var(--da-text-xs);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+}
+
+.instruction {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--da-leading-relaxed);
+}
+
+.metadata,
+.receiptFacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-12);
+  min-width: 0;
+  margin: 0;
+}
+
+.metadata {
+  padding: 0 var(--da-space-12);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  gap: 0;
+}
+
+.metadataRow {
+  display: grid;
+  grid-template-columns: var(--da-space-96) minmax(0, 1fr);
+  gap: var(--da-space-12);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.metadata > .metadataRow {
+  padding-block: var(--da-space-12);
+}
+
+.metadata > .metadataRow + .metadataRow {
+  border-block-start: var(--da-hairline) solid var(--da-border);
+}
+
+.metadataRow dt {
+  color: var(--da-muted-foreground);
+}
+
+.metadataRow dd,
+.metadataRow p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.receipts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-16);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  min-width: 0;
+  border-inline-start: var(--da-hairline) solid var(--da-border);
+  padding-inline-start: var(--da-space-16);
+}
+
+.receiptHeader {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.receiptHeader time {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.receiptFacts {
+  gap: var(--da-space-4);
+  font-size: var(--da-text-xs);
+}
+
+.loadingTitle {
+  height: var(--da-space-24);
+}
+
+.loadingInstruction {
+  height: var(--da-space-96);
+}

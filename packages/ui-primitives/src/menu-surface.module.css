@@ -1,0 +1,21 @@
+/* Shared translucent menu material at the large radius, compact at the medium one.
+   No platform selector, so the backing sheet is not painted. */
+.surface {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--da-radius-lg);
+}
+.surface[data-compact] {
+  border-radius: var(--da-radius-md);
+}
+/* Only the background is filtered: a backdrop-filter on the surface itself would make every
+   descendant's fixed positioning resolve against the menu. */
+.material {
+  position: absolute;
+  inset: 0;
+  z-index: var(--da-z-behind);
+  border-radius: inherit;
+  background: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  pointer-events: none;
+}

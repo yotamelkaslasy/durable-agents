@@ -1,0 +1,337 @@
+/* Host-preserved stopped inputs are a separate sibling (`chat-recovered-inputs.module.css`),
+   never counted in this live queue's rows or browser-only parked list.
+   The queue dock, ported from the reference `QueueDock.module.css`
+   (`packages/client/ui-conversation/src/client/queue/QueueDock.module.css`). The strip is a
+   surface in the local composer's 6px stack: it takes the shape the plan dock already gives
+   that stack (menu fill, panel elevation, radius-xl) rather than the reference's
+   attached-under-the-card tuck — this stack has no composer side-clearance/dock-inset
+   tokens, and its input card is the full column width, so the reference's negative bottom
+   margin and square bottom edge would paint under the card's rounded corners. Named
+   deviation, recorded with the batch.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is the single
+   html[data-da-dark-theme] selector, so this sheet writes no dark branch. */
+
+.dock {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+}
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  top: 0.5rem;
+  width: 100%;
+  padding: var(--da-space-2) 0;
+  border: 0;
+  border-radius: var(--da-radius-xl);
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  --da-elevation-stroke-color: transparent;
+  box-shadow: var(--da-elevation-panel);
+  font-size: var(--da-text-sm);
+  color: var(--da-popover-foreground);
+}
+
+.header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-10);
+  width: 100%;
+  height: 2.25rem;
+  padding: var(--da-space-4) var(--da-space-12);
+  border: none;
+  border-radius: var(--da-radius-md);
+  background: transparent;
+  color: var(--da-foreground);
+  text-align: start;
+  cursor: pointer;
+}
+
+.header:focus-visible {
+  outline: var(--da-focus-ring-width) solid var(--da-focus-ring-color);
+  outline-offset: -2px;
+}
+
+.header:disabled {
+  cursor: default;
+}
+
+.lead {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--da-muted-foreground);
+}
+
+.count {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+  line-height: var(--da-leading-normal);
+}
+
+.chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--da-muted-foreground);
+}
+
+.list {
+  max-height: 11.25rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-10);
+  width: 100%;
+  /* Grows with the inline editor's content; the other rows stay at the header's height. */
+  min-height: 2.25rem;
+  padding: var(--da-space-4) var(--da-space-6) var(--da-space-4) var(--da-space-12);
+  border-radius: var(--da-radius-md);
+}
+
+.row + .row {
+  box-shadow: inset 0 1px 0 var(--da-border);
+}
+
+.attachments {
+  display: flex;
+  flex: none;
+  gap: var(--da-space-4);
+  min-width: 0;
+  max-width: 55%;
+  overflow: hidden;
+}
+
+.pendingRow .attachments {
+  flex-shrink: 1;
+}
+
+.file {
+  display: inline-flex;
+  flex: 0 1 11.25rem;
+  align-items: center;
+  gap: var(--da-space-4);
+  min-width: 4.625rem;
+  height: 1.5rem;
+  padding: 0 var(--da-space-6);
+  overflow: hidden;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-sm);
+  background: var(--da-background);
+  box-sizing: border-box;
+}
+
+.fileName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-label-dimmed);
+  font-size: var(--da-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The reference renders durable attachments as thumbnails and file chips. This host's row
+   carries only a non-text part count (the wire sends no attachment refs), so the one honest
+   mark is that count in the same chip shape. */
+.attachmentCount {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 1.5rem;
+  padding: 0 var(--da-space-6);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-sm);
+  background: var(--da-background);
+  color: var(--da-label-dimmed);
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+/* Upstream renders the queued text through its user-text factory with ellipsis; the local
+   equivalent is one nowrap line with an ellipsis. */
+.preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-label-dimmed);
+  font-size: var(--da-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--da-space-10);
+}
+
+.status {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  white-space: nowrap;
+}
+
+.action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: transparent;
+  color: var(--da-muted-foreground);
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--da-button-toolbar-hover);
+}
+
+.action:focus-visible {
+  outline: var(--da-focus-ring-width) solid var(--da-focus-ring-color);
+  outline-offset: -2px;
+}
+
+.action:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* Upstream's InlineEditor.module.css: a one-to-six-line textarea that grows with its text and
+   then scrolls. The 127px ceiling is 8rem here, the nearest local step. */
+.editor {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.75rem;
+  max-height: 8rem;
+  margin: 0;
+  padding: var(--da-space-4) var(--da-space-8);
+  border: var(--da-hairline) solid var(--da-border-l4);
+  border-radius: var(--da-radius-sm);
+  outline: none;
+  background: var(--da-background);
+  color: var(--da-foreground);
+  font: inherit;
+  font-size: var(--da-text-sm);
+  overflow-y: auto;
+  resize: none;
+}
+
+.editor:focus {
+  border-color: var(--da-state-business-primary);
+}
+
+/* The paused strip: Stop withdraws the host's queue, so the page parks the rows it captured
+   before the abort. This banner is the local surface, not a port — it names the halt and
+   carries the single Resume action, and the rows under it are never collapsed behind the
+   count header (a reader who pressed Stop is asking to see them). */
+.paused {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-10);
+  width: 100%;
+  height: 2.25rem;
+  padding: var(--da-space-4) var(--da-space-8) var(--da-space-4) var(--da-space-12);
+  box-shadow: inset 0 -1px 0 var(--da-border);
+}
+
+.pausedLabel {
+  flex: none;
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+  line-height: var(--da-leading-normal);
+}
+
+.pausedCount {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume {
+  flex: none;
+  height: 1.75rem;
+  padding: 0 var(--da-space-10);
+  border: var(--da-hairline) solid var(--da-border-l4);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-button-toolbar-fill);
+  color: var(--da-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  cursor: pointer;
+}
+
+.resume:hover:not(:disabled) {
+  background: var(--da-button-toolbar-hover);
+}
+
+.resume:focus-visible {
+  outline: var(--da-focus-ring-width) solid var(--da-focus-ring-color);
+  outline-offset: -2px;
+}
+
+.resume:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* A parked row is still the reader's words, so it reads at full strength rather than the
+   dimmed preview a queued row uses. */
+.parkedRow .preview {
+  color: var(--da-foreground);
+}
+
+/* "Text only": the wire carries an attachment count, not parts, so a resumed parked row sends
+   its words alone. The full sentence rides the chip's own title and aria-label. */
+.parkedNote {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+/* Text a screen reader reads and a sighted reader does not: the full sentence a compact row
+   states only in part ("Text only"). */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

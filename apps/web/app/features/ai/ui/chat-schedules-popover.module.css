@@ -1,0 +1,145 @@
+/* The existing Jobs card's 500/560/480/140 viewport geometry. MenuSurface owns its
+   material; controls, typography and spacing use the existing house token ladder. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-2);
+  min-height: var(--da-space-24);
+  padding: var(--da-space-2) var(--da-space-6);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  cursor: pointer;
+}
+.trigger:hover,
+.trigger:focus-visible {
+  color: var(--da-foreground-soft);
+}
+.triggerOpen {
+  transform: rotate(180deg);
+}
+.triggerMark {
+  margin-right: var(--da-space-2);
+}
+.triggerMark,
+.chevron {
+  flex: none;
+}
+.count {
+  white-space: nowrap;
+}
+.positioner {
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+}
+.popup {
+  outline: none;
+}
+.menu {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 500px;
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: min(480px, calc(100vh - 140px));
+  overflow: hidden;
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow: var(--da-elevation-prominent);
+}
+.groups {
+  min-height: 0;
+  margin: 0;
+  padding: var(--da-space-4);
+  overflow: auto;
+  list-style: none;
+}
+.group + .group {
+  margin-top: var(--da-space-8);
+}
+.groupLabel {
+  margin: 0;
+  padding: var(--da-space-4) var(--da-space-8);
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-2xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  padding: var(--da-space-8);
+  border-radius: var(--da-radius-sm);
+}
+.rowHead,
+.rowMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--da-space-12);
+}
+.rowMeta {
+  flex-wrap: wrap;
+}
+.title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.state {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.delivery {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+.actions {
+  display: inline-flex;
+  flex: none;
+  gap: var(--da-space-4);
+}
+.action {
+  min-height: var(--da-space-24);
+  padding: var(--da-space-2) var(--da-space-8);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  cursor: pointer;
+}
+.action:hover:not(:disabled),
+.action:focus-visible {
+  background: var(--da-muted);
+  color: var(--da-foreground);
+}
+.action:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.notice,
+.error {
+  margin: 0;
+  padding: var(--da-space-6) var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+.error {
+  color: var(--da-destructive);
+}

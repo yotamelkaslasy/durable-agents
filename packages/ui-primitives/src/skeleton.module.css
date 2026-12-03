@@ -1,0 +1,18 @@
+.skeleton {
+  border-radius: var(--da-radius-md);
+  background-color: color-mix(in oklch, var(--da-muted-foreground) 10%, transparent);
+  animation: skeletonPulse 2s var(--da-ease-in-out) infinite;
+}
+
+@keyframes skeletonPulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* The token sheet zeroes the durations, not keyframe animations. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

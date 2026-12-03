@@ -1,0 +1,294 @@
+/* The tool body's own sheet: the In/Out vocabulary, the structured cards and the
+   highlighter's placeholder. Ported from the reference's
+   `ui/chat-tool-call-body.module.css`, ported to this repo's token sheet. Colours come
+   from the --da-* token sheet; dark is the single html[data-da-dark-theme]
+   selector, so no sheet writes a dark: branch. */
+
+.inputLabel {
+  color: var(--da-muted-foreground);
+  margin-bottom: var(--da-space-4);
+  font-weight: 600;
+}
+
+/* The Code row's two surfaces, DSH's `ToolRow.module.css` `.ioCard`/`.ioSection` geometry:
+   one muted code-block fill per surface with a hairline border and its label in the
+   surface's own first cell (the language banner for In, the OUT gutter label for Out). */
+.codeRowBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.codeCard {
+  min-width: 0;
+  /* The deeper bottom step is the scroll case's breathing room: the horizontal bar ends at
+     the code block's own edge, so only the card's padding separates it from the border. */
+  padding: var(--da-space-12) var(--da-space-16) var(--da-space-20);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background: var(--da-code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+}
+
+/* The In surface's banner is the Markdown code card's shared toolbar (language, wrapping,
+   copy), so this card hands it its own padding rhythm: `data-code-block-banner` is that
+   toolbar's stable owner-styling hook. */
+.codeCard [data-code-block-banner] {
+  padding: 0;
+  margin-bottom: var(--da-space-12);
+}
+
+.ioCard {
+  min-width: 0;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background: var(--da-code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+}
+
+/* One card section: the label is a real gutter cell that sticks while the payload scrolls,
+   and the section caps at 150px so a long output never buries the program above it. */
+.ioSection {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: var(--da-space-14);
+  align-items: baseline;
+  max-height: 9.375rem;
+  overflow: auto;
+  padding: var(--da-space-12) var(--da-space-16);
+}
+
+.ioLabel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  letter-spacing: 0.06em;
+  line-height: var(--da-leading-normal);
+}
+
+.ioValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ioValue[data-error="true"] {
+  color: var(--da-destructive);
+}
+
+.ioText {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.outputLabel {
+  color: var(--da-muted-foreground);
+  margin-top: var(--da-space-8);
+  margin-bottom: var(--da-space-4);
+  font-weight: 600;
+}
+
+.inputValue {
+  color: var(--da-foreground);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.wrapBreakWord {
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.note {
+  color: var(--da-muted-foreground);
+}
+
+/* The highlighter's own block: it carries its own palette, so this sheet only
+   places it. */
+.codeBlock {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* The shiki facade's block: it paints through the flavor sheet's `--shiki-*`
+   palette, so this surface only clears the block fill for the card's own
+   background. */
+.codeBlock {
+  --shiki-background: transparent;
+}
+
+/* The numbered block: one flex row per line, so the gutter is a real cell that cannot
+   drift from its text and the source stays selectable without the number. */
+.codeBlock [data-da-code-block] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.codeBlock [data-line] {
+  display: flex;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.codeBlock [data-line-number] {
+  flex: none;
+  min-width: 3ch;
+  color: var(--da-muted-foreground);
+  text-align: right;
+  user-select: none;
+}
+
+.codeBlock [data-line-content] {
+  min-width: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* The code card's wrap contract: the program reflows to the card instead of scrolling
+   sideways. The `pre` arm is the escaped first paint before the numbered block resolves,
+   so the two readings never disagree. Kept after the base rule so equal specificity
+   resolves to the card's own reading. */
+.codeCard[data-code-wrap="true"] :where(pre, [data-line-content]) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codeCard[data-code-wrap="false"] :where(pre, [data-line-content]) {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* The collapsed code treatment's control: a quiet text button under the block,
+   present only while the block is longer than the fold budget. */
+.foldToggle {
+  margin-top: var(--da-space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.foldToggle:hover {
+  color: var(--da-foreground-soft);
+}
+
+/* Decoded reads and searches own one compact, self-contained surface. */
+.fileCard {
+  min-width: 0;
+  padding: var(--da-space-12) var(--da-space-16);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background: var(--da-code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+}
+
+.fileHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--da-space-8);
+  margin-bottom: var(--da-space-8);
+}
+
+.fileHead:empty {
+  display: none;
+}
+
+.filePath,
+.fileQuery {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fileMeta {
+  color: var(--da-muted-foreground);
+  margin-left: auto;
+}
+
+/* DSH ReadBlock and SearchBlock expose all returned rows in an eight-line scrollport,
+   not a second head/tail fold with a competing hidden-line count. */
+.fileScroll {
+  max-height: 8lh;
+  overflow: auto;
+  line-height: var(--da-leading-normal);
+}
+
+.fileScroll pre {
+  margin: 0;
+  font: inherit;
+}
+
+/* Other structured filesystem cards keep the generic Out vocabulary. */
+.cardScrollArea {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+/* Free-form text keeps the scroll window but wraps long lines. */
+.cardScrollRegion {
+  max-height: 24rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cardMeta {
+  color: var(--da-muted-foreground);
+  margin-bottom: var(--da-space-4);
+}
+
+.cardPath {
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* "group" here is the noun for a set of result cards, not a utility marker: this
+   sheet declares no group-* rule, so the name reads as a role. */
+.cardGroup {
+  margin-top: var(--da-space-8);
+}
+
+.cardGroupPath {
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+.codeLine {
+  display: flex;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.codeGutter {
+  color: var(--da-muted-foreground);
+  flex-shrink: 0;
+  min-width: 3ch;
+  text-align: right;
+  user-select: none;
+}
+
+.codeText {
+  color: var(--da-foreground);
+  white-space: pre;
+}
+
+/* The capped-result recovery locator, below the card it belongs to. */
+.cardRecovery {
+  margin: var(--da-space-4) 0 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  overflow-wrap: break-word;
+}

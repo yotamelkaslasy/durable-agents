@@ -1,0 +1,15 @@
+/* Shared disclosure and header geometry belong to ChatAccordion and the context-row
+   sheet. Only the notice body keeps its imported 240px, pre-wrap window here. */
+
+.body {
+  padding: 0 var(--da-space-16) var(--da-space-12) var(--da-space-8);
+}
+
+.content {
+  max-height: 240px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--da-text-2xs);
+}

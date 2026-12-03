@@ -1,0 +1,46 @@
+{
+  "syntactic": [
+    {
+      "start": {
+        "line": 2,
+        "offset": 16
+      },
+      "end": {
+        "line": 2,
+        "offset": 17
+      },
+      "text": "Expression expected.",
+      "code": 1109,
+      "category": "error"
+    }
+  ],
+  "semantic": [
+    {
+      "start": {
+        "line": 1,
+        "offset": 7
+      },
+      "end": {
+        "line": 1,
+        "offset": 8
+      },
+      "text": "Type 'string' is not assignable to type 'number'.",
+      "code": 2322,
+      "category": "error"
+    }
+  ],
+  "expected": {
+    "syntaxError": {
+      "line": 2,
+      "offset": 16,
+      "text": "Expression expected.",
+      "code": 1109
+    },
+    "typeError": {
+      "line": 1,
+      "offset": 7,
+      "text": "Type 'string' is not assignable to type 'number'.",
+      "code": 2322
+    }
+  }
+}

@@ -1,0 +1,7 @@
+/* Converted from Tailwind utilities. Colours come from the --da-* token sheet
+   (see @durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.selectAuto {
+  user-select: auto;
+}

@@ -1,0 +1,5 @@
+/* App-authored sheets. `@durable-agents/ui-theme/index.css` (the token sheet and the
+   generated palette layer) loads first in `root.tsx`, so every custom property this
+   sheet's imports read is already declared. */
+@import "./styles/preflight.css";
+@import "./styles/app-classes.css";

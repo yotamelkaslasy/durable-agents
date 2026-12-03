@@ -1,0 +1,72 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+}
+
+.topLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--da-space-12);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  align-self: flex-start;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--da-foreground);
+}
+
+.backIcon {
+  width: var(--da-space-16);
+  height: var(--da-space-16);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.path {
+  overflow: hidden;
+  max-width: 24rem;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  margin: 0;
+  margin-top: var(--da-space-8);
+  color: var(--da-foreground);
+  font-size: var(--da-text-xl);
+  line-height: var(--da-leading-tight);
+  font-weight: 600;
+}
+
+.description {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-normal);
+}
+
+.note {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--da-label-dimmed);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+}

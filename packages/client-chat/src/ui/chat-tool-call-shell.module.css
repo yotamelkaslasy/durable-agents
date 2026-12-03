@@ -1,0 +1,72 @@
+/* One shell row on the --da-* token sheet: the same flow-row chrome as every
+   other transcript row (see chat-accordion.module.css), with the command and its
+   working directory as the row's own sentence. Dark is the single
+   html[data-da-dark-theme] selector, so no sheet writes a dark: branch.
+   Ported from the reference's `ui/chat-tool-call-shell.module.css`, ported to this repo's token sheet. The reference's `.diffPanel`/`.diffOutput` are NOT ported: the
+   `Show diff` panel is deferred (spec 04 AC 20), and a class with no consumer is a
+   defect here. */
+
+.row {
+  min-width: 0;
+}
+
+.rowFailed {
+  min-width: 0;
+}
+
+.kind {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: color-mix(in oklch, var(--da-muted-foreground) 60%, transparent);
+}
+
+/* The command is the row's target: it takes the remaining width and clips
+   before the run state does. */
+.command {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A neutral outcome's own words ("Stopped", "Output capped"): the mark is a
+   colour, and these two states have no other surface - the failure tone renders
+   its message instead, and a success renders the output. */
+.state {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+/* Live output is not silent while the row stays collapsed: the cue lives in the
+   trigger and pulses until the call commits. */
+.liveStatus {
+  flex: none;
+  color: var(--da-muted-foreground);
+  animation: dcPulse 2s var(--da-ease-in-out) infinite;
+}
+
+.errorText {
+  color: var(--da-destructive);
+}
+
+.body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+}
+
+/* Reduced motion stops the looping pulse (skeleton.module.css precedent). */
+@media (prefers-reduced-motion: reduce) {
+  .liveStatus {
+    animation: none;
+  }
+}

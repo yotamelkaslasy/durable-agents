@@ -1,0 +1,36 @@
+# host-skills Source Root
+
+## Overview
+Skill discovery, frontmatter parsing, the filesystem `Skills` provider, the batch write seam and the deterministic curator. A skill is a `SKILL.md` file with YAML frontmatter; the source reads three roots in rank order, dedupes by name, renders invocation-neutral summaries for the model catalog and one canonical `<skill_content>` block for loads, and maintains a `.usage.json` sidecar plus a host-owned `.archive/` directory. It depends on Node builtins, `yaml`, and `@durable-agents/shared` (`errorMessage`).
+
+## Interface
+- `definition.ts`: `SkillSource` (`project-agents`, `user-agents`, `user-data`), `SkillInvocationPolicy` (`modelInvocable`, `userInvocable`, both default true), `SkillResourceBase` (`directory`/`url`/`opaque`), `SkillSummary`, `SkillDefinition` (adds `content`), `SkillCatalogSnapshot` (`skills`, `complete`), `SkillLookupOptions` (`cwd?`, `signal?`), `Skills` (`snapshot`, `get`, optional `write` and `usage`), `SKILL_DESCRIPTION_MAX_LENGTH` 500, `SKILL_CWD_CACHE_LIMIT` 128, `SKILL_PROVIDER` = `"filesystem"`.
+- `registry.ts`: `createFileSystemSkills({ dataDir, userAgentsHome?, dataDirSkillsDir?, signal? })` → `Skills`; one instance per host, no module singleton.
+- `discovery.ts`: `skillRoots(options)`, `discoverSkills(options)`, `SkillRoot` (rank 100 project, 200 user-agents, 300 data), `SkillRootsOptions`, `DiscoverSkillsOptions`, `FrontmatterCache`, `DiscoveredSkills`.
+- `frontmatter.ts`: `parseSkillFrontmatter(raw)` → `SkillFrontmatterResult`; legacy invocation keys are refused with the canonical spelling named.
+- `render.ts`: `isSkillName`, `normalizeCatalogDescription`, `renderCatalogSectionText(skills, { userInvocation? })`, `renderSkillContent(skill)`.
+- `write.ts`: `applySkillOperations(policy, operations)`, the closed `SkillOperation` union (`create`, `patch` with `oldString`/`newString` or whole `content`, `write_file`, `remove_file`, `delete`), `SkillWriteError` with stable `SkillWriteErrorCode`, `SkillWritePolicy` (`dataDir`, `dataDirSkillsDir?`, `userAgentsHome?`, `cwd?`, `allowProjectWrites?`), `SkillWriter`, `SkillWriteOutcome`, `SkillWriteResult`.
+- `usage.ts`: `SKILL_STALE_AFTER_DAYS` 14, `SKILL_ARCHIVE_AFTER_DAYS` 30, `SkillState`, `SkillUsageEntry`, `SkillUsageDocument`, `SkillUsageRecorder`, `SkillUsageRow`, `usageFilePath`, `archiveDirectoryPath`, `readSkillUsage`, `writeSkillUsage`, `reconcileSkillUsage`, `nextSkillState`, `recordSkillUse`, `usageRows`.
+- `curator.ts`: `runSkillCurator`, `restoreArchivedSkill`, `setSkillUsageFlag`, `readSkillLibrary` and the `SkillCuratorOptions`/`SkillCuratorEntry`/`SkillCuratorReport`/`SkillFlagReport`/`SkillRestoreReport` types. No subdirectories.
+
+## Invariants
+- Discovery is one level deep: a directory is a bundle whose `SKILL.md` is read, a `.md` file is a flat skill, and a symlink is followed once only to decide its kind and must realpath inside the root; a target that escapes its root is skipped (`discovery.ts:locateSkill`, `discovery.ts:readSummary`).
+- Roots are read in rank order and the first name wins; the winner list is sorted by name code point. A missing root is a confirmed empty root, while any other root failure makes the observation `complete: false` but still returns candidates from the other roots (`discovery.ts:discoverSkills`).
+- A `complete: false` observation is never cached and never treated as authoritative; per-cwd state holds at most 128 cwds, evicted FIFO (`definition.ts:SkillCatalogSnapshot`, `registry.ts:FileSystemSkills.#stateFor`).
+- Frontmatter needs exactly `---` on the first line and a whole `---` line to close; `name` and `description` are required, the name must be lowercase kebab-case, and the body is trimmed. Malformed files are a result value, not an exception, so discovery warns and skips them (`frontmatter.ts:parseSkillFrontmatter`, `frontmatter.ts:findClosingFrontmatter`).
+- Invocation frontmatter uses `disable-model-invocation` and `user-invocable`; the older keys are rejected rather than silently ignored, and boolean spellings `true/false/yes/no/on/off/1/0` are accepted (`frontmatter.ts:parseInvocationPolicy`, `frontmatter.ts:frontmatterBoolean`).
+- Frontmatter parses are reused only while `{path, size, mtimeMs}` still match; full definitions are never cached — `get` resolves the name through the last complete catalog and re-reads the file, invalidating the catalog when the body no longer parses or the name changed (`discovery.ts:CachedFileFrontmatter`, `registry.ts:FileSystemSkills.get`).
+- Catalog rendering lists only `modelInvocable` skills and returns undefined when none exist; descriptions collapse whitespace and truncate at 497 characters plus `...`. `<skill_content>` escapes the name attribute and embeds the body verbatim because local skills are trusted instructions (`render.ts:renderCatalogSectionText`, `render.ts:renderSkillContent`).
+- Writes are all-or-nothing: the whole batch is validated before the first byte, each touched path is journaled, and a failure replays undo in reverse. Batches are serialized process-wide, so two racing creates cannot both succeed (`write.ts:validateBatch`, `write.ts:applyBatch`, `write.ts:applySkillOperations`).
+- `create` always lands in the data-directory root; edits follow a skill to the root it lives in; the project root is refused unless `allowProjectWrites` opts in per write, and `delete` is refused there regardless. Supporting files must stay under `references/`, `scripts/` or `templates/`, resolve inside the realpath'd skill directory, and are never written through a symlink (`write.ts:requireWritableRoot`, `write.ts:requireSupportPath`, `write.ts:confinedTarget`).
+- A patch's `oldString` must occur exactly once; every write result is re-parsed and must still name the skill; locked names are refused (`write.ts:patchSkill`, `write.ts:requireParsedSkill`, `write.ts:requireTarget`).
+- Usage transitions are deterministic: a pinned or locked entry never moves; stale at 14 idle days; archived at 30 idle days only when the skill is at least 14 days old (the never-used grace floor). Only a `user-data` skill is moved, into `<dataDir>/skills/.archive/`; a user- or project-root skill only changes sidecar state, and archive/restore never delete a skill (`usage.ts:nextSkillState`, `curator.ts:runSkillCurator`, `curator.ts:restoreArchivedSkill`).
+
+## Side Effects
+- Reads and writes files under `<dataDir>/skills`, `<cwd>/.agents/skills` and `<agentsHome>/skills`; the write operations mutate only roots the policy allows, with a rollback journal (`write.ts`).
+- Rewrites the `.usage.json` sidecar atomically (temp file + rename); a missing or malformed sidecar reads as empty so the next write rebuilds it (`usage.ts:readSkillUsage`, `usage.ts:writeSkillUsage`).
+- The curator moves a host-owned skill directory into `.archive/` with `rename` on a non-dry run; `dryRun` writes nothing. It never deletes and never runs a model (`curator.ts:archiveOne`, `curator.ts:runSkillCurator`).
+- Discovery and the curator warn through an authoring-only sink (`console.warn` by default), never a model-visible channel; nothing here writes settings or reads an environment variable (`discovery.ts:DiscoverSkillsOptions.onWarning`).
+
+## Verification
+- Run: `pnpm --filter @durable-agents/host-skills test`

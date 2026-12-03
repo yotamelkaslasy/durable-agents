@@ -1,0 +1,85 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+catalogMode: prefer
+# The reviewed lockfile is the install artifact: every install resolves from it, so a pnpm age
+# gate adds nothing here and would block the pinned Pi releases and the fresh Vite+ releases this
+# repo installs on purpose. Renovate carries the 3-day quarantine for updates.
+minimumReleaseAge: 0
+allowBuilds:
+  # The pinned 2.32.0 preinstall is a no-op echo; the entry records that this hook is accepted
+  # rather than left to pnpm's default skip.
+  "@google/genai": true
+  # esbuild's postinstall runs node install.js, which links the platform binary the package ships.
+  esbuild: true
+  # protobufjs's postinstall checks the dependent's version scheme against the installed package
+  # and warns on a mismatch; it writes no files.
+  protobufjs: true
+  # node-pty's install script compiles (or fetches) the native pty addon the persistent-terminal
+  # backend needs. The pin is 1.2.0-beta.18, approved as decision D1 in the CP1 plan; the CI
+  # install/build smoke and the real-PTY suite prove the built artifact on the Node floor.
+  node-pty: true
+minimumReleaseAgeExclude:
+  # The five @earendil-works pins are the product decision recorded in AGENTS.md; upgrades are
+  # deliberate and Renovate leaves them disabled. The approved Pi 1.6/1.7 upgrades move all five
+  # together; pi-schema stays transitive at that same exact release.
+  - "@earendil-works/pi-ai@1.7.0"
+  - "@earendil-works/pi-telemetry@1.7.0"
+  - "@earendil-works/chord@1.7.0"
+  - "@earendil-works/pi-codemode@1.7.0"
+  - "@earendil-works/pi-durable@1.7.0"
+  # The nine Vite+ platform packages ship in lockstep with vite-plus; quarantining one would split
+  # the toolchain across versions.
+  - "@voidzero-dev/vite-plus-core@1.5.0"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.5.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.5.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.5.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.5.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.5.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.5.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.5.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.5.0"
+  # vite-plus is the toolchain entry point and moves with its platform packages in the one
+  # toolchain Renovate group.
+  - vite-plus@1.5.0
+  - vite-plus
+  - "@voidzero-dev/*"
+  - oxlint
+  - "@oxlint/*"
+  - oxlint-tsgolint
+  - "@oxlint-tsgolint/*"
+  - oxfmt
+  - "@oxfmt/*"
+  - vitest
+  - "@vitest/*"
+  - tsrs
+  - "@tsrs/*"
+
+catalog:
+  # The five Pi pins are one product decision (AGENTS.md); every manifest reads this block, so a
+  # bump is one edit here and no manifest spells the version. All five are 1.7.0, with one
+  # resolved copy of each and the matching transitive schema package.
+  "@earendil-works/chord": 1.7.0
+  "@earendil-works/pi-ai": 1.7.0
+  "@earendil-works/pi-codemode": 1.7.0
+  "@earendil-works/pi-durable": 1.7.0
+  "@earendil-works/pi-telemetry": 1.7.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  "@tanstack/react-virtual": 3.14.26
+  "@types/node": ^26.6.6
+  "@types/react": ^19.3.0
+  "@types/react-dom": ^19.3.0
+  # D6's approved HTML-to-markdown pair; turndown carries domino transitively and
+  # @types/turndown is the only typing package (the GFM plugin ships none).
+  "@joplin/turndown-plugin-gfm": 1.0.71
+  "@types/turndown": 5.0.6
+  turndown: 7.2.5
+  typescript: 7.0.2
+  sonner: ^2.0.7
+  zustand: ^5.0.14
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
+  vite-plus: 1.8.0
+  ws: 8.23.0
+overrides:
+  vite@*: "catalog:"

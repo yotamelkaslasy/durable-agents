@@ -1,0 +1,188 @@
+/* The Goal round card: one committed automatic continuation, drawn in the seat its
+   user-role Turn opens. The raw <goal_round> prompt is model-facing plumbing, so the
+   card states the objective and round budget and keeps the instruction one disclosure
+   away. Only --da-* tokens paint this sheet; dark is the one html[data-da-dark-theme]
+   selector. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  width: 100%;
+  min-width: 0;
+  padding: var(--da-space-12);
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-card);
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--da-space-4) var(--da-space-8);
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-6);
+  min-width: 0;
+}
+
+.glyph {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--da-link);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.origin {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+}
+
+.counter {
+  flex: none;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One round of a budget is a small share, so the bar reports the honest fraction; the
+   numeric counter carries the readable value. */
+.progress {
+  display: flex;
+  width: 100%;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-border);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--da-link);
+}
+
+.objective {
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: var(--da-space-10);
+  border-inline-start: 2px solid var(--da-link);
+  color: var(--da-foreground);
+  font-weight: 500;
+  line-height: var(--da-leading-relaxed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.instructions {
+  min-width: 0;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  width: fit-content;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:hover,
+.summary:focus-visible {
+  color: var(--da-foreground-soft);
+}
+
+.chevron {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  transition: transform var(--da-animation-duration-fast) ease;
+}
+
+.instructions[open] .chevron {
+  transform: rotate(90deg);
+}
+
+.instruction {
+  margin: var(--da-space-6) 0 0;
+  padding-inline-start: calc(var(--da-space-8) + var(--da-space-4));
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-relaxed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gate {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  padding: var(--da-space-8);
+  border: 1px solid var(--da-warning-border);
+  border-inline-start: 3px solid var(--da-warning);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-card);
+}
+
+.gateTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  margin: 0;
+  color: var(--da-warning);
+  font-size: var(--da-text-xs);
+  font-weight: 600;
+}
+
+.gateGlyph {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.gateCommand,
+.gateMeta,
+.gateOutput {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-2xs);
+}
+
+.gateCommand {
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+.gateMeta {
+  color: var(--da-muted-foreground);
+}
+
+.gateOutput {
+  max-height: 12rem;
+  overflow: auto;
+  padding: var(--da-space-6);
+  border-radius: var(--da-radius-sm);
+  background-color: var(--da-code-bg);
+  color: var(--da-code-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

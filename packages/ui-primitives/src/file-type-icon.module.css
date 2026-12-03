@@ -1,0 +1,46 @@
+/* Upstream's FileTypeIcon.module.css on the dc ladder. The category default is a decorative ink, so it
+   reads its own --da-file-* alias rather than a state role — a PDF is not an error and a spreadsheet
+   is not a success. */
+.icon {
+  /* The caller's override hook. Upstream leaves it undeclared and lets an ancestor set it; dc's
+     undeclared-token rule has no exempt path, so it is declared here — defaulted to the category
+     ink, and a caller that wants another one sets it on the element itself, where an own
+     declaration beats inheritance. `--da-file-type-default-color` is the category's ink, set by
+     the one class the component adds from the resolved type. */
+  --da-file-type-icon-color: var(--da-file-type-default-color);
+
+  color: var(--da-file-type-icon-color);
+}
+.code {
+  --da-file-type-default-color: var(--da-file-code);
+}
+.excel {
+  --da-file-type-default-color: var(--da-file-excel);
+}
+.folder {
+  --da-file-type-default-color: var(--da-file-folder);
+}
+.html {
+  --da-file-type-default-color: var(--da-file-html);
+}
+.image {
+  --da-file-type-default-color: var(--da-file-image);
+}
+.markdown {
+  --da-file-type-default-color: var(--da-file-markdown);
+}
+.other {
+  --da-file-type-default-color: var(--da-file-other);
+}
+.pdf {
+  --da-file-type-default-color: var(--da-file-pdf);
+}
+.ppt {
+  --da-file-type-default-color: var(--da-file-ppt);
+}
+.video {
+  --da-file-type-default-color: var(--da-file-video);
+}
+.word {
+  --da-file-type-default-color: var(--da-file-word);
+}

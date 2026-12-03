@@ -1,0 +1,223 @@
+/* Converted from Tailwind utilities: one class per former className string or
+   cn() argument, declarations merged. Class names are generated from the
+   utilities, so rename them for meaning when you next touch this component.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+/* The one composer stack above the card lives in the panel's seat
+   (`chat-composer-stack.module.css` `.composerStack`): upstream's composer chain holds the
+   registered dock entries and the input bar, and a pending decision replaces the
+   whole fallback. This sheet is the input card's own box. */
+/* Where a rule here overrides an input-group or button primitive rule of the same
+   [0,1,0] class specificity, it doubles its own class (or adds the primitive's
+   published `data-*` attribute). The two sheets live in different chunks, and the
+   production build links the primitive chunk after this one while the dev server
+   injects them in import order, so equal specificity would flip the winner between
+   `vpr dev` and `vpr start`. */
+.relativeIsolate {
+  position: relative;
+  isolation: isolate;
+}
+.composerCard.composerCard {
+  position: relative;
+  z-index: var(--da-z-surface);
+  /* The toolbar's own size container: a narrow card collapses the control labels
+     to their icons (chat-composer-controls.module.css). */
+  container-type: inline-size;
+  height: auto;
+  /* 05 §1.2: the composer card is the input-major fill at the panel radius
+     (--da-radius-panel, 2rem since 2026-10-26 so the squircle reads), rimmed by
+     the elevation-soft ladder with a border-l2 stroke. */
+  border-radius: var(--da-radius-panel);
+  corner-shape: var(--da-corner-shape);
+  border-width: 0;
+  --da-elevation-stroke-color: var(--da-input);
+  background-color: var(--da-input-major);
+  box-shadow: var(--da-elevation-soft);
+  /* THEME-5: a bounded surface — the composer blurs what scrolls behind it. */
+  backdrop-filter: var(--da-menu-blur);
+}
+/* if there's queue content, border-top-left-radius and border-top-right-radius are 0, so the card's top edge is flush with the queue dock's bottom edge. */
+.composerCard[data-has-queue-content="true"] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Recorded as deliberate (CSS-3): the card draws no border of its own
+   (`border-width: 0` above) and this keeps the primitive's focus ring border
+   from reappearing when its field is focused. The reach-in cannot move into
+   InputGroup — the primitive does not own this card, and its own
+   `.group:has([data-slot='input-group-control']:focus-visible)` rule paints the
+   ring it is suppressing. A local class on `InputGroupTextarea` (rendered at
+   chat-composer.tsx:90) is the one-line replacement. */
+.composerCard.composerCard:has([data-slot="input-group-control"]:focus-visible) {
+  border-color: transparent;
+}
+/* Upstream's composer control row is `gap: 12px; padding: 2px 8px 6px`
+   (ui-conversation InputBar.module.css:251-267); the 8px group gap is ours, since the
+   markup already splits leading from trailing. The row's block padding is NOT set
+   here: `.addon[data-align='block-end']` (input-group.module.css:124-129) is [0,2,0]
+   against this class's [0,1,0] and owns that box, so a padding written here could
+   never win. */
+.toolbar {
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: var(--da-space-8);
+}
+.leadingGroup {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: var(--da-space-4);
+  overflow: hidden;
+}
+.trailingGroup {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--da-space-4);
+}
+/* The Plan chip's control ladder (reference chat-composer-controls.module.css:
+   `.controlButton`/`.controlIcon`). The label leaves the flow the moment the
+   composer card reaches the frame's protected floor: the same 750px container
+   threshold as the permission chip, on the card's own size container above. */
+.controlButton {
+  padding-inline: var(--da-space-6);
+  line-height: 1.4;
+}
+.controlButton .controlIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+@container (max-width: 750px) {
+  .controlLabel {
+    display: none;
+  }
+}
+/* The Plan chip, ported from the reference `chat-composer-controls.module.css`
+   `.planChip`/`.planGlyph`: while the mode is on the chip stays `default`, and the
+   rest glyph says what is on while the hover/focus glyph says what the click does.
+   The label rides `.controlLabel`, so it collapses under the same 750px rule (the
+   reference's Plan span carries no class and never collapsed; this host's composer
+   already hides every control word at that floor, and one chip that kept its words
+   would set the row's width). */
+.planChip.planChip {
+  gap: var(--da-space-4);
+}
+.planGlyph {
+  display: inline-flex;
+  align-items: center;
+}
+.planGlyphHover {
+  display: none;
+}
+.planChip:hover .planGlyphRest,
+.planChip:focus-visible .planGlyphRest {
+  display: none;
+}
+.planChip:hover .planGlyphHover,
+.planChip:focus-visible .planGlyphHover {
+  display: inline-flex;
+}
+.stopButton {
+  width: 2rem !important;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+}
+/* The button primitive's own `.button` rule sets `height: 2.25rem`; the doubled
+   class outranks it whichever sheet loads first. */
+.stopButton.stopButton {
+  height: 2rem;
+}
+.fillCurrent {
+  fill: currentColor;
+}
+.sendButton.sendButton[data-size="icon-sm"] {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  /* 05 §1.3: the send circle paints the info fill. The glyph rides
+     --da-foreground — upstream hardcodes white and the 07 §5 closed list has no
+     brand-white token to match it, so the nearest label ink stands in. */
+  background-color: var(--da-button-info-fill);
+  color: white;
+}
+
+.sendButton.sendButton.sendButton[data-size="icon-sm"]:hover:not(:disabled) {
+  background-color: var(--da-button-info-hover);
+}
+.form {
+  width: 100%;
+  flex-shrink: 0;
+}
+.formPadded {
+  padding-inline: var(--da-space-4);
+}
+.scrollerFlex.scrollerFlex {
+  max-height: 18rem;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  padding-inline: var(--da-space-12);
+  padding-block: var(--da-space-10);
+  /* Upstream paints the caret in the business accent, not the draft ink (05 §1.1, IB:184). */
+  caret-color: var(--da-state-business-primary);
+}
+/* Upstream bounds the docked field at `min-height: 36px` against a 24px line
+   (InputBar.module.css:169-185) — a one-to-two line field that grows with what
+   you type, never a three-line well with a single placeholder in it. Measured
+   before: 83px tall (3 rows) for one line of placeholder. */
+.inputDocked.inputDocked {
+  min-height: calc(2lh + 1.25rem);
+}
+.inputExpanded.inputExpanded {
+  min-height: calc(5lh + 1.25rem);
+}
+
+/* The dock row under the card (upstream's composer dock): the session's readings —
+   statistics, usage, context — centered and wrapping to a second row before a
+   pill clips. It sits outside the surface because nothing it shows is about the
+   message being typed; a caller with nothing to show leaves it empty, and an
+   empty dock takes no space. */
+.dock {
+  position: relative;
+  z-index: var(--da-z-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  /* Upstream's dock row is `gap: 12px; padding-top: 4px` (InputBar.module.css:13-20).
+     The 4px top sat the readings on the card, so this row takes the same 12px
+     clearance the pills use between themselves. */
+  gap: var(--da-space-12);
+  padding-top: var(--da-space-12);
+}
+
+.dock:empty {
+  display: none;
+}
+
+/* The toolbar groups wrap rather than clip (COMPOSER-2): one row of addons needs
+   about 995px and the composer column is often narrower than that, so wrapping is
+   the one bound that holds inside the supported band. The toolbar's attribute
+   selector is doubled so its row gap outranks the primitive's `.addon { gap }`
+   instead of depending on which sheet loads first. */
+[data-composer-toolbar][data-composer-toolbar] {
+  flex-wrap: wrap;
+  row-gap: var(--da-space-4);
+}
+
+[data-composer-leading] {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+[data-composer-trailing] {
+  flex-shrink: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}

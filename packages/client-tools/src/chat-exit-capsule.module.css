@@ -1,0 +1,18 @@
+/* The failed-exit capsule: the reference's ExitCodeBadge geometry
+   (`ExitCodeBadge.module.css:1-5`). It sits after the summary, reserves its own lane
+   and never changes the row's height; the dot is the only colour the capsule adds. */
+
+.badge {
+  flex: none;
+  margin-left: var(--da-space-8);
+  gap: 5px;
+}
+
+.dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-destructive);
+}

@@ -1,0 +1,79 @@
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  outline: none;
+  transition:
+    background-color var(--da-transition-duration) var(--da-ease-in-out),
+    border-color var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+/* A larger hit area than the track, without moving it. */
+.switch::after {
+  content: "";
+  position: absolute;
+  inset-inline: -0.75rem;
+  inset-block: -0.5rem;
+}
+
+.switch[data-size="default"] {
+  width: 2rem;
+  height: 1.15rem;
+}
+
+.switch[data-size="sm"] {
+  width: 1.5rem;
+  height: 0.875rem;
+}
+
+.switch[data-checked] {
+  background-color: var(--da-primary);
+}
+
+.switch[data-unchecked] {
+  background-color: var(--da-input);
+}
+
+.switch[aria-invalid="true"] {
+  border-color: var(--da-destructive);
+}
+
+.switch[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.thumb {
+  display: block;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-background);
+  pointer-events: none;
+  transition: transform var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.switch[data-size="default"] .thumb {
+  width: 1rem;
+  height: 1rem;
+}
+
+.switch[data-size="sm"] .thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.switch[data-checked] .thumb {
+  transform: translateX(calc(100% - 2px));
+}
+
+.switch[data-unchecked] .thumb {
+  transform: translateX(0);
+}
+
+.switch[data-checked][data-size="default"] .thumb {
+  background-color: var(--da-primary-foreground);
+}

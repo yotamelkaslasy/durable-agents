@@ -1,0 +1,176 @@
+.group {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  align-items: center;
+  border: 1px solid var(--da-input);
+  border-radius: var(--da-radius-lg);
+  outline: none;
+  transition:
+    border-color var(--da-transition-duration) var(--da-ease-in-out),
+    background-color var(--da-transition-duration) var(--da-ease-in-out);
+}
+
+.group:has([data-slot='input-group-control']:focus-visible) {
+  border-color: var(--da-ring);
+}
+
+.group:has([data-slot][aria-invalid='true']) {
+  border-color: var(--da-destructive);
+}
+
+/* Keyed to the group's own control, not to any disabled descendant: a disabled
+   action button (the composer's Send, or its Queue while a run is in flight)
+   must dim itself and nothing else. data-dim="none" (the dim={false} prop) is
+   the escape hatch for surfaces that draw their own disabled look. */
+.group:has([data-slot='input-group-control']:disabled):not([data-dim='none']) {
+  opacity: 0.5;
+  background-color: color-mix(in oklch, var(--da-input) 50%, transparent);
+}
+
+/* A block addon or a textarea makes the field grow instead of staying one row. */
+.group:has(> [data-align='block-start']),
+.group:has(> [data-align='block-end']),
+.group:has(> textarea) {
+  height: auto;
+}
+
+.group:has(> [data-align='block-start']),
+.group:has(> [data-align='block-end']) {
+  flex-direction: column;
+}
+
+.group:has(> [data-align='block-end']) > input {
+  padding-top: var(--da-space-12);
+}
+
+.group:has(> [data-align='block-start']) > input {
+  padding-bottom: var(--da-space-12);
+}
+
+.group:has(> [data-align='inline-end']) > input {
+  padding-right: var(--da-space-6);
+}
+
+.group:has(> [data-align='inline-start']) > input {
+  padding-left: var(--da-space-6);
+}
+
+.addon {
+  display: flex;
+  height: auto;
+  cursor: text;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-8);
+  padding-block: var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+  user-select: none;
+}
+
+.addon > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.addon kbd {
+  border-radius: calc(var(--da-radius) - 5px);
+}
+
+/* Same rule for addons: they dim because the group's field is disabled, never
+   because a button beside them is. The `:where()` on the opt-out keeps the
+   selector at [0,4,0] instead of [0,5,0] without changing what it matches. */
+.group:has([data-slot='input-group-control']:disabled):where(:not([data-dim='none'])) .addon {
+  opacity: 0.5;
+}
+
+.addon[data-align='inline-start'] {
+  order: -1;
+  padding-left: var(--da-space-8);
+}
+
+.addon[data-align='inline-start']:has(> button) {
+  margin-left: -0.3rem;
+}
+
+.addon[data-align='inline-start']:has(> kbd) {
+  margin-left: -0.15rem;
+}
+
+.addon[data-align='inline-end'] {
+  order: 999;
+  padding-right: var(--da-space-8);
+}
+
+.addon[data-align='inline-end']:has(> button) {
+  margin-right: -0.3rem;
+}
+
+.addon[data-align='inline-end']:has(> kbd) {
+  margin-right: -0.15rem;
+}
+
+.addon[data-align='block-start'] {
+  order: -1;
+  width: 100%;
+  justify-content: flex-start;
+  padding: var(--da-space-8) var(--da-space-10) 0;
+}
+
+.addon[data-align='block-end'] {
+  order: 999;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 var(--da-space-10) var(--da-space-8);
+}
+
+.button {
+  gap: var(--da-space-8);
+  box-shadow: none;
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.text > svg {
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+/* The control inside a group is chrome-less: the wrapper draws the frame. */
+.control {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* The compound selector is load-bearing: the glass layer's
+   `html[data-da-glass] :focus-visible` paints a 2px outline at [0,2,1], which
+   a bare `.control { outline: none }` cannot outrank. Without this, a grouped
+   field rings on top of the wrapper's own focus cue — and on the composer
+   card, which suppresses the wrapper border, it rings alone. */
+.group .control:focus-visible {
+  border: 0;
+  outline: none;
+}
+
+.control:disabled {
+  background-color: transparent;
+}
+
+.controlTextarea {
+  resize: none;
+  padding-block: var(--da-space-8);
+}

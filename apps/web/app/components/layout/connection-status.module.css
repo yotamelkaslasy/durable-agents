@@ -1,0 +1,48 @@
+/* Upstream ConnectionIndicator measurements (ConnectionIndicator.module.css):
+   28px row, 4px gap, 12px/500 label. Colours are this repo's state
+   tokens. The connected row stays, which upstream's transient recovered banner does not. */
+
+.status,
+.action {
+  display: inline-grid;
+  grid-template-columns: 14px max-content;
+  align-items: center;
+  column-gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--da-radius-sm);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--da-muted-foreground);
+}
+
+[data-sidebar-collapsed="true"] .status,
+[data-sidebar-collapsed="true"] .action {
+  justify-content: center;
+  column-gap: 0;
+}
+
+.action {
+  background: var(--da-state-warn-tertiary);
+  color: var(--da-state-warn-label);
+  border-color: var(--da-warning-border);
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 2px;
+}
+
+.status[data-connection="connected"] {
+  color: var(--da-success);
+}
+
+.label {
+  text-align: left;
+}

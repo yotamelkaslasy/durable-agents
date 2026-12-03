@@ -1,0 +1,129 @@
+# The CI gate. It splits `pnpm verify` (README) into three jobs so a failure names check, test or
+# build. The check job runs the non-test half of that chain (`vp check`, knip, the link gate, the EGM
+# integrity gate, the workspace constraints gate, the docs index and the design gate) and its list is
+# kept aligned with `package.json`'s `verify` script. The build job runs the root `build` task
+# (`vp run build`), which wraps the direct `pnpm -r --if-present run build`. No shared Vite Task cache
+# step is configured, so a cold runner always builds.
+#
+# Vite+ installs through its Unix installer: it installs the global `vp` CLI, and `vp` then
+# provisions the Node.js and pnpm versions the project pins. `CI` is set explicitly because the
+# installer only enables its managed shims on CI. The CLI version is derived from the catalog
+# instead of being duplicated here.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Vite+
+        env:
+          CI: "true"
+        run: |
+          vp_version="$(sed -n 's/^  vite-plus:[[:space:]]*//p' pnpm-workspace.yaml | head -n1 | tr -d '"')"
+          : "${vp_version:?vite-plus pin not found in pnpm-workspace.yaml}"
+          curl -fsSL https://vite.plus | VP_VERSION="$vp_version" bash
+          echo "$HOME/.local/share/vite-plus/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: vp install
+
+      - name: Check
+        run: vp check
+
+      # The repo-specific gates `vp check` does not cover: unused files/exports, relative links, EGM
+      # integrity, workspace constraints, the docs index, and the design tier. This is the non-test
+      # half of the local `pnpm verify` chain.
+      - name: Knip
+        run: pnpm knip
+
+      - name: Markdown links
+        run: pnpm verify-md-links
+
+      - name: EGM integrity
+        run: pnpm verify-egm
+
+      - name: Workspace constraints
+        run: pnpm check-workspace-constraints
+
+      - name: Docs index
+        run: pnpm verify-docs-index
+
+      - name: Design records
+        run: pnpm verify-designs
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Vite+
+        env:
+          CI: "true"
+        run: |
+          vp_version="$(sed -n 's/^  vite-plus:[[:space:]]*//p' pnpm-workspace.yaml | head -n1 | tr -d '"')"
+          : "${vp_version:?vite-plus pin not found in pnpm-workspace.yaml}"
+          curl -fsSL https://vite.plus | VP_VERSION="$vp_version" bash
+          echo "$HOME/.local/share/vite-plus/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: vp install
+
+      # `vp test` alone skips the `node:test` suites; the root `test` task runs tsx for those and the
+      # workspace `vp test` for the Vitest projects.
+      - name: Test
+        run: vp run test
+
+      # The install/build smoke for the native PTY module: allocates one real PTY, drives the
+      # controlled prompt and one send, and closes the process tree. It proves the artifact the suite
+      # needs on the lane's Node, not merely that `vp install` exited 0.
+      - name: PTY native module smoke
+        run: pnpm pty-smoke
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Vite+
+        env:
+          CI: "true"
+        run: |
+          vp_version="$(sed -n 's/^  vite-plus:[[:space:]]*//p' pnpm-workspace.yaml | head -n1 | tr -d '"')"
+          : "${vp_version:?vite-plus pin not found in pnpm-workspace.yaml}"
+          curl -fsSL https://vite.plus | VP_VERSION="$vp_version" bash
+          echo "$HOME/.local/share/vite-plus/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: vp install
+
+      # One root task whose command is the direct `pnpm -r --if-present run build`, not
+      # `vp run -r build`: selecting the recursive package tasks ran the root build too, so on a cache
+      # miss both paths built `apps/web` at once and the SSR build raced the client
+      # `.vite/manifest.json` write. This is the same topological build the local `pnpm verify` runs.
+      - name: Build
+        run: vp run build

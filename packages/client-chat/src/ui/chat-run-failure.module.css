@@ -1,0 +1,34 @@
+/* The quiet run-end marker: one muted statement of why the newest run ended without an
+   answer, drawn after the transcript's last row. Same register as `.systemLine` in
+   chat-message-list.module.css and upstream's own terminal feedback row: no frame, no tone,
+   muted foreground only — the rail's status chip carries the status, this row carries the
+   reason the committed transcript cannot (no assistant entry exists for the run). */
+.root {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  line-height: 1.625;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  margin: 0;
+}
+
+.label {
+  font-weight: 500;
+}
+
+/* The failure's own words, verbatim: a recorded error text or a count, never derived. */
+.detail {
+  margin: 0;
+}
+
+/* The resume control sits under the reason, at the reading column's start rather than
+   stretched across it: the marker stays a quiet statement with one way out. */
+.continueButton {
+  align-self: flex-start;
+}

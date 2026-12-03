@@ -1,0 +1,131 @@
+/* The rail's Changes tab body: the session's working tree, grouped by git
+   status. Ported from the reference's `chat-changes-panel.module.css` shape —
+   one scope line, a scrollable body of one-line rows, status tones reusing
+   success/destructive — and narrowed to this host's `GitSummaryView` facts (no
+   diff pane, no picker). The tab's own pane scrolls; this body never clips. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-12);
+  padding: var(--da-space-12);
+  font-size: var(--da-text-xs);
+}
+
+/* The read state's own line: a tab is a surface, so pending, clean, unbound and
+   failed each say what they are instead of rendering nothing. */
+.state {
+  margin: 0;
+  padding: var(--da-space-12);
+  color: var(--da-muted-foreground);
+}
+
+.failed {
+  align-items: flex-start;
+  gap: var(--da-space-6);
+  padding: var(--da-space-12);
+}
+
+.error {
+  margin: 0;
+  color: var(--da-destructive);
+}
+
+/* The chip's grammar, reused: branch · file count · line totals, with the
+   "at least" floor when the host's read was capped. */
+.scope {
+  margin: 0;
+  color: var(--da-foreground-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The limit the read has: the view is the session's working tree, never one
+   turn's evidence. The reference states the same scope line. */
+.scopeNote {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-6);
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.groupCount {
+  color: var(--da-foreground-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One changed path: git's letter, the path, and the counts that follow it. */
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.status {
+  flex: none;
+  width: var(--da-space-12);
+  color: var(--da-muted-foreground);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status tones match the header chip's: added/untracked read as growth,
+   deleted as loss. */
+.status[data-change-status="added"],
+.status[data-change-status="untracked"] {
+  color: var(--da-success);
+}
+
+.status[data-change-status="deleted"] {
+  color: var(--da-destructive);
+}
+
+/* The path takes the row's free space and ellipses against the counts; the
+   title carries the full path. */
+.path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--da-foreground);
+}
+
+.counts {
+  flex: none;
+  color: var(--da-muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The read's own boundary, where a stage/commit action would live. */
+.truncated {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+}

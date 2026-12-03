@@ -1,0 +1,147 @@
+/* The trajectory toolbar, ported from upstream's `TrajectoryToolbar.module.css`:
+   a sticky 32px row, padding 0 6px / gap 8px, 20px controls and a 22px search field
+   aligned to the right. Heights are raw px because no local space token lands on
+   20/22/32 and a token change needs a separate decision. */
+
+.root {
+  position: sticky;
+  top: 0;
+  z-index: var(--da-z-local-top);
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  flex: none;
+  border-bottom: var(--da-hairline) solid var(--da-border);
+  background: var(--da-card);
+}
+
+.inner {
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  align-items: center;
+  gap: var(--da-space-8);
+  padding: 0 6px;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--da-space-2);
+}
+
+.toggle,
+.action {
+  display: inline-flex;
+  height: 20px;
+  flex: none;
+  align-items: center;
+  gap: var(--da-space-4);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  padding: 0 5px;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.toggle:hover,
+.action:hover {
+  background: var(--da-muted);
+  color: var(--da-foreground);
+}
+
+.toggle[aria-pressed="true"],
+.action[aria-pressed="true"] {
+  background: var(--da-muted);
+  color: var(--da-foreground);
+}
+
+.toggleIcon {
+  flex: none;
+}
+
+/* The fold glyphs: ⊞ when the set says everything is folded (an expand affordance),
+   ⊟ otherwise. Upstream draws them in its code font at 14/14; the local sheet keeps the size. */
+.actionIcon {
+  color: var(--da-muted-foreground);
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.control {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  gap: var(--da-space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 5px;
+  color: var(--da-foreground-soft);
+  font-size: var(--da-text-xs);
+}
+
+/* The Actual-time switch is hidden by its own attribute, as it is in upstream. */
+.control[hidden] {
+  display: none;
+}
+
+.search {
+  display: flex;
+  height: 22px;
+  flex: 0 1 164px;
+  align-items: center;
+  gap: var(--da-space-4);
+  min-width: 84px;
+  margin-left: auto;
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-sm);
+  background: var(--da-background);
+  padding: 0 6px;
+  color: var(--da-muted-foreground);
+}
+
+.search:hover {
+  border-color: var(--da-muted-foreground);
+}
+
+.search:focus-within {
+  border-color: var(--da-state-business-primary);
+  background: var(--da-card);
+}
+
+.searchIcon {
+  flex: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--da-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.searchInput::placeholder {
+  color: var(--da-muted-foreground);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  width: 12px;
+  height: 12px;
+}
+
+.toggle:focus-visible,
+.action:focus-visible,
+.control:focus-visible,
+.searchInput:focus-visible {
+  outline: 1px solid var(--da-state-business-primary);
+  outline-offset: 1px;
+}

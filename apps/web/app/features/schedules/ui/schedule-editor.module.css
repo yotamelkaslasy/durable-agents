@@ -1,0 +1,121 @@
+.editor,
+.form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.editor {
+  flex: 1;
+  color: var(--da-foreground);
+  background: var(--da-background);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  padding: var(--da-space-24);
+  border-bottom: var(--da-hairline) solid var(--da-border);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: var(--da-text-lg);
+  font-weight: 600;
+}
+
+.subtitle,
+.notice {
+  margin: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-12);
+  padding: var(--da-space-20) var(--da-space-24) 0;
+  overflow-wrap: anywhere;
+}
+
+.notices p {
+  margin: 0;
+}
+
+.form {
+  flex: 1;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-24);
+  padding: var(--da-space-24);
+}
+
+.section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.section + .section {
+  padding-top: var(--da-space-24);
+  border-top: var(--da-hairline) solid var(--da-border);
+}
+
+.section legend {
+  margin-bottom: var(--da-space-8);
+}
+
+.section p {
+  margin: 0;
+}
+
+.timingFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-16);
+  min-width: 0;
+  padding: var(--da-space-16);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+}
+
+.instruction,
+.rule,
+.copyDraft {
+  min-height: calc(var(--da-space-32) * 4);
+  resize: vertical;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-12);
+  margin-top: auto;
+  padding: var(--da-space-20) var(--da-space-24);
+  border-top: var(--da-hairline) solid var(--da-border);
+}
+
+.actions,
+.primaryActions {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  flex-wrap: wrap;
+}
+
+.actions {
+  justify-content: space-between;
+}
+
+.primaryActions {
+  justify-content: flex-end;
+  margin-left: auto;
+}

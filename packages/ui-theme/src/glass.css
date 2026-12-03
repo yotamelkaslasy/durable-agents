@@ -1,0 +1,63 @@
+/**
+ * The glass layer. Applied only under `html[data-da-glass]`. The page sets that
+ * attribute from `da-glass`. Absent means on, matching the source default.
+ *
+ * Rebind-only by construction: the sheet carries no literals and no app
+ * class names — surfaces keep their tokens and the layer moves the tokens,
+ * which is how one rule repaints every menu, dialog, the composer and the
+ * right panel at once. Bounded surfaces only: backdrop-filter never rides a
+ * long scrolling list.
+ */
+
+html[data-da-glass] {
+  /* Menus, dialogs, popovers (the THEME-4 surface family): the raised
+     glass card at the compat 12px blur. */
+  --da-menu-surface: var(--da-glass-card-raised);
+  --da-menu-blur: blur(var(--da-glass-blur));
+  /* The composer card rides the same raised fill. The rim is the stroke default for
+     every surface that states none of its own; the composer states border-l2
+     (05 §1.2) and the menus border-l1, and a direct declaration still wins. */
+  --da-input-major: var(--da-glass-card-raised);
+  --da-elevation-stroke-color: var(--da-glass-rim);
+  /* The right panel. */
+  --da-surface-1: var(--da-glass-card);
+}
+
+/* Upstream's dark block restates the rim pair stronger. */
+html[data-da-glass][data-da-dark-theme] {
+  --da-glass-rim: color-mix(in srgb, var(--da-foreground) 24%, transparent);
+  --da-glass-rim-soft: color-mix(in srgb, var(--da-foreground) 16%, transparent);
+}
+
+/* The one focus-ring override and the selection ink, present exactly once.
+   The ring rebinds the colour token focus.css's rule already reads and keeps
+   the offset — never the style: a shorthand here outranks a component's own
+   `outline: none` (`.search` on the parameter popup is one) and paints a ring
+   the fallback contract says a control may switch off. */
+html[data-da-glass] :focus-visible {
+  --da-focus-ring-color: color-mix(in srgb, var(--da-state-business-primary) 85%, transparent);
+  outline-offset: 1px;
+}
+
+html[data-da-glass] ::selection {
+  background-color: color-mix(in srgb, var(--da-state-business-primary) 35%, transparent);
+}
+
+/* Dark conversation scroll: the 1px text shadow upstream paints over the
+   translucent frame. */
+html[data-da-glass][data-da-dark-theme] [data-conversation-scroll] {
+  text-shadow: var(--da-glass-conversation-shadow);
+}
+
+/* D6 guard: reduced transparency renders ZERO blur and opaque fills. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-da-glass] {
+    --da-glass-frost: 1;
+    --da-menu-blur: none;
+    --da-menu-surface: var(--da-card);
+    --da-input-major: var(--da-card);
+  }
+  html[data-da-glass] * {
+    backdrop-filter: none !important;
+  }
+}

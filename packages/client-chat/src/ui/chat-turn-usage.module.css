@@ -1,0 +1,103 @@
+/* UI-34's per-turn usage pill and dialog on the --da-* sheet. Dark is the single
+   html[data-da-dark-theme] selector, so no sheet writes a dark: branch. */
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--da-space-4);
+  height: 1.75rem;
+  padding: 0 var(--da-space-8);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: none;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.pill:hover,
+.pill:focus-visible {
+  background-color: var(--da-accent);
+  color: var(--da-foreground-soft);
+}
+
+.pillIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.pillLabel {
+  white-space: nowrap;
+}
+
+/* The ink and the enter/exit motion belong to the shared PopoverContent primitive.
+   This panel keeps upstream's stat-dialog look: the flavor's menu fill (`--dsw-specific-menu`
+   in stat-dialog.module.css:23 — the base menu surface, not the glass card the local
+   glass layer rebinds `--da-menu-surface` to; user decision 2026-10-26), upstream's own
+   border and shadow, and the base 40px menu filter (stat-dialog.module.css:24), not the
+   glass layer's 12px rebind: at 12px the transcript stayed legible through the fill.
+   Doubling the class outranks the primitive's single-class `.content` fill without
+   depending on sheet order. */
+.panel.panel {
+  width: max-content;
+  min-width: min(17rem, calc(100vw - var(--da-space-24)));
+  max-width: min(26rem, calc(100vw - var(--da-space-24)));
+  gap: 0;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--da-foreground) 10%, transparent),
+    var(--da-shadow-sm);
+  background-color: var(--da-menu-surface-base);
+  backdrop-filter: blur(40px) saturate(150%);
+  padding: var(--da-space-12);
+  font-size: var(--da-text-xs);
+  color: var(--da-muted-foreground);
+}
+
+.panelTitle {
+  font-size: var(--da-text-sm);
+  font-weight: 500;
+}
+
+.panelRule {
+  height: var(--da-hairline);
+  margin: var(--da-space-8) 0;
+  background-color: var(--da-border);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  margin: 0;
+}
+
+/* The 5.5em label column upstream's stat dialog uses, so the value keeps the row. */
+.row {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: var(--da-space-8);
+  align-items: baseline;
+}
+
+.rowLabel {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+}
+
+.rowValue {
+  margin: 0;
+  font-size: var(--da-text-xs);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* A bucket the provider never reported is stated, so it cannot read as a zero. */
+.rowValue[data-recorded="false"] {
+  color: var(--da-muted-foreground);
+  font-style: italic;
+}

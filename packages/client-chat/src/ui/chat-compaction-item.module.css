@@ -1,0 +1,157 @@
+/* The committed compaction marker: one 24px header row at the checkpoint's
+   stream position, ported from upstream `chat/CompactionItem.tsx:31-75` and
+   `chat/MessageItem.module.css:51-196`. The header is a single flex button — a
+   16px leading box whose glyph swaps for the disclosure on hover/focus, the
+   title, a 2x2 separator dot and an ellipsized summary — and the summary body
+   is markdown indented under the title. Only --da-* tokens for colour, radius,
+   z-order and motion; the measured geometry is the imported sheet's, in px.
+   Dark is the single html[data-da-dark-theme] selector, so this sheet writes no
+   dark branch. */
+
+.row {
+  /* The toggle's line, and the band a pinned toggle occupies. The button height
+     and the offset that holds a summary's code banner below that band are the
+     same measurement, so both read it from here (upstream has no content-font axis
+     locally, so the measured 24px stands as the delta-free value). */
+  --da-compaction-header-height: 24px;
+  padding: 2px 0;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--da-compaction-header-height);
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--da-radius-sm);
+  background: none;
+  color: var(--da-muted-foreground);
+  transition: color var(--da-animation-duration-fast) ease;
+  font: inherit;
+  text-align: left;
+}
+
+.button:not(:disabled) {
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--da-foreground-soft);
+}
+
+.button:not(:disabled):hover {
+  background: var(--da-muted);
+}
+
+/* The summary body flows uncapped with the page, so a long checkpoint summary
+   carries this header off the top of the viewport. Pin it to the scrollport's
+   top while the row is open (the body is a sibling rendered only when
+   expanded); the base background masks the prose scrolling under it. The square
+   corners apply for as long as the row is open, pinned or not: the fill is what
+   masks the prose, and rounded corners would leave that prose visible in the
+   corners. The z rank is the local sticky step; upstream's header sits one step over
+   its code banner, and the banner offset below keeps those two apart here. */
+.row:has(.body) .button {
+  position: sticky;
+  top: 0;
+  z-index: var(--da-z-sticky);
+  border-radius: 0;
+  background: var(--da-background);
+}
+
+/* A fenced code block in the summary pins its banner at the scrollport top,
+   where this pinned header already sits, and the header's band covers the
+   banner's Copy control. Stop the banner below the header instead, on the same
+   measurement the header's own height uses. This rule beats the primitives'
+   `.bannerWrap { top: 0 }` by specificity (0,2,0 against 0,1,0), not by
+   declaration order: the two sheets load in their own packages. */
+.body :has(> [data-code-block-banner]) {
+  top: var(--da-compaction-header-height);
+}
+
+/* Pinned, the header needs an opaque hover fill: the translucent muted token
+   would let the scrolling prose show through the moment the pointer lands on it
+   to collapse. The local ladder has no opaque hover step (upstream's
+   interactive-bg-hover-solid), so the base fill keeps the box opaque and the
+   translucent hover ink is layered over it. */
+.row:has(.body) .button:hover {
+  background-color: var(--da-background);
+  background-image: linear-gradient(var(--da-muted), var(--da-muted));
+}
+
+.leading {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  color: inherit;
+}
+
+/* The 14px glyphs ride the leading box; the CSS edge overrides the svg size
+   attributes, as the reference's glyph-scaling rule does. */
+.leading svg {
+  width: 14px;
+  height: 14px;
+}
+
+.contextIcon,
+.disclosureIcon {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.disclosureIcon {
+  opacity: 0;
+}
+
+.button:not(:disabled):hover .contextIcon,
+.button:not(:disabled):focus-visible .contextIcon {
+  opacity: 0;
+}
+
+.button:not(:disabled):hover .disclosureIcon,
+.button:not(:disabled):focus-visible .disclosureIcon {
+  opacity: 1;
+}
+
+.title {
+  flex: none;
+  font-size: 13px;
+  line-height: 24px;
+  color: inherit;
+}
+
+.separator {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: var(--da-label-caption);
+}
+
+.summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 13px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  /* Indent under the title, which starts at leading (16px) + gap (6px). */
+  padding: 4px 0 4px 22px;
+  color: var(--da-muted-foreground);
+  font-size: 13px;
+  line-height: 24px;
+}

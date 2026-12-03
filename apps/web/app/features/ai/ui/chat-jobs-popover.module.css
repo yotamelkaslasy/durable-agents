@@ -1,0 +1,160 @@
+/* The session header's jobs popover, ported rule for rule from upstream
+   `ui-jobs/src/client/JobListAction.module.css` onto the --da-*
+   ladder. The trigger and the rows are the reference's own geometry; the one
+   deliberate adaptation is the card: upstream's MenuSurface owns the material and the
+   local base-ui Popover positioner owns placement, so `.menu` is the 500px card
+   only and the positioner rung is declared here for the stack record. Colours,
+   radii, spacing and leading come from the token sheet; the few raw px are
+   geometry upstream states exactly (the 500/560/480/140/288 measures and the two
+   20px affordance squares).
+
+   Token notes: upstream `label-primary/secondary/tertiary` are the --da-foreground /
+   --da-foreground-soft / --da-muted-foreground ladder; `fill-l1` and the hover
+   wash are --da-muted and a foreground tint; `fill-l2` and the kind badge are
+   --da-muted, re-pointed at --da-menu-surface inside the live card as upstream does
+   with `specific-menu`; `border-l1/l2` are --da-border/--da-input (the mapping
+   ui-primitives' terminal sheet records); `state-error-primary` is
+   --da-destructive; `elevation-prominent` is the local ladder's own alias.
+
+   One row's rules — the live card, the settled line, the stop square, the
+   disclosure chevron box and the retained-output panel — live in
+   `chat-job-row.module.css`; this sheet owns the trigger, the card/section shell
+   and the chevron base the rows share. */
+
+.trigger {
+  display: inline-flex;
+  /* Upstream's 3px trigger gap: the nearest rung, and the count's own margin carries
+     the rest of the spacing. */
+  gap: var(--da-space-2);
+  align-items: center;
+  min-height: 28px;
+  padding: var(--da-space-2);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger:focus-visible {
+  color: var(--da-foreground-soft);
+}
+
+.trigger svg {
+  transition: transform var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.triggerOpen {
+  transform: rotate(180deg);
+}
+
+.triggerMark {
+  flex: none;
+  margin-right: var(--da-space-2);
+}
+
+.count {
+  white-space: nowrap;
+}
+
+/* The base-ui positioner already carries the popover rung; restated so this
+   sheet's stack intent is local to the surface it places. */
+.positioner {
+  z-index: var(--da-z-popover);
+  isolation: isolate;
+}
+
+/* The popup wrapper is placement only; the MenuSurface below is the card. */
+.popup {
+  outline: none;
+}
+
+/* Upstream's portalled card (`JobListAction.module.css:37-54`), widened locally from
+   500px to 640px: viewport clamps, the prominent elevation and its border-l1 stroke. */
+.menu {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 640px;
+  max-width: min(700px, calc(100vw - 32px));
+  max-height: min(480px, calc(100vh - 140px));
+  overflow: hidden;
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow: var(--da-elevation-prominent);
+}
+
+/* The one scroller (`:56-65`). The reference sets its own scrollbar thumb pair
+   here; this app has one house scrollbar rule for every scroller, so the pair is
+   deliberately not ported. */
+.menuBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: var(--da-space-4);
+  overflow: auto;
+  list-style: none;
+}
+
+/* Section labels over the live rows and the settled tail (`:67-84`). */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--da-space-4) var(--da-space-4) 1px;
+  padding: var(--da-space-4) 0 var(--da-space-2);
+  border-top: var(--da-hairline) solid var(--da-border);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+}
+
+/* The leading section needs no divider above it. */
+.sectionHeader:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Fold toggle and clear action on the settled section line (`:86-108`). */
+.sectionToggle,
+.sectionClear {
+  display: inline-flex;
+  gap: var(--da-space-2);
+  align-items: center;
+  padding: var(--da-space-2) var(--da-space-4);
+  border: 0;
+  border-radius: var(--da-radius-sm);
+  background: transparent;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  cursor: pointer;
+}
+
+.sectionToggle:hover,
+.sectionToggle:focus-visible,
+.sectionClear:hover,
+.sectionClear:focus-visible {
+  background: var(--da-muted);
+  color: var(--da-foreground-soft);
+}
+
+.sectionChevron {
+  transform: rotate(-90deg);
+  transition: transform var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.sectionChevronOpen {
+  transform: none;
+}
+
+/* The small muted chevron shared by the trigger and every row; the row sheet
+   carries the row's `.chevronOpen` rotation. */
+.chevron {
+  flex: none;
+  color: var(--da-muted-foreground);
+}

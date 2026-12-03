@@ -1,0 +1,60 @@
+/* The composer's skill preview: upstream opens a right-sidebar document resource, and this
+   repo has no document-resource surface, so the named deviation is one Dialog (plan §6).
+   Only --da-* tokens are read here; dark is the single html[data-da-dark-theme] selector,
+   so no sheet writes a dark: branch. */
+
+/* The primitive's dialog is a 24rem card; a skill body needs the wider column. The body
+   keeps its own scroll window so a long SKILL.md never grows the dialog past the viewport. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-12);
+  max-width: 40rem;
+  max-height: 85vh;
+  overflow: hidden;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-6);
+  min-width: 0;
+}
+
+.whenToUse {
+  margin: 0;
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+}
+
+.label {
+  margin-right: var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-weight: 500;
+}
+
+.path {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--da-muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-xs);
+}
+
+.body {
+  min-height: 0;
+  overflow: auto;
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  line-height: 1.625;
+}
+
+.note {
+  margin: 0;
+  color: var(--da-muted-foreground);
+}
+
+.error {
+  margin: 0;
+  color: var(--da-destructive);
+}

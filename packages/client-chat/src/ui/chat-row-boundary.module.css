@@ -1,0 +1,24 @@
+/* One contained row failure: a quiet destructive box in the row's own seat, so the
+   rest of the transcript keeps its layout. */
+.rowError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  width: 100%;
+  border: 1px solid var(--da-destructive);
+  border-radius: var(--da-radius-md);
+  padding: var(--da-space-8) var(--da-space-10);
+  font-size: var(--da-text-sm);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--da-destructive);
+}
+
+.message {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--da-muted-foreground);
+}

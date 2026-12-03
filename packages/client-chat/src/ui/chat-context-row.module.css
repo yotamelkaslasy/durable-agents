@@ -1,0 +1,90 @@
+/* Shared header geometry for ChatContextRow and ChatNoticeRow, on the transcript's flow-row grammar
+   (`chat-accordion.module.css`) and the reference's `ContextInjectionRow`
+   geometry: a 24px header line with a 16px leading glyph box, then the
+   `Context injection · <source> · <account>` line, and an indented code-block
+   body. Only --da-* tokens are read here; dark is the single
+   html[data-da-dark-theme] selector, so this sheet writes no dark branch. */
+
+.root {
+  width: 100%;
+  min-width: 0;
+}
+
+.title {
+  flex: none;
+  font-size: var(--da-text-row);
+}
+
+/* The source label beside the role: it clips before the one-line account does. */
+.label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--da-text-row);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The record's one-line account, upstream's `data-context-summary` shape. */
+.summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--da-text-row);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The reference's aria-hidden 2px dot, with air on both sides of the flex gap. */
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  margin: 0 var(--da-space-2);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+
+.time {
+  flex: none;
+  margin-left: auto;
+  color: var(--da-label-caption);
+  font-size: var(--da-text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The disclosure body's own inset window: the reference's 22px title indent
+   (16px glyph box + 6px gap), 141px scroll cap, code-block surface and
+   11px/16px code type. The accordion body contributes the left gutter, so the
+   window adds only the remaining 8px of that indent. */
+.frame {
+  box-sizing: border-box;
+  max-height: 141px;
+  margin: 0 0 0 var(--da-space-8);
+  padding: var(--da-space-10) var(--da-space-16) var(--da-space-12) var(--da-space-12);
+  overflow: auto;
+  border-radius: var(--da-radius-lg);
+  background: var(--da-code-bg);
+  color: var(--da-foreground-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--da-text-2xs);
+  line-height: var(--da-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+/* The writer's provenance detail first: dimmer than the model-facing text it explains. */
+.provenance {
+  margin: 0 0 var(--da-space-8);
+  color: var(--da-muted-foreground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.content {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}

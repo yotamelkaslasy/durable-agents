@@ -1,0 +1,23 @@
+/* The select primitive sets `outline: none` and only recolours its 1px border
+   on focus, so this control was the only one in the toolbar with no visible
+   keyboard focus ring. The data-slot selector outranks the primitive's own
+   `.trigger` rule without !important.
+   Kept deliberately and not a reach-in: the attribute sits on the same element
+   as the local `.trigger` class. The primitive also has `.trigger:focus-visible`
+   at the same specificity, so dropping the qualifier would leave this rule
+   tied with it and dependent on stylesheet order. The primitive's published
+   `data-slot` is what makes the focus ring deterministic. */
+.trigger[data-slot="select-trigger"]:focus-visible {
+  outline: 2px solid var(--da-ring);
+  outline-offset: 2px;
+}
+
+.trigger {
+  cursor: pointer;
+}
+
+.icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--da-muted-foreground);
+}

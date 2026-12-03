@@ -1,0 +1,73 @@
+/* Converted from Tailwind utilities. Colours come from the --da-* token sheet
+   (see @durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch.
+   The model list itself is the shared option popup's, so this sheet keeps only
+   the composer's trigger, the popup's caller accessories and its status line. */
+
+.chevronIcon {
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0.6;
+}
+.sortIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+.sortTrigger {
+  height: 1.75rem;
+  /* min-width: 0 let the sort label clip to "New…"; the trigger sizes to its
+     widest option instead. */
+  min-width: 7rem;
+  flex: 1 1 0%;
+  font-size: var(--da-text-xs);
+}
+.statusLine {
+  border-color: var(--da-border);
+  background-color: color-mix(in oklch, var(--da-muted) 40%, transparent);
+  color: var(--da-muted-foreground);
+  border-top-width: 1px;
+  border-top-style: solid;
+  padding-inline: var(--da-space-12);
+  padding-block: var(--da-space-8);
+  font-size: var(--da-text-xs);
+  line-height: 1.375;
+}
+.loadingIcon {
+  color: var(--da-muted-foreground);
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  right: 2rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  --translate-y: -50%;
+  animation: dcSpin 1s linear infinite;
+}
+
+/* Reduced motion slows a looping spinner rather than freezing it (`spinner.module.css` precedent). */
+@media (prefers-reduced-motion: reduce) {
+  .loadingIcon {
+    animation-duration: var(--da-spin-duration-reduced);
+  }
+}
+.modelMenuTrigger {
+  color: var(--da-muted-foreground);
+}
+.modelMenuTrigger:hover {
+  color: var(--da-foreground-soft);
+}
+.sortControl {
+  color: var(--da-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  margin-left: auto;
+  padding: var(--da-space-8);
+  font-size: var(--da-text-xs);
+}
+
+.modelPicker {
+  position: relative;
+  min-width: 0;
+}

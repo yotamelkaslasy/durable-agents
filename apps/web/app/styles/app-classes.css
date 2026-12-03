@@ -1,0 +1,91 @@
+/* App-authored classes. Plain CSS on the --da-* token sheet — there is no
+   Tailwind layer. Element defaults live in preflight.css, which loads before
+   this file — the house scrollbar among them. */
+
+/* ── Transcript width drag handles ───────────────────────────────── */
+
+/* The component writes each lane's distance from the pane edge on ITS OWN side
+   (`--chat-lane-left` / `--chat-lane-right`, inline): the gutter beside the
+   rendered column, less the lane's own width — a lane reaches INWARD from its
+   pane edge to meet the column, so the left lane's outer edge is one lane-width
+   further in than the right lane's. One shared inset for both lanes put the left
+   lane INSIDE the column and the right lane flush to its edge (measured left
+   x=467 where the column starts, right x=1435 where it ends), and anchoring both
+   from the pane's centre swapped them outright. The declarations here are the
+   first-paint fallback, and each lane anchors to the pane edge on its own side:
+   `right: 100%` had put the left lane a lane-width outside the pane (measured
+   x=242 against a pane starting at 282 — over the sidebar, unhittable), and
+   sizing from the pane's `100%` collapsed the lanes to 0px wherever the pane
+   could not hold the cap plus 96px (0px at 830 and 990px panes, 23px at 1150). */
+.chat-width-handle {
+  --chat-lane-column: var(--chat-user-width, var(--chat-content, 30rem));
+  --chat-lane-gutter: max(0px, calc((100% - min(100%, var(--chat-lane-column))) / 2));
+  --chat-lane-left: max(0px, calc(var(--chat-lane-gutter) - 40px));
+  --chat-lane-right: var(--chat-lane-gutter);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: var(--da-z-edge);
+  width: min(40px, max(12px, calc(var(--chat-lane-gutter) - 24px)));
+  cursor: col-resize;
+}
+
+.chat-width-handle[data-width-handle="left"] {
+  left: var(--chat-lane-left);
+}
+
+.chat-width-handle[data-width-handle="right"] {
+  right: var(--chat-lane-right);
+}
+
+/* Glow bar: a short vertical strip that rides the pointer's Y, fading
+   above and below. Before the first move the fallback centers the glow
+   at 50% height (no visible glow until pointer enters). */
+.chat-width-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(var(--da-width-handle-pointer-y, 50%) - 52px),
+    var(--da-muted-foreground) calc(var(--da-width-handle-pointer-y, 50%) - 12px),
+    var(--da-muted-foreground) calc(var(--da-width-handle-pointer-y, 50%) + 12px),
+    transparent calc(var(--da-width-handle-pointer-y, 50%) + 52px)
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The glow rides the lane's inner edge — the column's own edge, which is the line
+   the drag moves — so it is flush to the side facing the transcript, not the
+   lane's centre. */
+.chat-width-handle[data-width-handle="left"]::after {
+  right: 50%;
+}
+
+.chat-width-handle[data-width-handle="right"]::after {
+  left: 50%;
+}
+
+.chat-width-handle:hover::after,
+.chat-width-handle[data-dragging]::after {
+  opacity: 1;
+}
+
+/* Shared keyframes. They live here, not in a module, because a keyframes name
+   is global and several modules animate the same way. */
+@keyframes dcPulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes dcSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

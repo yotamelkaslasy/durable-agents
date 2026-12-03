@@ -1,0 +1,29 @@
+/* The stop-and-archive dialog's activity list and two inline feedback lines. The
+   dialog shell is the shared primitive; this sheet owns nothing but the copy blocks. */
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  margin: 0;
+  padding-inline-start: var(--da-space-16);
+  color: var(--da-foreground);
+  font-size: var(--da-text-sm);
+  list-style: disc;
+}
+
+.activityLine {
+  overflow-wrap: break-word;
+}
+
+.error {
+  color: var(--da-destructive);
+  margin: 0;
+  font-size: var(--da-text-sm);
+}
+
+.pending {
+  color: var(--da-muted-foreground);
+  margin: 0;
+  font-size: var(--da-text-sm);
+}

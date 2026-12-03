@@ -1,0 +1,189 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--da-z-overlay);
+  isolation: isolate;
+  background-color: var(--da-scrim);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .overlay {
+    backdrop-filter: blur(2px);
+  }
+}
+
+.overlay[data-open] {
+  animation: alertOverlayIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.overlay[data-closed] {
+  animation: alertOverlayOut var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--da-z-popover);
+  display: grid;
+  gap: var(--da-space-16);
+  width: 100%;
+  max-width: 20rem;
+  transform: translate(-50%, -50%);
+  border-radius: var(--da-radius-xl);
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  padding: var(--da-space-16);
+  outline: none;
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow: var(--da-elevation-panel);
+}
+
+.content[data-size='default'] {
+  max-width: 24rem;
+}
+
+/* COMPOSER-2, scoped: the acknowledgement dialog's padding moves onto the popup's
+   first child so its footer reaches the popup's edges when the popup is narrow.
+   The footer's own `-var(--da-space-16)` margins were an unknown function —
+   invalid at computed-value time, so they never applied, and the footer measured
+   288px inside a 320px popup at 390 (CSS-4). They are repaired globally to
+   `calc(-1 * var(--da-space-16))`, and the bleed is KEPT as the intended look
+   (decision 2026-10-05, jev: keep p=0.95 — the footer's border-top and muted
+   background read edge-to-edge only when it spans the popup). This variant keeps
+   zeroing them because the popup has no padding left to bleed out of: the
+   negative margins would push the footer past the popup's edges instead of to
+   them. The popup's own box is unchanged either way: it is width-capped, and
+   16px of padding becomes 16px of child padding. */
+.content[data-padding='first-child'] {
+  padding: 0;
+}
+
+.content[data-padding='first-child'] > :first-child {
+  padding: var(--da-space-16);
+}
+
+.content[data-padding='first-child'] .footer {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+.content[data-open] {
+  animation: alertContentIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.content[data-closed] {
+  animation: alertContentOut var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.header {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: center;
+  gap: var(--da-space-6);
+  text-align: center;
+}
+
+.header:has([data-slot='alert-dialog-media']) {
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--da-space-16);
+}
+
+.footer {
+  display: flex;
+  flex-direction: row;
+  gap: var(--da-space-8);
+  margin-inline: calc(-1 * var(--da-space-16));
+  margin-bottom: calc(-1 * var(--da-space-16));
+  padding: var(--da-space-16);
+  border-top: 1px solid var(--da-border);
+  border-bottom-left-radius: var(--da-radius-xl);
+  border-bottom-right-radius: var(--da-radius-xl);
+  background-color: color-mix(in oklch, var(--da-muted) 50%, transparent);
+  justify-content: flex-end;
+}
+
+.content[data-size='sm'] .footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A default-size alert left-aligns once there is room for the footer row. The
+   `:where()` on the size condition drops all three rules below by one level —
+   [0,3,0]→[0,2,0], [0,4,0]→[0,3,0], [0,5,0]→[0,4,0] — so their order against
+   each other is preserved instead of flattened into a tie. */
+.content:where([data-size='default']) .header {
+  place-items: start;
+  text-align: left;
+}
+
+.content:where([data-size='default']) .header:has([data-slot='alert-dialog-media']) {
+  grid-template-rows: auto 1fr;
+}
+
+.media {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--da-space-8);
+  border-radius: var(--da-radius-md);
+  background-color: var(--da-muted);
+}
+
+.media > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.title {
+  font-size: var(--da-text-base);
+  font-weight: 500;
+}
+
+/* A title beside a media chip starts after it. */
+.content:where([data-size='default']) .header:has([data-slot='alert-dialog-media']) .title {
+  grid-column-start: 2;
+}
+
+.description {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  text-wrap: balance;
+}
+
+.description a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.description a:hover {
+  color: var(--da-foreground);
+}
+
+@keyframes alertOverlayIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes alertOverlayOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes alertContentIn {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+@keyframes alertContentOut {
+  to {
+    opacity: 0;
+    scale: 0.95;
+  }
+}

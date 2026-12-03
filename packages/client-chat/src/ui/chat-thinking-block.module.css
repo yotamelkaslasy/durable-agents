@@ -1,0 +1,71 @@
+/* The reasoning row. The row chrome (glyph gutter, hidden caret, no border) is
+   chat-accordion.module.css; this sheet only carries the think text and its
+   streaming preview. Dark is the single html[data-da-dark-theme] selector, so
+   no sheet writes a dark: branch. */
+
+.row {
+  min-width: 0;
+}
+
+.kind {
+  flex: none;
+  color: var(--da-muted-foreground);
+}
+
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+
+.preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  /* The source summary clips to its own row. */
+  max-width: 100%;
+  color: var(--da-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* While the turn streams, the ellipsis yields to the fade: the preview fades at the
+   right edge instead of ending abruptly. At rest it keeps its ellipsis and no mask,
+   so a settled sentence that fits shows every word and a clipped one shows the
+   ellipsis (reference ReasoningRow.module.css:59-66; 48px fade). */
+.preview[data-thinking-streaming] {
+  text-overflow: clip;
+  mask-image: linear-gradient(
+    to right,
+    var(--da-foreground) calc(100% - var(--da-space-48)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    var(--da-foreground) calc(100% - var(--da-space-48)),
+    transparent
+  );
+}
+
+/* The open reasoning is the compact markdown body (source
+   chat-thinking-block.tsx:81-83), in the transcript's own body size (upstream reads the
+   content size inside `.thinkBody`, ReasoningRow.module.css:73-77, and only the ROW
+   label drops to the secondary size). The indent is the accordion body's own 22px,
+   which is upstream's `calc(22px + delta)`. */
+.body {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-relaxed);
+  border-left: 1px solid var(--da-border);
+  margin-left: var(--da-space-8);
+}
+
+/* Compact owns block spacing and weight; the row keeps the transcript's body
+   size, because the ported ladder has no rung between --da-text-sm and --da-text-xs. */
+.body [data-markdown-variant="compact"] {
+  font-size: var(--da-text-sm);
+  line-height: var(--da-leading-relaxed);
+}

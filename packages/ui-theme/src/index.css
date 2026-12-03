@@ -1,0 +1,7 @@
+/* One entry point: tokens first, then the generated palette layer, then the shared sheets. */
+@import './tokens.css';
+@import './themes/catppuccin.css';
+@import './glass.css';
+@import './focus.css';
+@import './motion.css';
+@import './utilities.css';

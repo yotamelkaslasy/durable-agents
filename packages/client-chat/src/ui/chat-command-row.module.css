@@ -1,0 +1,71 @@
+/* One durable command row: the command name, its lifecycle summary and the recorded
+   settlement behind the house disclosure. A running or failed `/compact` is a normal
+   command card in flow; the committed attempt is deduped before placement and its
+   checkpoint entry draws the inline compaction marker instead.
+   Only --da-* tokens; dark is the single html attribute selector. */
+.row {
+  min-width: 0;
+  width: 100%;
+}
+.accordion {
+  min-width: 0;
+}
+.triggerRow {
+  gap: var(--da-space-6);
+}
+.trigger {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--da-space-6);
+}
+.title {
+  flex-shrink: 0;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-row);
+  font-weight: 500;
+}
+/* Who ran the command: a caption chip, so an agent- or driver-written row is not read as the user's own. */
+.source {
+  flex-shrink: 0;
+  padding: 0 var(--da-space-6);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  color: var(--da-label-caption);
+  font-size: var(--da-text-xs);
+}
+.sep {
+  flex-shrink: 0;
+  width: 0.125rem;
+  height: 0.125rem;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  background-color: var(--da-label-caption);
+}
+.summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary[data-command-failed] {
+  color: var(--da-destructive);
+}
+.body {
+  padding-top: var(--da-space-8);
+}
+.outcome {
+  margin: 0;
+  padding: var(--da-space-12) var(--da-space-16);
+  border: var(--da-hairline) solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-code-bg);
+  color: var(--da-code-fg);
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,417 @@
+/* Converted from Tailwind utilities: one class per former className string or
+   cn() argument, declarations merged. Class names are generated from the
+   utilities, so rename them for meaning when you next touch this component.
+   Colours come from the --da-* token sheet (@durable-agents/ui-theme); dark is
+   the single `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+.toolRow {
+  /* UI-62: a tool row spans the transcript column. `.assistantColumn` aligns items
+     to flex-start, so without a width the row shrink-wraps its widest nowrap child —
+     the failure line — and that line sets the row's width instead of ellipsizing:
+     the span's own rule never engages and the pane clips it mid-word. Same rule and
+     same reason as chat-accordion.module.css `.root`. */
+  width: 100%;
+  min-width: 0;
+}
+.footerRow {
+  color: var(--da-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  font-size: var(--da-text-sm);
+}
+/* The run-end marker's flow seat: the marker joins the transcript's flow as a row, but
+   the copy and tone live in chat-run-failure.module.css beside the component. */
+.runFailureRow {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.animateSpin {
+  width: 0.75rem;
+  height: 0.75rem;
+  animation: dcSpin 1s linear infinite;
+}
+
+/* A looping spinner is the one animation the token sheet cannot reach — it owns
+   enter/exit durations. Reduced motion slows it rather than freezing it, which
+   is the precedent `spinner.module.css` sets. */
+@media (prefers-reduced-motion: reduce) {
+  .animateSpin {
+    animation-duration: var(--da-spin-duration-reduced);
+  }
+}
+/* The floating scroll-to-bottom control lives in the panel now: the one
+   scrollport (and its follow rule) moved to `chat-panel.module.css`. */
+
+.userColumn {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-end;
+}
+/* A row's seat on the assistant side. It carries no vertical margin of its own: the
+   transcript's flow ladder spaces the transcript's children, and a process group's
+   body gap spaces the rows nested in a run. A margin here counted twice inside a
+   group (body gap plus margin) and offset the ladder at the top level, which is the
+   uneven rhythm the reader sees as rows that are not a column. */
+.assistantColumn {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* Upstream caps the user stack, not the bubble: 0.702 of the content axis (525/748 of the
+   default column), never wider than 82% (MessageItem.module.css:16-20). */
+.userStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: min(calc(var(--chat-content, 30rem) * 0.702), 82%);
+}
+/* The goal round card takes the bubble's seat but fills it: the objective is a paragraph
+   of its own, not a shrink-wrapped prompt. */
+.goalRoundStack {
+  width: 100%;
+  min-width: 0;
+}
+/* The prompt renders GFM Markdown inside the same bubble chrome: the markdown
+   renderer owns the prompt's typography and wrapping, so the bubble keeps only the
+   fill, radius, padding and width cap. */
+.userBubble {
+  max-width: 100%;
+  /* 04 §4: the user bubble paints the specific bubble fill, not a brand fill. */
+  background-color: var(--da-bubble);
+  color: var(--da-foreground);
+  /* Upstream's bubble is one uniform radius at 10/16px padding (MessageItem.module.css:28-32);
+     the old bottom-right notch and the 14/8px padding were ours. */
+  border-radius: var(--da-radius-xl);
+  padding: var(--da-space-10) var(--da-space-16);
+}
+/* A `/name` token the step's own skill-invocation entries confirmed: the bubble's one
+   interactive run. Upstream's reference chip is link-toned and shows its dotted underline only
+   on hover/focus; the chip keeps the surrounding prose's metrics (font/line-height inherited
+   from the markdown body) and adds only the tone and that underline. */
+.skillChip {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--da-link);
+  font: inherit;
+  font-weight: 500;
+  white-space: inherit;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.skillChip:hover,
+.skillChip:focus-visible {
+  outline: none;
+  text-decoration: underline dotted var(--da-link);
+  text-underline-offset: 3px;
+}
+
+.assistantBody {
+  color: var(--da-foreground);
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--da-space-12);
+  font-size: var(--da-text-sm);
+  line-height: 1.625;
+  overflow-wrap: break-word;
+}
+
+/* The transcript's own display control, at the head of the scrolled column. */
+/* Upstream's flow ladder (ChatView.module.css:68-95): 6px between rows, 12px on and after an
+   assistant response, 16px around a whole-Turn header. `data-chat-row` scopes the rule to
+   the transcript's own children, so a member keeps the group body's own 6px.
+   `data-chat-flow-after` is stamped only when the previous row was a response: a process
+   group, context row or notice is assistant-side but is not a response, so the row after it
+   keeps the 6px rhythm its neighbours inside the group already have. */
+.transcript > [data-chat-row] ~ [data-chat-row] {
+  margin-top: var(--chat-flow-gap, var(--da-space-6));
+}
+.transcript > [data-chat-row][data-chat-flow-part="response"],
+.transcript > [data-chat-row][data-chat-flow-after="response"] {
+  --chat-flow-gap: var(--da-space-12);
+}
+.transcript > [data-chat-row][data-chat-flow-kind="turn-process"] {
+  border-bottom: 1px solid var(--da-foreground-faint);
+  padding-bottom: 5px;
+}
+.transcript > [data-chat-row][data-chat-flow-kind="turn-process"],
+.transcript > [data-chat-flow-kind="turn-process"] + [data-chat-row] {
+  --chat-flow-gap: var(--da-space-16);
+}
+
+/* The transcript column. Upstream pads its scroller `16px calc(clearance + 16px)`
+   (ChatView.module.css:28) and caps the column separately (:57-63); ours caps
+   through CHAT_CONTENT_COL, so both pads are the shim's own 16px. There is NO
+   reserved bottom constant any more: the Chat scrollport puts the composer seat
+   in flow after this column, so the seat itself is the tail room
+   (composer-and-layout.md, "no static transcript bottom padding"). */
+.transcript {
+  margin-inline: auto;
+  display: flex;
+  min-height: 100%;
+  max-width: 100%;
+  flex-direction: column;
+  padding: var(--da-space-16);
+}
+
+/* The reference's pending-history line (ChatView.tsx:213, locale.ts:283), drawn as
+   the transcript's first flow child while the page holds no first snapshot. It is a
+   plain text line like upstream's, never a skeleton. The type is upstream's measured secondary
+   content size (ChatView.module.css:136-141); the local sheet flattens its font-size
+   vars to the measured literals, the same way chat-compaction-item.module.css
+   `.title` already writes the measured 13px. Upstream's tertiary label maps to this
+   sheet's muted foreground token. */
+.hint {
+  color: var(--da-muted-foreground);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Upstream centers the earlier-page control in the flow column before the transcript
+   (ChatView.module.css `.older`). This port keeps the placement and pays the
+   label with the reference's quiet flow type (`.hint` above: the pinned 13px
+   tertiary-label block at ChatView.module.css:136-141) rather than upstream's filled
+   12px secondary button: a deliberate deviation named in the C2 task record. */
+.older {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--da-space-16);
+}
+
+.loadEarlier {
+  padding: var(--da-space-4) var(--da-space-12);
+  border: none;
+  border-radius: var(--da-radius-sm);
+  background: none;
+  color: var(--da-muted-foreground);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.loadEarlier:hover:not(:disabled) {
+  color: var(--da-foreground);
+}
+
+.loadEarlier:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* The floating scroll-to-bottom control's sheet is the panel's:
+   `chat-panel.module.css` `.floatOverlay`/`.scrollToBottom`. */
+
+/* reference-style quiet terminal marker for a genuinely stopped run: a user Stop
+   only — failed runs keep the error vocabulary. */
+.stoppedTag {
+  width: fit-content;
+  padding-inline: var(--da-space-6);
+  border-radius: var(--da-radius-sm);
+  background-color: var(--da-muted);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-2xs);
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* UIREV-7 residual: the failed run's own row. The same frame as the panel's
+   failure card, so the failure reads identically wherever it lands; the row
+   version carries the message verbatim and never a paraphrase. */
+.runError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  width: 100%;
+  border: 1px solid var(--da-destructive);
+  border-radius: var(--da-radius-md);
+  padding: var(--da-space-8) var(--da-space-10);
+  font-size: var(--da-text-sm);
+  margin: var(--da-space-16) 0;
+}
+
+.runErrorLabel {
+  font-weight: 600;
+  color: var(--da-destructive);
+}
+
+.runErrorMessage {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Upstream's max-tokens row (MessageItem.module.css `.turnErrorRow` / `.maxTokensTitle`).
+   12px is the nearest token to upstream's 13px secondary size; no new token. */
+.outputCap {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: var(--da-space-8);
+  align-items: start;
+  padding: var(--da-space-2) 0;
+  font-size: var(--da-text-xs);
+  line-height: 20px;
+}
+
+.outputCapDot {
+  margin-top: 5px;
+}
+
+.outputCapCopy {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.outputCapTitle {
+  margin-right: var(--da-space-6);
+  color: var(--da-warning);
+  font-weight: 600;
+}
+
+.outputCapHint {
+  color: var(--da-muted-foreground);
+}
+
+/* The action strip under a row: the user message's own Copy, and the completed
+   Turn's copy + clock + usage cluster. Upstream's own 6px top margin and 4px gap
+   (MessageItem.module.css `.messageActions`), copied from the reference's sheet
+   rather than restyled. */
+.messageActions {
+  margin-top: var(--da-space-6);
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--da-space-4);
+}
+
+/* The earlier user message's action row hides until the row is hovered or holds
+   focus (upstream MessageIconActions.module.css:42-61: opacity only, 80ms, layout
+   stable). The latest user row carries no reveal mark and stays visible; a device
+   without hover keeps every row visible because the rule lives inside the
+   `(hover: hover)` query. */
+@media (hover: hover) {
+  .transcript [data-chat-row][data-actions-reveal="hover"] [data-chat-user-actions] {
+    opacity: 0;
+    transition: opacity 80ms ease;
+  }
+
+  .transcript [data-chat-row][data-actions-reveal="hover"]:hover [data-chat-user-actions],
+  .transcript [data-chat-row][data-actions-reveal="hover"]:focus-within [data-chat-user-actions] {
+    opacity: 1;
+  }
+}
+
+/* The closing Turn's tail seat: the delivery card after the body and before the
+   assistant action row (upstream TurnTailNodeView order). Upstream's tail root is a 16px
+   column and its actions add 4px above themselves; here the card's own 4px top
+   margin plus this seat's 12px give the one rhythm, and the action row keeps the
+   shared 6px. */
+.turnTail {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--da-space-16);
+  margin-top: var(--da-space-12);
+  min-width: 0;
+}
+
+/* A legacy `pi.system` entry is a harness notice, not the assistant's voice: one
+   quiet muted line, never a bubble. The layout drops an empty notice before it
+   reaches the transcript, so this rule always has text to carry. */
+.systemLine {
+  margin: 0;
+  max-width: 100%;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  line-height: 1.625;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A host entry kind with no renderer is a quiet record card, never a hole
+   (reference ChatNodeSeat.tsx:160-176): the kind names the row, its contract
+   facts sit in one short list, and the payload is prose rather than a JSON dump. */
+.unknownRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-8);
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-code-bg);
+  padding: var(--da-space-8);
+}
+
+.unknownHead {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  min-width: 0;
+}
+
+.unknownTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--da-foreground);
+}
+
+.unknownBadge {
+  flex: none;
+  border-radius: var(--da-radius-sm);
+  padding: 0 var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  white-space: nowrap;
+}
+
+.unknownFields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--da-space-4) var(--da-space-8);
+  margin: 0;
+  min-width: 0;
+}
+
+.unknownField {
+  display: contents;
+}
+
+.unknownField dt {
+  color: var(--da-muted-foreground);
+}
+
+.unknownField dd {
+  margin: 0;
+  color: var(--da-foreground);
+  overflow-wrap: anywhere;
+}
+
+.unknownText {
+  margin: 0;
+  color: var(--da-foreground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The session-log section: command rows that recorded no anchor sit above the
+   transcript instead of asserting a position their record does not carry. A
+   committed `/compact` row is its checkpoint entry's inline marker and is dropped
+   before placement; a running or failed attempt is a normal command card and lands
+   here only when it recorded no anchor. */
+.logSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  padding-bottom: var(--da-space-8);
+}

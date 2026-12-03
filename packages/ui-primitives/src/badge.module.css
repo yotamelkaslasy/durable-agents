@@ -1,0 +1,61 @@
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-4);
+  height: 1.25rem;
+  padding: var(--da-space-2) var(--da-space-8);
+  border: 1px solid transparent;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  overflow: hidden;
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  pointer-events: none;
+}
+
+.badge[data-variant='default'] {
+  background-color: var(--da-primary);
+  color: var(--da-primary-foreground);
+}
+
+.badge[data-variant='secondary'] {
+  background-color: var(--da-secondary);
+  color: var(--da-secondary-foreground);
+}
+
+.badge[data-variant='destructive'] {
+  background-color: color-mix(in oklch, var(--da-destructive) 10%, transparent);
+  color: var(--da-destructive);
+}
+
+.badge[data-variant='success'] {
+  background-color: color-mix(in oklch, var(--da-success) 10%, transparent);
+  color: var(--da-success);
+}
+
+.badge[data-variant='outline'] {
+  border-color: var(--da-border);
+  color: var(--da-foreground);
+}
+
+.badge[data-variant='ghost'] {
+  color: var(--da-foreground);
+}
+
+.badge[data-variant='link'] {
+  color: var(--da-primary);
+  text-underline-offset: 4px;
+}
+
+.badge[data-variant='link']:hover {
+  text-decoration: underline;
+}

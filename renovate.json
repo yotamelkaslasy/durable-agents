@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Jerusalem",
+  "schedule": ["after 10am and before 8pm"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
+  "automerge": false,
+  "prConcurrentLimit": 8,
+  "prHourlyLimit": 4,
+  "github-actions": {
+    "managerFilePatterns": ["/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "GitHub Actions workflows live in .github/workflows, so group the action pin bumps into one PR.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "The @earendil-works packages are pinned by product decision (AGENTS.md); upgrades are deliberate, not automated.",
+      "matchPackageNames": ["@earendil-works/**"],
+      "enabled": false
+    },
+    {
+      "description": "One toolchain PR: pnpm (packageManager) + vite/vite-plus (catalog) move together and get a full verify + CI run.",
+      "matchPackageNames": ["pnpm", "vite", "vite-plus"],
+      "groupName": "toolchain"
+    }
+  ]
+}

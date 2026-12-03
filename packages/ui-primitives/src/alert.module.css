@@ -1,0 +1,76 @@
+.alert {
+  position: relative;
+  display: grid;
+  gap: var(--da-space-2);
+  width: 100%;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  padding: var(--da-space-8) var(--da-space-10);
+  text-align: left;
+  font-size: var(--da-text-sm);
+}
+
+.alert[data-variant='default'] {
+  background-color: var(--da-card);
+  color: var(--da-card-foreground);
+}
+
+.alert[data-variant='destructive'] {
+  background-color: var(--da-card);
+  color: var(--da-destructive);
+}
+
+/* A leading icon takes the first column and spans both rows. */
+.alert:has(> svg) {
+  grid-template-columns: auto 1fr;
+  column-gap: var(--da-space-8);
+}
+
+.alert > svg {
+  grid-row: span 2;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(0.125rem);
+  color: currentColor;
+}
+
+.alert:has([data-slot='alert-action']) {
+  padding-right: 4.5rem;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.alert:has(> svg) .title {
+  grid-column-start: 2;
+}
+
+.title a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.title a:hover {
+  color: var(--da-foreground);
+}
+
+.description {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  text-wrap: balance;
+}
+
+.alert[data-variant='destructive'] .description {
+  color: color-mix(in oklch, var(--da-destructive) 90%, transparent);
+}
+
+.description p:not(:last-child) {
+  margin-bottom: var(--da-space-16);
+}
+
+.action {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}

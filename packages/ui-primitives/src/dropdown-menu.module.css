@@ -1,0 +1,187 @@
+.positioner {
+  z-index: var(--da-z-menu);
+  isolation: isolate;
+  outline: none;
+}
+
+.content {
+  --menuSlideX: 0;
+  --menuSlideY: 0;
+  position: relative;
+  z-index: var(--da-z-menu);
+  min-width: 8rem;
+  max-height: var(--available-height);
+  width: var(--anchor-width);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--da-radius-lg);
+  background-color: var(--da-menu-surface);
+  backdrop-filter: var(--da-menu-blur);
+  color: var(--da-popover-foreground);
+  padding: var(--da-space-4);
+  transform-origin: var(--transform-origin);
+  outline: none;
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--da-foreground) 10%, transparent),
+    var(--da-shadow-sm);
+}
+
+.content[data-side='top'] {
+  --menuSlideY: 0.5rem;
+}
+
+.content[data-side='bottom'] {
+  --menuSlideY: -0.5rem;
+}
+
+.content[data-side='left'] {
+  --menuSlideX: 0.5rem;
+}
+
+.content[data-side='right'] {
+  --menuSlideX: -0.5rem;
+}
+
+.content[data-side='inline-start'] {
+  --menuSlideX: -0.5rem;
+}
+
+.content[data-side='inline-end'] {
+  --menuSlideX: 0.5rem;
+}
+
+.content[data-open] {
+  animation: menuIn var(--da-animation-duration-fast) var(--da-ease-in-out);
+}
+
+.content[data-closed] {
+  animation: menuOut var(--da-animation-duration-fast) var(--da-ease-in-out);
+  overflow: hidden;
+}
+
+.subContent {
+  min-width: 6rem;
+  width: auto;
+  --da-elevation-stroke-color: var(--da-border);
+  box-shadow: var(--da-elevation-panel);
+}
+
+.label {
+  padding: var(--da-space-4) var(--da-space-6);
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  font-weight: 500;
+}
+
+.item,
+.subTrigger,
+.checkItem {
+  position: relative;
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: var(--da-space-6);
+  border-radius: var(--da-radius-md);
+  padding: var(--da-space-4) var(--da-space-6);
+  font-size: var(--da-text-sm);
+  outline: none;
+  user-select: none;
+}
+
+.checkItem {
+  padding-right: var(--da-space-32);
+}
+
+.item > svg,
+.subTrigger > svg,
+.checkItem > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.item:focus,
+.subTrigger:focus,
+.subTrigger[data-open],
+.subTrigger[data-popup-open],
+.checkItem:focus {
+  background-color: var(--da-accent);
+  color: var(--da-accent-foreground);
+}
+
+.item[data-variant='destructive'] {
+  color: var(--da-destructive);
+}
+
+.item[data-variant='destructive']:focus {
+  background-color: color-mix(in oklch, var(--da-destructive) 10%, transparent);
+  color: var(--da-destructive);
+}
+
+.item[data-variant='destructive'] > svg {
+  color: var(--da-destructive);
+}
+
+.item[data-disabled],
+.subTrigger[data-disabled],
+.checkItem[data-disabled] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.item[data-inset],
+.label[data-inset],
+.subTrigger[data-inset],
+.checkItem[data-inset] {
+  padding-left: 1.75rem;
+}
+
+.subChevron {
+  margin-left: auto;
+}
+
+.itemIndicator {
+  position: absolute;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.itemIndicator > * {
+  pointer-events: none;
+}
+
+.separator {
+  height: 1px;
+  margin: var(--da-space-4) calc(-1 * var(--da-space-4));
+  background-color: var(--da-border);
+}
+
+.shortcut {
+  margin-left: auto;
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-xs);
+  letter-spacing: 0.1em;
+}
+
+.item:focus .shortcut,
+.checkItem:focus .shortcut {
+  color: var(--da-accent-foreground);
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translate(var(--menuSlideX), var(--menuSlideY)) scale(0.95);
+  }
+}
+
+@keyframes menuOut {
+  to {
+    opacity: 0;
+    transform: translate(var(--menuSlideX), var(--menuSlideY)) scale(0.95);
+  }
+}

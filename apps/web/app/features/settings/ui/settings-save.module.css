@@ -1,0 +1,14 @@
+.save {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--da-space-12);
+  padding-top: var(--da-space-16);
+}
+
+.error {
+  margin: 0;
+  margin-right: auto;
+  color: var(--da-destructive);
+  font-size: var(--da-text-sm);
+}

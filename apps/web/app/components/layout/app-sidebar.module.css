@@ -1,0 +1,87 @@
+/* The app sidebar shell: the brand header, the nav seat, the rail. Colours come
+   from the --da-* token sheet (@durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch.
+
+   The brand follows upstream's `.logoRow` / `.brandIdentity` / `.brandName`
+   (ui-sidebar/src/client/SidebarRoot.module.css:220-299): one 24px-tall
+   identity row, an 8px gap, an 18px/600 name; collapsed it is a 36x36 control
+   at the rail's top, and the rail's own 18px top offset is `.root.collapsed`
+   (34-36). The inline column belongs to sidebar.module.css; nothing here
+   re-derives it — the collapsed row centres itself with `margin-inline: auto`
+   and a fixed 36px box. */
+.brandLink {
+  display: flex;
+  align-items: center;
+  gap: var(--da-space-8);
+  height: var(--da-space-32);
+  border-radius: var(--da-radius-md);
+  /* The rail guard for the header band: the collapsed rail centres this row, and
+     without a clip the over-wide link would be squeezed toward both edges. */
+  min-width: 0;
+  overflow: hidden;
+}
+.brandMark {
+  /* A soft tint rather than the solid primary seat: the mark carries its own palette now, and
+     the tile only has to seat it against the sidebar. */
+  background-color: color-mix(in oklch, var(--da-primary) 12%, transparent);
+  display: flex;
+  width: var(--da-space-32);
+  height: var(--da-space-32);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-lg);
+}
+.brandGlyph {
+  width: var(--da-space-20);
+  height: var(--da-space-20);
+}
+.brandWordmark {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--da-text-lg);
+  line-height: var(--da-leading-normal);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+/* The collapsed rail keeps the mark and drops the wordmark. The ancestor hook
+   is the sidebar's PUBLISHED attributes (`data-slot="sidebar"` plus
+   `data-collapsible="icon"`, set together in sidebar.tsx) — never another
+   sheet's local class. That was the bug: a CSS-Modules local name compiled
+   inside THIS sheet gets a different hash than the one sidebar.module.css puts
+   on the DOM, so the ancestor never matched, the rule was dead, the wordmark
+   stayed visible, and the 150px brand link overflowed the 66px collapsed rail
+   by 42px on each side, printing over the main panel. */
+[data-slot="sidebar"][data-collapsible="icon"] .brandWordmark,
+[data-slot="sidebar"][data-state="collapsed"] .brandWordmark {
+  display: none;
+}
+/* Upstream `.root.collapsed` (34-36) + `.collapsed .logoRow` (233-241): the rail's
+   first control is a 36x36 box, 18px below the rail top (the header's own 8px
+   insets are already there, hence the 10px margin), left-aligned in a row that
+   stops clipping. `margin-inline: auto` + a fixed width is what centres it in
+   the seat box without this sheet knowing the seat's inset. */
+[data-slot="sidebar"][data-collapsible="icon"] .brandLink {
+  width: var(--da-space-36);
+  height: var(--da-space-36);
+  margin-top: var(--da-space-10);
+  margin-inline: auto;
+  justify-content: center;
+  overflow: visible;
+}
+[data-slot="sidebar"][data-collapsible="icon"] .brandMark {
+  width: var(--da-space-36);
+  height: var(--da-space-36);
+}
+[data-slot="sidebar"][data-collapsible="icon"] .brandGlyph {
+  width: var(--da-space-18);
+  height: var(--da-space-18);
+}
+.railCenter {
+  top: 50%;
+  height: calc(100% - 48px);
+  bottom: auto;
+  --da-translate-y: -50%;
+  translate: var(--da-translate-x, 0) var(--da-translate-y, 0);
+}

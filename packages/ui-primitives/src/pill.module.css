@@ -1,0 +1,27 @@
+/* The capsule chip. Upstream's Pill.module.css:1-28 resolved onto the dc ladder: the secondary label
+   ink on the layer-2 surface, the hover wash, and the ghost-active pair for the selected state. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--da-space-4);
+  height: var(--da-space-24);
+  padding: 0 var(--da-space-8);
+  border: none;
+  border-radius: var(--da-radius-full);
+  corner-shape: round;
+  font-size: var(--da-text-xs);
+  line-height: var(--da-leading-normal);
+  color: var(--da-foreground-soft);
+  background: var(--da-surface-1);
+}
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover {
+  background: var(--da-accent);
+}
+.pill[data-active] {
+  color: var(--da-foreground);
+  background: var(--da-button-ghost-active-fill);
+  box-shadow: inset 0 0 0 1px var(--da-button-ghost-active-border);
+}

@@ -1,0 +1,35 @@
+/* Converted from Tailwind utilities. Colours come from the --da-* token sheet
+   (see @durable-agents/ui-theme); dark is the single
+   `html[data-da-dark-theme]` selector, so no sheet writes a `dark:` branch. */
+
+.copyButton {
+  color: var(--da-muted-foreground);
+  display: flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--da-radius-md);
+}
+.copyButton:hover {
+  background-color: var(--da-muted);
+  cursor: pointer;
+}
+
+.copyIcon {
+  width: 100%;
+  height: 100%;
+}
+
+.copyIcon path {
+  stroke-width: 0px;
+}
+
+.checkIcon {
+  width: 100%;
+  height: 100%;
+}
+
+.checkIcon path {
+  stroke-width: 1px;
+}

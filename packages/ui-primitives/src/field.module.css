@@ -1,0 +1,176 @@
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-16);
+}
+
+.set:has(> [data-slot='checkbox-group']),
+.set:has(> [data-slot='radio-group']) {
+  gap: var(--da-space-12);
+}
+
+.legend {
+  margin-bottom: var(--da-space-6);
+  font-size: var(--da-text-base);
+  font-weight: 500;
+}
+
+.legend[data-variant='label'] {
+  font-size: var(--da-text-sm);
+}
+
+.group {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--da-space-20);
+}
+
+.group[data-slot='checkbox-group'] {
+  gap: var(--da-space-12);
+}
+
+.field {
+  display: flex;
+  width: 100%;
+  gap: var(--da-space-8);
+}
+
+.field[data-invalid='true'] {
+  color: var(--da-destructive);
+}
+
+.field[data-orientation='vertical'] {
+  flex-direction: column;
+}
+
+.field[data-orientation='vertical'] > * {
+  width: 100%;
+}
+
+.field[data-orientation='horizontal'] {
+  flex-direction: row;
+  align-items: center;
+}
+
+.field[data-orientation='horizontal'] > [data-slot='field-label'] {
+  flex: 1 1 auto;
+}
+
+.field[data-orientation='horizontal']:has(> [data-slot='field-content']) {
+  align-items: flex-start;
+}
+
+.field[data-orientation='responsive'] {
+  flex-direction: row;
+  align-items: center;
+}
+
+.field[data-orientation='responsive'] > * {
+  width: auto;
+}
+
+.field[data-orientation='responsive'] > [data-slot='field-label'] {
+  flex: 1 1 auto;
+}
+
+.field[data-orientation='responsive']:has(> [data-slot='field-content']) {
+  align-items: flex-start;
+}
+
+/* A disabled field dims its own label and title. */
+.field[data-disabled='true'] [data-slot='field-label'],
+.field[data-disabled='true'] [data-slot='field-title'] {
+  opacity: 0.5;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--da-space-2);
+  line-height: 1.375;
+}
+
+.label {
+  display: flex;
+  width: fit-content;
+  gap: var(--da-space-8);
+  line-height: 1.375;
+}
+
+/* A label that wraps a whole field becomes the field's frame. */
+.label:has(> [data-slot='field']) {
+  width: 100%;
+  flex-direction: column;
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+}
+
+.label:has(> [data-slot='field']) > [data-slot='field'] {
+  padding: var(--da-space-10);
+}
+
+.title {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--da-space-8);
+  font-size: var(--da-text-sm);
+  line-height: 1.375;
+  font-weight: 500;
+}
+
+.description {
+  color: var(--da-muted-foreground);
+  font-size: var(--da-text-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.description a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.description a:hover {
+  color: var(--da-primary);
+}
+
+.separator {
+  position: relative;
+  height: 1.25rem;
+  margin-block: calc(-1 * var(--da-space-8));
+  font-size: var(--da-text-sm);
+}
+
+.separatorLine {
+  position: absolute;
+  inset: 0;
+  top: 50%;
+}
+
+.separatorContent {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: var(--da-space-8);
+  background-color: var(--da-background);
+  color: var(--da-muted-foreground);
+}
+
+.error {
+  color: var(--da-destructive);
+  font-size: var(--da-text-sm);
+  font-weight: 400;
+}
+
+.errorList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--da-space-4);
+  margin-left: var(--da-space-16);
+  list-style: disc;
+}

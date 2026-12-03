@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a capability or a change in behaviour.
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is single-user and local-first: no accounts, no tenancy, no public
+        exposure. A non-trivial change starts as a design under `docs/designs/`, so a proposal is
+        most useful when it names the problem, the surface, and the tradeoff.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard today, and for whom.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The behaviour you want. Name the package or surface that owns it if you know it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What you tried or rejected, and why this is the better shape.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Host (apps/backend)
+        - Page (apps/web)
+        - A package
+        - Toolchain or CI
+        - Documentation
+    validations:
+      required: true
